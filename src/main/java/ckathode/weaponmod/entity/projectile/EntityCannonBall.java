@@ -29,7 +29,7 @@ public class EntityCannonBall extends EntityProjectile {
                             boolean superPowered) {
         this(world, entitycannon.posX, entitycannon.posY + 1.0, entitycannon.posZ);
         Entity entityPassenger = entitycannon.riddenByEntity;
-        setThrower(entitycannon);
+        setThrower(entityPassenger);
         if (entityPassenger instanceof EntityLivingBase) {
             setPickupStatusFromEntity((EntityLivingBase) entityPassenger);
         } else {
