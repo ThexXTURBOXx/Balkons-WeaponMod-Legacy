@@ -1,5 +1,6 @@
 package ckathode.weaponmod.item;
 
+import ckathode.weaponmod.BalkonsWeaponMod;
 import net.minecraft.client.Minecraft;
 import net.minecraft.enchantment.EnchantmentHelper;
 import net.minecraft.enchantment.Enchantments;
@@ -29,7 +30,8 @@ public class MeleeCompFirerod extends MeleeComponent {
     }
 
     public void applyFire(LivingEntity entity, ItemStack stack) {
-        entity.setFire(Math.max(entity.getFireTimer() / 20, 0) + 12 +
+        entity.setFire(Math.max(entity.getFireTimer() / 20, 0)
+                       + BalkonsWeaponMod.instance.modConfig.getFireDuration("firerod") +
                        2 * EnchantmentHelper.getEnchantmentLevel(Enchantments.FIRE_ASPECT, stack) +
                        weapon.getItemRand().nextInt(3));
         if (entity instanceof CreeperEntity && !entity.world.isRemote())

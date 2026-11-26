@@ -1,5 +1,6 @@
 package ckathode.weaponmod.item;
 
+import ckathode.weaponmod.BalkonsWeaponMod;
 import ckathode.weaponmod.ReloadHelper.ReloadState;
 import ckathode.weaponmod.entity.projectile.EntityCrossbowBolt;
 import net.minecraft.entity.LivingEntity;
@@ -38,7 +39,9 @@ public class RangedCompCrossbow extends RangedComponent {
         f += 0.02f;
         if (!world.isRemote()) {
             EntityCrossbowBolt entitybolt = new EntityCrossbowBolt(world, entityliving);
-            entitybolt.shoot(entityliving, entityliving.rotationPitch, entityliving.rotationYaw, 0.0f, 5.0f, 1.5f / f);
+            entitybolt.shoot(entityliving, entityliving.rotationPitch, entityliving.rotationYaw, 0.0f,
+                    BalkonsWeaponMod.instance.modConfig.getProjectileSpeed("crossbow"),
+                    BalkonsWeaponMod.instance.modConfig.getProjectileInaccuracy("crossbow") / f);
             applyProjectileEnchantments(entitybolt, itemstack);
             world.addEntity(entitybolt);
         }

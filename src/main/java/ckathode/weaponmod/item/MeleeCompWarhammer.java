@@ -1,5 +1,6 @@
 package ckathode.weaponmod.item;
 
+import ckathode.weaponmod.BalkonsWeaponMod;
 import ckathode.weaponmod.PhysHelper;
 import ckathode.weaponmod.PlayerWeaponData;
 import ckathode.weaponmod.WMUtil;
@@ -18,8 +19,6 @@ import net.minecraft.world.Explosion;
 import net.minecraft.world.World;
 
 public class MeleeCompWarhammer extends MeleeComponent {
-    public static final int CHARGE_DELAY = 400;
-
     public MeleeCompWarhammer(IItemTier itemTier) {
         super(MeleeSpecs.WARHAMMER, itemTier);
     }
@@ -45,6 +44,7 @@ public class MeleeCompWarhammer extends MeleeComponent {
     protected void superSmash(ItemStack itemstack, World world, LivingEntity entityLiving) {
         entityLiving.swingArm(Hand.MAIN_HAND);
         float f = getEntityDamage() / 2.0f;
+        f *= BalkonsWeaponMod.instance.modConfig.getExplosionSize("warhammer");
         WarhammerExplosion expl = new WarhammerExplosion(world, entityLiving, entityLiving.posX,
                 entityLiving.posY, entityLiving.posZ, f, false, Explosion.Mode.DESTROY);
         DamageSource source = entityLiving instanceof PlayerEntity
@@ -69,11 +69,14 @@ public class MeleeCompWarhammer extends MeleeComponent {
     }
 
     public float getScaledCooldown(PlayerEntity entityplayer) {
-        return (float) getCooldown(entityplayer) / CHARGE_DELAY;
+        return (float) getCooldown(entityplayer)
+               / BalkonsWeaponMod.instance.modConfig.getWeaponCooldown("warhammer");
     }
 
     public int getCooldown(PlayerEntity entityplayer) {
-        return PlayerWeaponData.getLastWarhammerSmashTicks(entityplayer) + CHARGE_DELAY - entityplayer.ticksExisted;
+        return PlayerWeaponData.getLastWarhammerSmashTicks(entityplayer)
+               + BalkonsWeaponMod.instance.modConfig.getWeaponCooldown("warhammer")
+               - entityplayer.ticksExisted;
     }
 
     @Override
