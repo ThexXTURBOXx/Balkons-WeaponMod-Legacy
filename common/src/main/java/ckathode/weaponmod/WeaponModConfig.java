@@ -53,6 +53,9 @@ public class WeaponModConfig implements ConfigData {
     @Category("settings")
     @Comment("Zombies sometimes hold this mod's weapons when they spawn.")
     public volatile boolean zombiesSpawnWithWeapons = true;
+    @Category("settings")
+    @Comment("Keep applicable enchantments and NBT data when a musket or its bayonet breaks.")
+    public volatile boolean keepMusketBayonetEnchantments = false;
 
     @Category("enable")
     @StringBooleanMap
