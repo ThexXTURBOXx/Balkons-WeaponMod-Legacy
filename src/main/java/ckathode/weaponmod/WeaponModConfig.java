@@ -19,6 +19,16 @@ public class WeaponModConfig {
     private static final String CATEGORY_SETTINGS = "settings";
     private static final String CATEGORY_ENABLE = "enable";
     private static final String CATEGORY_RELOADTIME = "reloadtime";
+    private static final String CATEGORY_MELEE_DAMAGE = "melee_damage";
+    private static final String CATEGORY_PROJECTILE_DAMAGE = "projectile_damage";
+    private static final String CATEGORY_MELEE_ATTACK_SPEED = "melee_attack_speed";
+    private static final String CATEGORY_MELEE_KNOCKBACK = "melee_knockback";
+    private static final String CATEGORY_MELEE_REACH = "melee_reach";
+    private static final String CATEGORY_PROJECTILE_SPEED = "projectile_speed";
+    private static final String CATEGORY_PROJECTILE_INACCURACY = "projectile_inaccuracy";
+    private static final String CATEGORY_EXPLOSION_SIZE = "explosion_size";
+    private static final String CATEGORY_WEAPON_COOLDOWN = "weapon_cooldown";
+    private static final String CATEGORY_FIRE_DURATION = "fire_duration";
 
     private static WeaponModConfig instance;
 
@@ -36,32 +46,151 @@ public class WeaponModConfig {
     public boolean enableLootTables;
     public boolean zombiesSpawnWithWeapons;
     public boolean keepMusketBayonetEnchantments;
-    private final Map<String, EnableSetting> enableSettings;
-    private final Map<String, ReloadTimeSetting> reloadTimeSettings;
+    private final Map<String, Boolean> enableSettings;
+    private final Map<String, Integer> reloadTimeSettings;
+    private final Map<String, FloatEntry> meleeDamageSettings;
+    private final Map<String, FloatEntry> projectileDamageSettings;
+    private final Map<String, FloatEntry> meleeAttackSpeedSettings;
+    private final Map<String, FloatEntry> meleeKnockbackSettings;
+    private final Map<String, FloatEntry> meleeReachSettings;
+    private final Map<String, FloatEntry> projectileSpeedSettings;
+    private final Map<String, FloatEntry> projectileInaccuracySettings;
+    private final Map<String, FloatEntry> explosionSizeSettings;
+    private final Map<String, Integer> weaponCooldownSettings;
+    private final Map<String, Integer> fireDurationSettings;
 
     public WeaponModConfig(final Configuration configuration) {
         instance = this;
         config = configuration;
         enableSettings = new LinkedHashMap<>();
         reloadTimeSettings = new LinkedHashMap<>();
+        meleeDamageSettings = new LinkedHashMap<>();
+        projectileDamageSettings = new LinkedHashMap<>();
+        meleeAttackSpeedSettings = new LinkedHashMap<>();
+        meleeKnockbackSettings = new LinkedHashMap<>();
+        meleeReachSettings = new LinkedHashMap<>();
+        projectileSpeedSettings = new LinkedHashMap<>();
+        projectileInaccuracySettings = new LinkedHashMap<>();
+        explosionSizeSettings = new LinkedHashMap<>();
+        weaponCooldownSettings = new LinkedHashMap<>();
+        fireDurationSettings = new LinkedHashMap<>();
     }
 
     public void addEnableSetting(final String weapon) {
-        enableSettings.put(weapon, new EnableSetting(weapon, true));
+        enableSettings.put(weapon + ".enabled", true);
     }
 
     public void addReloadTimeSetting(final String weapon, final int defaulttime) {
-        reloadTimeSettings.put(weapon, new ReloadTimeSetting(weapon, defaulttime));
+        reloadTimeSettings.put(weapon + ".reloadtime", defaulttime);
+    }
+
+    public void addMeleeDamageSetting(final String weapon, final float defaultMultiplier) {
+        meleeDamageSettings.put(weapon, new FloatEntry(defaultMultiplier,
+                "Multiplier applied to this weapon's complete melee damage " +
+                "(base damage plus tool-material damage)."));
+    }
+
+    public void addProjectileDamageSetting(final String weapon, final float defaultDamage,
+                                           final String description) {
+        projectileDamageSettings.put(weapon, new FloatEntry(defaultDamage, description));
+    }
+
+    public void addProjectileSpeedSetting(final String weapon, final float defaultSpeed) {
+        projectileSpeedSettings.put(weapon, new FloatEntry(defaultSpeed,
+                "Projectile launch speed."));
+    }
+
+    public void addProjectileInaccuracySetting(final String weapon, final float defaultInaccuracy) {
+        projectileInaccuracySettings.put(weapon, new FloatEntry(defaultInaccuracy,
+                "Projectile spread/deviation."));
+    }
+
+    public void addMeleeAttackSpeedSetting(final String weapon, final float defaultMultiplier) {
+        meleeAttackSpeedSettings.put(weapon, new FloatEntry(defaultMultiplier,
+                "Melee attack-speed multiplier; values above 1 make this weapon attack faster."));
+    }
+
+    public void addMeleeKnockbackSetting(final String weapon, final float defaultMultiplier) {
+        meleeKnockbackSettings.put(weapon, new FloatEntry(defaultMultiplier,
+                "Multiplier applied to this weapon's melee knockback."));
+    }
+
+    public void addMeleeReachSetting(final String weapon, final float defaultReach) {
+        meleeReachSettings.put(weapon, new FloatEntry(defaultReach,
+                "Extended melee reach in blocks."));
+    }
+
+    public void addExplosionSizeSetting(final String weapon, final float defaultSize) {
+        explosionSizeSettings.put(weapon, new FloatEntry(defaultSize,
+                "Explosion radius used by this weapon."));
+    }
+
+    public void addWeaponCooldownSetting(final String weapon, final int defaultTicks) {
+        weaponCooldownSettings.put(weapon, defaultTicks);
+    }
+
+    public void addFireDurationSetting(final String weapon, final int defaultTicks) {
+        fireDurationSettings.put(weapon, defaultTicks);
     }
 
     public boolean isEnabled(final String weapon) {
-        final EnableSetting es = enableSettings.get(weapon);
-        return es == null || es.enabled;
+        final Boolean enabled = enableSettings.get(weapon + ".enabled");
+        return enabled == null || enabled;
     }
 
     public int getReloadTime(final String weapon) {
-        final ReloadTimeSetting rs = reloadTimeSettings.get(weapon);
-        return (rs == null) ? 0 : rs.reloadTime;
+        final Integer reloadTime = reloadTimeSettings.get(weapon + ".reloadtime");
+        return reloadTime == null ? 0 : reloadTime;
+    }
+
+    public float getProjectileDamage(final String weapon) {
+        final FloatEntry entry = projectileDamageSettings.get(weapon);
+        return entry == null ? 0 : entry.value;
+    }
+
+    public float getMeleeDamage(final String weapon) {
+        final FloatEntry entry = meleeDamageSettings.get(weapon);
+        return entry == null ? 1 : entry.value;
+    }
+
+    public float getProjectileSpeed(final String weapon) {
+        final FloatEntry entry = projectileSpeedSettings.get(weapon);
+        return entry == null ? 0 : entry.value;
+    }
+
+    public float getProjectileInaccuracy(final String weapon) {
+        final FloatEntry entry = projectileInaccuracySettings.get(weapon);
+        return entry == null ? 0 : entry.value;
+    }
+
+    public float getMeleeAttackSpeed(final String weapon) {
+        final FloatEntry entry = meleeAttackSpeedSettings.get(weapon);
+        return entry == null ? 1 : entry.value;
+    }
+
+    public float getMeleeKnockback(final String weapon) {
+        final FloatEntry entry = meleeKnockbackSettings.get(weapon);
+        return entry == null ? 1 : entry.value;
+    }
+
+    public float getMeleeReach(final String weapon) {
+        final FloatEntry entry = meleeReachSettings.get(weapon);
+        return entry == null ? 0 : entry.value;
+    }
+
+    public float getExplosionSize(final String weapon) {
+        final FloatEntry entry = explosionSizeSettings.get(weapon);
+        return entry == null ? 0 : entry.value;
+    }
+
+    public int getWeaponCooldown(final String weapon) {
+        final Integer ticks = weaponCooldownSettings.get(weapon);
+        return ticks == null ? 0 : ticks;
+    }
+
+    public int getFireDuration(final String weapon) {
+        final Integer ticks = fireDurationSettings.get(weapon);
+        return ticks == null ? 0 : ticks;
     }
 
     public void init() {
@@ -78,6 +207,28 @@ public class WeaponModConfig {
                 "Enable or disable certain weapons " +
                 "(only disables their recipes; they are still obtainable " +
                 "through Creative mode!)");
+        config.addCustomCategoryComment(CATEGORY_PROJECTILE_DAMAGE,
+                "Base or extra projectile damage. The formula differs by weapon. " +
+                "Check each property's description for the exact formula.");
+        config.addCustomCategoryComment(CATEGORY_MELEE_DAMAGE,
+                "Multipliers for melee weapons. The final damage is " +
+                "(weapon base damage + tool-material damage) multiplied by this value.");
+        config.addCustomCategoryComment(CATEGORY_PROJECTILE_SPEED,
+                "Projectile launch speed.");
+        config.addCustomCategoryComment(CATEGORY_PROJECTILE_INACCURACY,
+                "Projectile spread or deviation.");
+        config.addCustomCategoryComment(CATEGORY_MELEE_ATTACK_SPEED,
+                "Multipliers for melee attack speed; values above 1 attack faster.");
+        config.addCustomCategoryComment(CATEGORY_MELEE_KNOCKBACK,
+                "Multipliers for melee knockback.");
+        config.addCustomCategoryComment(CATEGORY_MELEE_REACH,
+                "Extended melee reach in blocks.");
+        config.addCustomCategoryComment(CATEGORY_EXPLOSION_SIZE,
+                "Explosion radii for explosive weapons.");
+        config.addCustomCategoryComment(CATEGORY_WEAPON_COOLDOWN,
+                "Cooldown durations in ticks.");
+        config.addCustomCategoryComment(CATEGORY_FIRE_DURATION,
+                "Base fire durations in ticks.");
         config.addCustomCategoryComment(CATEGORY_RELOADTIME,
                 "The reload durations of the reloadable weapons");
 
@@ -107,40 +258,50 @@ public class WeaponModConfig {
         keepMusketBayonetEnchantments = config.get(CATEGORY_SETTINGS, "keep-musket-bayonet-enchantments", false,
                 "Keep applicable enchantments and NBT data when a musket or its bayonet breaks.").getBoolean(false);
 
-        for (final EnableSetting es : enableSettings.values()) {
-            es.enabled = config.get(CATEGORY_ENABLE, es.settingName, es.enabled).getBoolean(es.enabled);
-        }
-
-        for (final ReloadTimeSetting rs : reloadTimeSettings.values()) {
-            rs.reloadTime = config.get(CATEGORY_RELOADTIME, rs.settingName, rs.reloadTime).getInt(rs.reloadTime);
-        }
+        syncBooleanSettings(CATEGORY_ENABLE, enableSettings);
+        syncIntSettings(CATEGORY_RELOADTIME, reloadTimeSettings);
+        syncFloatSettings(CATEGORY_PROJECTILE_DAMAGE, projectileDamageSettings);
+        syncFloatSettings(CATEGORY_MELEE_DAMAGE, meleeDamageSettings);
+        syncFloatSettings(CATEGORY_PROJECTILE_SPEED, projectileSpeedSettings);
+        syncFloatSettings(CATEGORY_PROJECTILE_INACCURACY, projectileInaccuracySettings);
+        syncFloatSettings(CATEGORY_MELEE_ATTACK_SPEED, meleeAttackSpeedSettings);
+        syncFloatSettings(CATEGORY_MELEE_KNOCKBACK, meleeKnockbackSettings);
+        syncFloatSettings(CATEGORY_MELEE_REACH, meleeReachSettings);
+        syncFloatSettings(CATEGORY_EXPLOSION_SIZE, explosionSizeSettings);
+        syncIntSettings(CATEGORY_WEAPON_COOLDOWN, weaponCooldownSettings);
+        syncIntSettings(CATEGORY_FIRE_DURATION, fireDurationSettings);
 
         if (config.hasChanged()) config.save();
     }
 
-    private abstract static class Setting {
-        final String settingName;
-
-        Setting(final String name) {
-            settingName = name;
+    private void syncBooleanSettings(final String category, final Map<String, Boolean> settings) {
+        for (final Map.Entry<String, Boolean> entry : settings.entrySet()) {
+            entry.setValue(config.get(category, entry.getKey(), entry.getValue()).getBoolean(entry.getValue()));
         }
     }
 
-    private static class ReloadTimeSetting extends Setting {
-        int reloadTime;
-
-        ReloadTimeSetting(final String name, final int time) {
-            super(name + ".reloadtime");
-            reloadTime = time;
+    private void syncIntSettings(final String category, final Map<String, Integer> settings) {
+        for (final Map.Entry<String, Integer> entry : settings.entrySet()) {
+            entry.setValue(config.get(category, entry.getKey(), entry.getValue()).getInt(entry.getValue()));
         }
     }
 
-    private static class EnableSetting extends Setting {
-        boolean enabled;
+    private void syncFloatSettings(final String category, final Map<String, FloatEntry> settings) {
+        for (final Map.Entry<String, FloatEntry> entry : settings.entrySet()) {
+            final FloatEntry floatEntry = entry.getValue();
+            floatEntry.value = (float) config
+                    .get(category, entry.getKey(), floatEntry.value, floatEntry.description)
+                    .getDouble(floatEntry.value);
+        }
+    }
 
-        EnableSetting(final String name, boolean enabled) {
-            super(name + ".enabled");
-            this.enabled = enabled;
+    private static class FloatEntry {
+        float value;
+        final String description;
+
+        FloatEntry(final float value, final String description) {
+            this.value = value;
+            this.description = description;
         }
     }
 

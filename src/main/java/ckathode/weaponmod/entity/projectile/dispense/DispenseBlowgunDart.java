@@ -1,5 +1,6 @@
 package ckathode.weaponmod.entity.projectile.dispense;
 
+import ckathode.weaponmod.BalkonsWeaponMod;
 import ckathode.weaponmod.entity.projectile.EntityBlowgunDart;
 import javax.annotation.Nonnull;
 import net.minecraft.dispenser.IBlockSource;
@@ -25,12 +26,12 @@ public class DispenseBlowgunDart extends DispenseWeaponProjectile {
 
     @Override
     public float getProjectileVelocity() {
-        return 3.0f;
+        return BalkonsWeaponMod.instance.modConfig.getProjectileSpeed("blowgun");
     }
 
     @Override
     protected float getProjectileInaccuracy() {
-        return 2.0f;
+        return BalkonsWeaponMod.instance.modConfig.getProjectileInaccuracy("blowgun");
     }
 
     @Override

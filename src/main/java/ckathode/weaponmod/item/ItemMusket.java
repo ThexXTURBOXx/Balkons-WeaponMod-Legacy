@@ -114,7 +114,7 @@ public class ItemMusket extends ItemShooter {
     public static void copyNbtAndApplicableEnchantments(ItemStack source, ItemStack target) {
         if (!source.hasTagCompound()) return;
 
-        target.setTagCompound((NBTTagCompound) source.getTagCompound().copy());
+        target.setTagCompound(source.getTagCompound().copy());
         target.getTagCompound().removeTag("bayonetDamage");
         NBTTagList enchantments = target.getEnchantmentTagList();
         if (enchantments == null) return;
