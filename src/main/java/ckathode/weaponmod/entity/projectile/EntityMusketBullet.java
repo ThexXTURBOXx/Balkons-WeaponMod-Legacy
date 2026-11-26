@@ -72,7 +72,7 @@ public class EntityMusketBullet extends EntityProjectile<EntityMusketBullet> {
     @Override
     public void onEntityHit(EntityRayTraceResult rayTraceResult) {
         Entity entity = rayTraceResult.getEntity();
-        float damage = 20.0f + extraDamage;
+        float damage = BalkonsWeaponMod.instance.modConfig.getProjectileDamage("musket") + extraDamage;
         DamageSource damagesource = WeaponDamageSource.causeProjectileWeaponDamage(this, getDamagingEntity());
         if (entity.attackEntityFrom(damagesource, damage)) {
             applyEntityHitEffects(entity);

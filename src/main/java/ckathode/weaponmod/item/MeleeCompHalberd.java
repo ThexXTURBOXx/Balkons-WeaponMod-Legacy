@@ -1,5 +1,6 @@
 package ckathode.weaponmod.item;
 
+import ckathode.weaponmod.BalkonsWeaponMod;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.IItemTier;
@@ -55,6 +56,6 @@ public class MeleeCompHalberd extends MeleeComponent implements IExtendedReachIt
 
     @Override
     public float getExtendedReach(World world, LivingEntity living, ItemStack itemstack) {
-        return 4.0f;
+        return BalkonsWeaponMod.instance.modConfig.getMeleeReach("halberd");
     }
 }

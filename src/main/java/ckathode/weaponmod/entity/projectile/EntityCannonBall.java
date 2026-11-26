@@ -46,7 +46,11 @@ public class EntityCannonBall extends EntityProjectile<EntityCannonBall> {
         float x = -MathHelper.sin(f1 * 0.017453292f) * MathHelper.cos(f * 0.017453292f);
         float y = -MathHelper.sin(f * 0.017453292f);
         float z = MathHelper.cos(f1 * 0.017453292f) * MathHelper.cos(f * 0.017453292f);
-        shoot(x, y, z, superPowered ? 4.0f : 2.0f, superPowered ? 0.1f : 2.0f);
+        float speed = BalkonsWeaponMod.instance.modConfig.getProjectileSpeed("cannon");
+        float inacc = BalkonsWeaponMod.instance.modConfig.getProjectileInaccuracy("cannon");
+        shoot(x, y, z,
+                superPowered ? speed * 2.0f : speed,
+                superPowered ? inacc * 0.05f : inacc);
         Vec3d cannonMotion = entitycannon.getMotion();
         setMotion(getMotion().add(cannonMotion.x, 0, cannonMotion.z));
         setIsCritical(superPowered);
@@ -76,7 +80,8 @@ public class EntityCannonBall extends EntityProjectile<EntityCannonBall> {
             return;
         }
         remove();
-        float f = getIsCritical() ? 5.0f : 2.5f;
+        float f = BalkonsWeaponMod.instance.modConfig.getExplosionSize("cannon");
+        if (getIsCritical()) f *= 2.0f;
         PhysHelper.createAdvancedExplosion(world, this, posX, posY, posZ, f,
                 BalkonsWeaponMod.instance.modConfig.cannonDoesBlockDamage.get(), true, false, Explosion.Mode.DESTROY);
     }
@@ -84,7 +89,8 @@ public class EntityCannonBall extends EntityProjectile<EntityCannonBall> {
     @Override
     public void onEntityHit(EntityRayTraceResult rayTraceResult) {
         DamageSource damagesource = WeaponDamageSource.causeProjectileWeaponDamage(this, getDamagingEntity());
-        if (rayTraceResult.getEntity().attackEntityFrom(damagesource, 30.0f)) {
+        if (rayTraceResult.getEntity().attackEntityFrom(damagesource,
+                BalkonsWeaponMod.instance.modConfig.getProjectileDamage("cannon"))) {
             playSound(SoundEvents.ENTITY_PLAYER_HURT, 1.0f, 1.2f / (rand.nextFloat() * 0.4f + 0.7f));
         }
     }

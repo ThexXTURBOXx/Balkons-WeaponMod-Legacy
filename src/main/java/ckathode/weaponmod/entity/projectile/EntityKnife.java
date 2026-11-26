@@ -85,7 +85,9 @@ public class EntityKnife extends EntityMaterialProjectile<EntityKnife> {
         Item item = thrownItem.getItem();
         Entity entity = rayTraceResult.getEntity();
         if (item instanceof IItemWeapon && entity.attackEntityFrom(damagesource,
-                ((IItemWeapon) item).getMeleeComponent().getEntityDamage() + getEnchantmentDamage(entity))) {
+                ((IItemWeapon) item).getMeleeComponent().getEntityDamage()
+                + BalkonsWeaponMod.instance.modConfig.getProjectileDamage("knife")
+                + getEnchantmentDamage(entity))) {
             applyEntityHitEffects(entity);
             if (thrownItem.getDamage() + 2 >= thrownItem.getMaxDamage()) {
                 thrownItem.shrink(1);
