@@ -36,6 +36,7 @@ public class WeaponModConfig {
     public boolean legacyCannonModel;
     public boolean enableLootTables;
     public boolean zombiesSpawnWithWeapons;
+    public boolean keepMusketBayonetEnchantments;
     private final Map<String, EnableSetting> enableSettings;
     private final Map<String, ReloadTimeSetting> reloadTimeSettings;
     private final Map<String, DataWatcherIdSetting> dataWatcherIds;
@@ -121,6 +122,8 @@ public class WeaponModConfig {
                 "Weapons can sometimes be found in loot chests.").getBoolean(true);
         zombiesSpawnWithWeapons = config.get(CATEGORY_SETTINGS, "zombies-spawn-with-weapons", true,
                 "Zombies sometimes hold this mod's weapons when they spawn.").getBoolean(true);
+        keepMusketBayonetEnchantments = config.get(CATEGORY_SETTINGS, "keep-musket-bayonet-enchantments", false,
+                "Keep applicable enchantments and NBT data when a musket or its bayonet breaks.").getBoolean(false);
 
         for (final EnableSetting es : enableSettings.values()) {
             es.enabled = config.get(CATEGORY_ENABLE, es.settingName, es.enabled).getBoolean(es.enabled);
