@@ -1,5 +1,6 @@
 package ckathode.weaponmod.item;
 
+import ckathode.weaponmod.BalkonsWeaponMod;
 import ckathode.weaponmod.entity.projectile.EntityBoomerang;
 import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.entity.player.EntityPlayer;
@@ -37,7 +38,9 @@ public class MeleeCompBoomerang extends MeleeComponent {
         f *= 1.5f;
         if (!world.isRemote()) {
             EntityBoomerang entityboomerang = new EntityBoomerang(world, entityliving, itemstack.copy());
-            entityboomerang.shoot(entityliving, entityliving.rotationPitch, entityliving.rotationYaw, 0.0f, f, 5.0f);
+            entityboomerang.shoot(entityliving, entityliving.rotationPitch, entityliving.rotationYaw, 0.0f,
+                    f * BalkonsWeaponMod.instance.modConfig.getProjectileSpeed("boomerang"),
+                    BalkonsWeaponMod.instance.modConfig.getProjectileInaccuracy("boomerang"));
             applyProjectileEnchantments(entityboomerang, itemstack);
             entityboomerang.setIsCritical(crit);
             world.spawnEntity(entityboomerang);

@@ -1,5 +1,6 @@
 package ckathode.weaponmod.entity.projectile.dispense;
 
+import ckathode.weaponmod.BalkonsWeaponMod;
 import ckathode.weaponmod.entity.projectile.EntityDynamite;
 import javax.annotation.Nonnull;
 import net.minecraft.dispenser.IBlockSource;
@@ -16,6 +17,16 @@ public class DispenseDynamite extends DispenseWeaponProjectile {
     protected IProjectile getProjectileEntity(@Nonnull World world, IPosition pos,
                                               @Nonnull ItemStack stack) {
         return new EntityDynamite(world, pos.getX(), pos.getY(), pos.getZ());
+    }
+
+    @Override
+    protected float getProjectileInaccuracy() {
+        return BalkonsWeaponMod.instance.modConfig.getProjectileInaccuracy("dynamite");
+    }
+
+    @Override
+    public float getProjectileVelocity() {
+        return BalkonsWeaponMod.instance.modConfig.getProjectileSpeed("dynamite");
     }
 
     @Override

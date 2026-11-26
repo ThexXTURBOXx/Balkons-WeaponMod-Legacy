@@ -39,7 +39,9 @@ public class MeleeCompKnife extends MeleeComponent {
         }
         if (!world.isRemote()) {
             EntityKnife entityknife = new EntityKnife(world, entityplayer, itemstack.copy());
-            entityknife.shoot(entityplayer, entityplayer.rotationPitch, entityplayer.rotationYaw, 0.0f, 0.8f, 3.0f);
+            entityknife.shoot(entityplayer, entityplayer.rotationPitch, entityplayer.rotationYaw, 0.0f,
+                    BalkonsWeaponMod.instance.modConfig.getProjectileSpeed("knife"),
+                    BalkonsWeaponMod.instance.modConfig.getProjectileInaccuracy("knife"));
             applyProjectileEnchantments(entityknife, itemstack);
             world.spawnEntity(entityknife);
         }

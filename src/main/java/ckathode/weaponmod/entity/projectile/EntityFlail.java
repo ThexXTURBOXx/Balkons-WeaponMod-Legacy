@@ -167,7 +167,10 @@ public class EntityFlail extends EntityMaterialProjectile<EntityFlail> {
         DamageSource damagesource = shooter instanceof EntityLivingBase
                 ? DamageSource.causeMobDamage((EntityLivingBase) shooter)
                 : WeaponDamageSource.causeProjectileWeaponDamage(this, shooter);
-        if (entity.attackEntityFrom(damagesource, flailDamage + getEnchantmentDamage(entity))) {
+        if (entity.attackEntityFrom(damagesource, flailDamage
+                                                  * BalkonsWeaponMod.instance.modConfig.getMeleeDamage("flail")
+                                                  + BalkonsWeaponMod.instance.modConfig.getProjectileDamage("flail")
+                                                  + getEnchantmentDamage(entity))) {
             applyEntityHitEffects(entity);
             playHitSound();
             returnToOwner(true);

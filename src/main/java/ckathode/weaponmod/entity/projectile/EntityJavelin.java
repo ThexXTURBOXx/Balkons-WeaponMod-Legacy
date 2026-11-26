@@ -53,7 +53,8 @@ public class EntityJavelin extends EntityProjectile<EntityJavelin> {
     @Override
     public void onHitEntity(RayTraceResult raytraceResult) {
         double vel = getTotalVelocity();
-        int damage = MathHelper.ceil(vel * (3.0 + extraDamage));
+        int damage = MathHelper.ceil(vel *
+                                     (BalkonsWeaponMod.instance.modConfig.getProjectileDamage("javelin") + extraDamage));
         if (getIsCritical()) {
             damage += rand.nextInt(damage / 2 + 2);
         }

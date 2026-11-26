@@ -58,7 +58,8 @@ public class EntityBlowgunDart extends EntityMaterialProjectile<EntityBlowgunDar
         propagateHitEntity(raytraceResult);
         Entity entity = raytraceResult.entity;
         DamageSource damagesource = WeaponDamageSource.causeProjectileWeaponDamage(this, getDamagingEntity());
-        if (entity.attackEntityFrom(damagesource, 1.0f + extraDamage)) {
+        if (entity.attackEntityFrom(damagesource,
+                BalkonsWeaponMod.instance.modConfig.getProjectileDamage("blowgun") + extraDamage)) {
             if (entity instanceof EntityLivingBase) {
                 EntityLivingBase living = (EntityLivingBase) entity;
                 if (living.canBeHitWithPotion()) {
