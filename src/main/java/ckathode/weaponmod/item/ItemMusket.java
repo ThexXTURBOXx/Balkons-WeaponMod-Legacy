@@ -9,18 +9,23 @@ import javax.annotation.Nullable;
 import net.minecraft.block.state.IBlockState;
 import net.minecraft.client.resources.I18n;
 import net.minecraft.enchantment.Enchantment;
+import net.minecraft.enchantment.EnchantmentDurability;
+import net.minecraft.enchantment.EnchantmentHelper;
 import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.entity.player.EntityPlayer;
+import net.minecraft.init.Enchantments;
 import net.minecraft.inventory.EntityEquipmentSlot;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
+import net.minecraft.nbt.NBTTagList;
 import net.minecraft.stats.StatList;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 import org.jetbrains.annotations.NotNull;
 
 public class ItemMusket extends ItemShooter {
+
     @Nullable
     protected final Item bayonetItem;
     private final int bayonetDurability;
@@ -82,8 +87,8 @@ public class ItemMusket extends ItemShooter {
     public boolean onBlockDestroyed(@Nonnull ItemStack itemstack, @Nonnull World world,
                                     @Nonnull IBlockState block, @Nonnull BlockPos pos,
                                     @Nonnull EntityLivingBase entityliving) {
-        if (hasBayonet() && entityliving instanceof EntityPlayer &&
-            !((EntityPlayer) entityliving).isCreative()) {
+        if (hasBayonet() && block.getBlockHardness(world, pos) != 0.0 &&
+            entityliving instanceof EntityPlayer && !((EntityPlayer) entityliving).capabilities.isCreativeMode) {
             bayonetDamage(itemstack, entityliving, meleeComponent.meleeSpecs.dmgFromBlock);
         }
         return true;
@@ -93,7 +98,8 @@ public class ItemMusket extends ItemShooter {
         if (itemstack.getTagCompound() == null) {
             itemstack.setTagCompound(new NBTTagCompound());
         }
-        int bayonetdamage = itemstack.getTagCompound().getShort("bayonetDamage") + damage;
+        int bayonetdamage = itemstack.getTagCompound().getShort("bayonetDamage") +
+                            getBayonetDamageToAdd(itemstack, entityliving, damage);
         if (bayonetdamage > bayonetDurability) {
             entityliving.renderBrokenItemStack(itemstack);
             if (entityliving instanceof EntityPlayer)
@@ -101,11 +107,46 @@ public class ItemMusket extends ItemShooter {
             bayonetdamage = 0;
             ItemStack itemstack2 = new ItemStack(BalkonsWeaponMod.musket, 1);
             itemstack2.setItemDamage(itemstack.getItemDamage());
-            entityliving.setItemStackToSlot(EntityEquipmentSlot.MAINHAND, itemstack2);
-            if (itemstack.getTagCompound().hasKey("rld")) {
-                ReloadHelper.setReloadState(itemstack2, ReloadHelper.getReloadState(itemstack));
+            if (BalkonsWeaponMod.instance.modConfig.keepMusketBayonetEnchantments) {
+                copyNbtAndApplicableEnchantments(itemstack, itemstack2);
             }
+            entityliving.setItemStackToSlot(EntityEquipmentSlot.MAINHAND, itemstack2);
+            ReloadHelper.setReloadState(itemstack2, ReloadHelper.getReloadState(itemstack));
         }
         itemstack.getTagCompound().setShort("bayonetDamage", (short) bayonetdamage);
     }
+
+    public static void copyNbtAndApplicableEnchantments(ItemStack source, ItemStack target) {
+        if (!source.hasTagCompound()) return;
+
+        target.setTagCompound(source.getTagCompound().copy());
+        target.getTagCompound().removeTag("bayonetDamage");
+        NBTTagList enchantments = target.getEnchantmentTagList();
+        if (enchantments == null) return;
+
+        for (int i = enchantments.tagCount() - 1; i >= 0; i--) {
+            short enchantmentId = enchantments.getCompoundTagAt(i).getShort("id");
+            Enchantment enchantment = Enchantment.getEnchantmentByID(enchantmentId);
+            if (enchantment == null || !enchantment.canApply(target)) {
+                enchantments.removeTag(i);
+            }
+        }
+    }
+
+    protected int getBayonetDamageToAdd(ItemStack itemstack, EntityLivingBase entityliving, int damage) {
+        if (damage > 0) {
+            int j = EnchantmentHelper.getEnchantmentLevel(Enchantments.UNBREAKING, itemstack);
+            int k = 0;
+
+            for (int l = 0; j > 0 && l < damage; l++) {
+                if (EnchantmentDurability.negateDamage(itemstack, j, entityliving.getRNG())) {
+                    k++;
+                }
+            }
+
+            damage -= k;
+        }
+        return Math.max(damage, 0);
+    }
+
 }
