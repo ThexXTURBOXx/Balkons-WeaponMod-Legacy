@@ -46,7 +46,9 @@ public class ItemJavelin extends WMItem {
         if (!world.isRemote) {
             EntityJavelin entityjavelin = new EntityJavelin(world, entityLiving);
             entityjavelin.shoot(entityLiving, entityLiving.rotationPitch, entityLiving.rotationYaw, 0.0f,
-                    f * (1.0f + (crit ? 0.5f : 0.0f)), 3.0f);
+                    f * BalkonsWeaponMod.instance.modConfig.getProjectileSpeed("javelin") *
+                    (1.0f + (crit ? 0.5f : 0.0f)),
+                    BalkonsWeaponMod.instance.modConfig.getProjectileInaccuracy("javelin"));
             entityjavelin.setIsCritical(crit);
             world.spawnEntity(entityjavelin);
         }

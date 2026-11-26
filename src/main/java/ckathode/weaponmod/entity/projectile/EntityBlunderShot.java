@@ -60,7 +60,7 @@ public class EntityBlunderShot extends EntityProjectile {
     @Override
     public void onHitEntity(RayTraceResult raytraceResult) {
         Entity entity = raytraceResult.entityHit;
-        float damage = 4.0f + extraDamage;
+        float damage = BalkonsWeaponMod.instance.modConfig.getProjectileDamage("blunderbuss") + extraDamage;
         DamageSource damagesource = WeaponDamageSource.causeProjectileWeaponDamage(this, getDamagingEntity());
         int prevhurtrestime = entity.hurtResistantTime;
         if (entity.attackEntityFrom(damagesource, damage)) {
@@ -101,7 +101,9 @@ public class EntityBlunderShot extends EntityProjectile {
                                       RangedComponent item, ItemStack itemstack) {
         for (int i = 0; i < 10; ++i) {
             EntityBlunderShot entity = new EntityBlunderShot(world, entityliving);
-            entity.shoot(entityliving, entityliving.rotationPitch, entityliving.rotationYaw, 0.0f, 5.0f, 15.0f);
+            entity.shoot(entityliving, entityliving.rotationPitch, entityliving.rotationYaw, 0.0f,
+                    BalkonsWeaponMod.instance.modConfig.getProjectileSpeed("blunderbuss"),
+                    BalkonsWeaponMod.instance.modConfig.getProjectileInaccuracy("blunderbuss"));
             if (item != null && !itemstack.isEmpty()) {
                 RangedComponent.applyProjectileEnchantments(entity, itemstack);
             }
@@ -113,7 +115,9 @@ public class EntityBlunderShot extends EntityProjectile {
                                          int i, int j, int k) {
         for (int i2 = 0; i2 < 10; ++i2) {
             EntityBlunderShot entityblundershot = new EntityBlunderShot(world, d, d1, d2);
-            entityblundershot.shoot(i, j, k, 5.0f, 15.0f);
+            entityblundershot.shoot(i, j, k,
+                    BalkonsWeaponMod.instance.modConfig.getProjectileSpeed("blunderbuss"),
+                    BalkonsWeaponMod.instance.modConfig.getProjectileInaccuracy("blunderbuss"));
             world.spawnEntity(entityblundershot);
         }
     }

@@ -1,5 +1,6 @@
 package ckathode.weaponmod.entity.projectile.dispense;
 
+import ckathode.weaponmod.BalkonsWeaponMod;
 import ckathode.weaponmod.entity.projectile.EntityMortarShell;
 import java.util.Random;
 import javax.annotation.Nonnull;
@@ -22,6 +23,16 @@ public class DispenseMortarShell extends DispenseWeaponProjectile {
     protected IProjectile getProjectileEntity(@Nonnull World world, IPosition pos,
                                               @Nonnull ItemStack stack) {
         return new EntityMortarShell(world, pos.getX(), pos.getY(), pos.getZ());
+    }
+
+    @Override
+    protected float getProjectileInaccuracy() {
+        return BalkonsWeaponMod.instance.modConfig.getProjectileInaccuracy("mortar");
+    }
+
+    @Override
+    public float getProjectileVelocity() {
+        return BalkonsWeaponMod.instance.modConfig.getProjectileSpeed("mortar");
     }
 
     @Override
