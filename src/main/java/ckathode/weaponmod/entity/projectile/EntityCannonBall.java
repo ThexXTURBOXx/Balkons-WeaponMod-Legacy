@@ -37,7 +37,7 @@ public class EntityCannonBall extends EntityProjectile<EntityCannonBall> {
         this(world, entitycannon.posX, entitycannon.posY + 1.0, entitycannon.posZ);
         Entity entityPassenger = entitycannon.getPassengers().isEmpty() ? null :
                 entitycannon.getPassengers().get(0);
-        setShooter(entitycannon);
+        setShooter(entityPassenger);
         if (entityPassenger instanceof LivingEntity) {
             setPickupStatusFromEntity((LivingEntity) entityPassenger);
         } else {
