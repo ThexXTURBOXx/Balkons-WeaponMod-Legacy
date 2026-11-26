@@ -19,6 +19,7 @@ public class WeaponModConfig {
     public ForgeConfigSpec.BooleanValue legacyCannonModel;
     public ForgeConfigSpec.BooleanValue enableLootTables;
     public ForgeConfigSpec.BooleanValue zombiesSpawnWithWeapons;
+    public ForgeConfigSpec.BooleanValue keepMusketBayonetEnchantments;
     private final Map<String, EnableSetting> enableSettings;
     private final Map<String, ReloadTimeSetting> reloadTimeSettings;
 
@@ -73,6 +74,9 @@ public class WeaponModConfig {
         zombiesSpawnWithWeapons = builder
                 .comment("Zombies sometimes hold this mod's weapons when they spawn.")
                 .define("zombies-spawn-with-weapons", true);
+        keepMusketBayonetEnchantments = builder
+                .comment("Keep applicable enchantments and NBT data when a musket or its bayonet breaks.")
+                .define("keep-musket-bayonet-enchantments", false);
         builder.pop();
 
         context.registerConfig(ModConfig.Type.COMMON, builder.build());
