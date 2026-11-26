@@ -15,11 +15,8 @@ import net.minecraft.world.World;
 public class EntityMortarShell extends EntityProjectile {
     public static final String NAME = "shell";
 
-    public float explosiveSize;
-
     public EntityMortarShell(World world) {
         super(world);
-        explosiveSize = 2.0f;
     }
 
     public EntityMortarShell(World world, double d, double d1, double d2) {
@@ -70,6 +67,7 @@ public class EntityMortarShell extends EntityProjectile {
             return;
         }
         setDead();
+        float explosiveSize = BalkonsWeaponMod.instance.modConfig.getExplosionSize("mortar");
         if (extraDamage > 0) {
             explosiveSize += extraDamage / 4.0f;
         }
@@ -83,7 +81,8 @@ public class EntityMortarShell extends EntityProjectile {
         motionZ -= motionZ / 2.0;
         motionY -= motionY / 2.0;
         DamageSource damagesource = WeaponDamageSource.causeProjectileWeaponDamage(this, getDamagingEntity());
-        if (mop.entityHit.attackEntityFrom(damagesource, 5.0f)) {
+        if (mop.entityHit.attackEntityFrom(damagesource,
+                BalkonsWeaponMod.instance.modConfig.getProjectileDamage("mortar"))) {
             worldObj.playSoundAtEntity(this, "damage.hurtflesh", 1.0f, 1.2f / (rand.nextFloat() * 0.4f + 0.7f));
         }
     }

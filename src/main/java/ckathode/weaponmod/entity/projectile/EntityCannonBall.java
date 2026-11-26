@@ -39,7 +39,11 @@ public class EntityCannonBall extends EntityProjectile {
         float x = -MathHelper.sin(f1 * 0.017453292f) * MathHelper.cos(f * 0.017453292f);
         float y = -MathHelper.sin(f * 0.017453292f);
         float z = MathHelper.cos(f1 * 0.017453292f) * MathHelper.cos(f * 0.017453292f);
-        setThrowableHeading(x, y, z, superPowered ? 4.0f : 2.0f, superPowered ? 0.1f : 2.0f);
+        float speed = BalkonsWeaponMod.instance.modConfig.getProjectileSpeed("cannon");
+        float inacc = BalkonsWeaponMod.instance.modConfig.getProjectileInaccuracy("cannon");
+        setThrowableHeading(x, y, z,
+                superPowered ? speed * 2.0f : speed,
+                superPowered ? inacc * 0.05f : inacc);
         motionX += entitycannon.motionX;
         motionZ += entitycannon.motionZ;
         setIsCritical(superPowered);
@@ -68,7 +72,8 @@ public class EntityCannonBall extends EntityProjectile {
             return;
         }
         setDead();
-        float f = getIsCritical() ? 5.0f : 2.5f;
+        float f = BalkonsWeaponMod.instance.modConfig.getExplosionSize("cannon");
+        if (getIsCritical()) f *= 2.0f;
         PhysHelper.createAdvancedExplosion(worldObj, this, posX, posY, posZ, f,
                 BalkonsWeaponMod.instance.modConfig.cannonDoesBlockDamage, true, false, false);
     }
@@ -77,7 +82,8 @@ public class EntityCannonBall extends EntityProjectile {
     public void onHitEntity(MovingObjectPosition mop) {
         Entity entity = mop.entityHit;
         DamageSource damagesource = WeaponDamageSource.causeProjectileWeaponDamage(this, getDamagingEntity());
-        if (entity.attackEntityFrom(damagesource, 30.0f)) {
+        if (entity.attackEntityFrom(damagesource,
+                BalkonsWeaponMod.instance.modConfig.getProjectileDamage("cannon"))) {
             worldObj.playSoundAtEntity(this, "game.player.hurt", 1.0F, 1.2F / (rand.nextFloat() * 0.4F + 0.7F));
         }
     }

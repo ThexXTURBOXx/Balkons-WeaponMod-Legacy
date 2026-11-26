@@ -1,5 +1,6 @@
 package ckathode.weaponmod.entity.projectile.dispense;
 
+import ckathode.weaponmod.BalkonsWeaponMod;
 import ckathode.weaponmod.entity.projectile.EntityCrossbowBolt;
 import javax.annotation.Nonnull;
 import net.minecraft.dispenser.IBlockSource;
@@ -16,12 +17,12 @@ public class DispenseCrossbowBolt extends DispenseWeaponProjectile {
 
     @Override
     public float func_82500_b() {
-        return 3.0f;
+        return BalkonsWeaponMod.instance.modConfig.getProjectileSpeed("crossbow");
     }
 
     @Override
     protected float func_82498_a() {
-        return 2.0f;
+        return BalkonsWeaponMod.instance.modConfig.getProjectileInaccuracy("crossbow");
     }
 
     @Override

@@ -42,8 +42,9 @@ public class RangedCompMusket extends RangedComponent {
         f += 0.02f;
         if (!world.isRemote && BalkonsWeaponMod.instance.modConfig.isEnabled("musket")) {
             EntityMusketBullet entitymusketbullet = new EntityMusketBullet(world, entityliving);
-            entitymusketbullet.setAim(entityliving, entityliving.rotationPitch, entityliving.rotationYaw,
-                    0.0f, 5.0f, 1.0f / f);
+            entitymusketbullet.setAim(entityliving, entityliving.rotationPitch, entityliving.rotationYaw, 0.0f,
+                    BalkonsWeaponMod.instance.modConfig.getProjectileSpeed("musket"),
+                    BalkonsWeaponMod.instance.modConfig.getProjectileInaccuracy("musket") / f);
             applyProjectileEnchantments(entitymusketbullet, itemstack);
             world.spawnEntityInWorld(entitymusketbullet);
         }

@@ -1,5 +1,6 @@
 package ckathode.weaponmod.entity.projectile.dispense;
 
+import ckathode.weaponmod.BalkonsWeaponMod;
 import ckathode.weaponmod.entity.projectile.EntityMusketBullet;
 import java.util.Random;
 import javax.annotation.Nonnull;
@@ -26,12 +27,12 @@ public class DispenseMusketBullet extends DispenseWeaponProjectile {
 
     @Override
     protected float func_82498_a() {
-        return 3.0f;
+        return BalkonsWeaponMod.instance.modConfig.getProjectileInaccuracy("musket");
     }
 
     @Override
     public float func_82500_b() {
-        return 5.0f;
+        return BalkonsWeaponMod.instance.modConfig.getProjectileSpeed("musket");
     }
 
     @Override

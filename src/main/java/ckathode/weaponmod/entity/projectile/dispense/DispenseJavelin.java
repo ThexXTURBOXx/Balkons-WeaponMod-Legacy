@@ -1,5 +1,6 @@
 package ckathode.weaponmod.entity.projectile.dispense;
 
+import ckathode.weaponmod.BalkonsWeaponMod;
 import ckathode.weaponmod.entity.projectile.EntityJavelin;
 import javax.annotation.Nonnull;
 import net.minecraft.dispenser.IBlockSource;
@@ -16,12 +17,12 @@ public class DispenseJavelin extends DispenseWeaponProjectile {
 
     @Override
     protected float func_82498_a() {
-        return 4.0f;
+        return BalkonsWeaponMod.instance.modConfig.getProjectileInaccuracy("javelin");
     }
 
     @Override
     public float func_82500_b() {
-        return 1.1f;
+        return BalkonsWeaponMod.instance.modConfig.getProjectileSpeed("javelin");
     }
 
     @Override

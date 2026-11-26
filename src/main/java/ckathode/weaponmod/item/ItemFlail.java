@@ -89,7 +89,9 @@ public class ItemFlail extends ItemMelee {
         world.playSoundAtEntity(entityplayer, "random.bow", 0.5F, 0.4F / (itemRand.nextFloat() * 0.4F + 0.8F));
         if (!world.isRemote) {
             EntityFlail entityflail = new EntityFlail(world, entityplayer, itemstack);
-            entityflail.setAim(entityplayer, entityplayer.rotationPitch, entityplayer.rotationYaw, 0.0f, 0.75f, 3.0f);
+            entityflail.setAim(entityplayer, entityplayer.rotationPitch, entityplayer.rotationYaw, 0.0f,
+                    BalkonsWeaponMod.instance.modConfig.getProjectileSpeed("flail"),
+                    BalkonsWeaponMod.instance.modConfig.getProjectileInaccuracy("flail"));
             PlayerWeaponData.setFlailEntityId(entityplayer, entityflail.getEntityId());
             MeleeComponent.applyProjectileEnchantments(entityflail, itemstack);
             world.spawnEntityInWorld(entityflail);
