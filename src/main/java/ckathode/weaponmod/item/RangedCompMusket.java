@@ -58,6 +58,10 @@ public class RangedCompMusket extends RangedComponent {
             int bayonetDamage = itemstack.hasTag() ? itemstack.getTag().getShort("bayonetDamage") : 0;
             ItemStack newStack = new ItemStack(musket.bayonetItem, 1);
             newStack.setDamage(bayonetDamage);
+            if (BalkonsWeaponMod.instance.modConfig.keepMusketBayonetEnchantments.get()) {
+                ItemMusket.copyNbtAndApplicableEnchantments(itemstack, newStack);
+                newStack.getTag().remove("rld");
+            }
             itemstack.damageItem(deltaDamage, entityliving, s -> s.sendBreakAnimation(s.getActiveHand()));
             if (entityliving instanceof PlayerEntity)
                 ((PlayerEntity) entityliving).inventory.addItemStackToInventory(newStack);
