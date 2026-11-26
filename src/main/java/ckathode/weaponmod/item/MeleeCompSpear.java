@@ -24,7 +24,9 @@ public class MeleeCompSpear extends MeleeComponent implements IExtendedReachItem
         }
         if (!world.isRemote) {
             EntitySpear entityspear = new EntitySpear(world, entityplayer, itemstack.copy());
-            entityspear.setAim(entityplayer, entityplayer.rotationPitch, entityplayer.rotationYaw, 0.0f, 0.8f, 3.0f);
+            entityspear.setAim(entityplayer, entityplayer.rotationPitch, entityplayer.rotationYaw, 0.0f,
+                    BalkonsWeaponMod.instance.modConfig.getProjectileSpeed("spear"),
+                    BalkonsWeaponMod.instance.modConfig.getProjectileInaccuracy("spear"));
             applyProjectileEnchantments(entityspear, itemstack);
             world.spawnEntityInWorld(entityspear);
         }
@@ -44,6 +46,6 @@ public class MeleeCompSpear extends MeleeComponent implements IExtendedReachItem
 
     @Override
     public float getExtendedReach(World world, EntityLivingBase living, ItemStack itemstack) {
-        return 4.0f;
+        return BalkonsWeaponMod.instance.modConfig.getMeleeReach("spear");
     }
 }

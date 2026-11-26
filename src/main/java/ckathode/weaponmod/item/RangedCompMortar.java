@@ -1,5 +1,6 @@
 package ckathode.weaponmod.item;
 
+import ckathode.weaponmod.BalkonsWeaponMod;
 import ckathode.weaponmod.ReloadHelper.ReloadState;
 import ckathode.weaponmod.entity.projectile.EntityMortarShell;
 import net.minecraft.entity.EntityLivingBase;
@@ -32,8 +33,9 @@ public class RangedCompMortar extends RangedComponent {
         f += 0.02f;
         if (!world.isRemote) {
             EntityMortarShell entitymortarshell = new EntityMortarShell(world, entityliving);
-            entitymortarshell.setAim(entityliving, entityliving.rotationPitch, entityliving.rotationYaw, 0.0f, 1.4f,
-                    1.0f / f);
+            entitymortarshell.setAim(entityliving, entityliving.rotationPitch, entityliving.rotationYaw, 0.0f,
+                    BalkonsWeaponMod.instance.modConfig.getProjectileSpeed("mortar"),
+                    BalkonsWeaponMod.instance.modConfig.getProjectileInaccuracy("mortar") / f);
             applyProjectileEnchantments(entitymortarshell, itemstack);
             world.spawnEntityInWorld(entitymortarshell);
         }

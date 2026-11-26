@@ -1,9 +1,11 @@
 package ckathode.weaponmod.item;
 
+import ckathode.weaponmod.BalkonsWeaponMod;
 import ckathode.weaponmod.PhysHelper;
 import ckathode.weaponmod.WeaponModAttributes;
 import ckathode.weaponmod.entity.projectile.EntityProjectile;
 import com.google.common.collect.Multimap;
+import java.util.Locale;
 import net.minecraft.block.Block;
 import net.minecraft.block.material.Material;
 import net.minecraft.enchantment.Enchantment;
@@ -59,7 +61,9 @@ public class MeleeComponent extends AbstractWeaponComponent {
 
     @Override
     public float getEntityDamage() {
-        return meleeSpecs.damageBase + getEntityDamageMaterialPart();
+        float damage = meleeSpecs.damageBase + getEntityDamageMaterialPart();
+        String meleeName = meleeSpecs.name().toLowerCase(Locale.ROOT);
+        return damage * BalkonsWeaponMod.instance.modConfig.getMeleeDamage(meleeName);
     }
 
     @Override
@@ -101,7 +105,9 @@ public class MeleeComponent extends AbstractWeaponComponent {
     @Override
     public float getAttackDelay(ItemStack itemstack, EntityLivingBase entityliving,
                                 EntityLivingBase attacker) {
-        return meleeSpecs.attackDelay;
+        return meleeSpecs.attackDelay
+               / BalkonsWeaponMod.instance.modConfig.getMeleeAttackSpeed(
+                meleeSpecs.name().toLowerCase(Locale.ROOT));
     }
 
     private int translateToAttackSpeed(float ad) {
@@ -113,7 +119,9 @@ public class MeleeComponent extends AbstractWeaponComponent {
     @Override
     public float getKnockBack(ItemStack itemstack, EntityLivingBase entityliving,
                               EntityLivingBase attacker) {
-        return meleeSpecs.getKnockBack(weaponMaterial);
+        return meleeSpecs.getKnockBack(weaponMaterial)
+               * BalkonsWeaponMod.instance.modConfig.getMeleeKnockback(
+                meleeSpecs.name().toLowerCase(Locale.ROOT));
     }
 
     @Override
