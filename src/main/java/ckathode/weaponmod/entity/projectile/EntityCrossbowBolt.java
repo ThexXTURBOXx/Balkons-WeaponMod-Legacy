@@ -53,7 +53,7 @@ public class EntityCrossbowBolt extends EntityProjectile {
     public void onHitEntity(RayTraceResult raytraceResult) {
         Entity entity = raytraceResult.entityHit;
         float vel = (float) getTotalVelocity();
-        float damage = vel * 4.0f + extraDamage;
+        float damage = vel * BalkonsWeaponMod.instance.modConfig.getProjectileDamage("crossbow") + extraDamage;
         DamageSource damagesource = WeaponDamageSource.causeProjectileWeaponDamage(this, getDamagingEntity());
         if (entity.attackEntityFrom(damagesource, damage)) {
             if (entity instanceof EntityLivingBase && worldObj.isRemote) {

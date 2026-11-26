@@ -172,6 +172,94 @@ public class BalkonsWeaponMod {
         modConfig.addReloadTimeSetting("blunderbuss", 20);
         modConfig.addReloadTimeSetting("flintlock", 15);
         modConfig.addReloadTimeSetting("mortar", 50);
+        modConfig.addProjectileDamageSetting("musket", 20,
+                "Direct damage dealt by musket bullets.");
+        modConfig.addProjectileDamageSetting("crossbow", 4,
+                "Crossbow damage multiplier: total projectile velocity multiplied by this value.");
+        modConfig.addProjectileDamageSetting("blowgun", 1,
+                "Direct damage dealt by blowgun darts.");
+        modConfig.addProjectileDamageSetting("blunderbuss", 4,
+                "Direct damage dealt by each blunderbuss pellet.");
+        modConfig.addProjectileDamageSetting("flintlock", -10,
+                "Damage offset added to flintlock bullets (this is being added to the musket bullet damage); " +
+                "can be negative.");
+        modConfig.addProjectileDamageSetting("mortar", 5,
+                "Direct damage dealt by mortar shells.");
+        modConfig.addProjectileDamageSetting("javelin", 3,
+                "Javelin damage multiplier: total projectile velocity multiplied by this value.");
+        modConfig.addProjectileDamageSetting("knife", 0,
+                "Extra direct damage added to thrown knife damage.");
+        modConfig.addProjectileDamageSetting("spear", 0,
+                "Extra direct damage added to thrown spear damage.");
+        modConfig.addProjectileDamageSetting("boomerang", 2,
+                "Extra damage offset added to thrown boomerang damage.");
+        modConfig.addProjectileDamageSetting("flail", 0,
+                "Extra direct damage added to thrown flail damage.");
+        modConfig.addProjectileDamageSetting("dynamite", 1,
+                "Direct damage dealt by dynamite on entity hit.");
+        modConfig.addProjectileDamageSetting("cannon", 30,
+                "Direct damage dealt by cannonballs.");
+        modConfig.addProjectileSpeedSetting("musket", 5);
+        modConfig.addProjectileSpeedSetting("crossbow", 5);
+        modConfig.addProjectileSpeedSetting("blowgun", 1.5f);
+        modConfig.addProjectileSpeedSetting("blunderbuss", 5);
+        modConfig.addProjectileSpeedSetting("flintlock", 5);
+        modConfig.addProjectileSpeedSetting("mortar", 1.4f);
+        modConfig.addProjectileSpeedSetting("javelin", 1);
+        modConfig.addProjectileSpeedSetting("knife", 0.8f);
+        modConfig.addProjectileSpeedSetting("spear", 0.8f);
+        modConfig.addProjectileSpeedSetting("boomerang", 1);
+        modConfig.addProjectileSpeedSetting("flail", 0.75f);
+        modConfig.addProjectileSpeedSetting("dynamite", 0.7f);
+        modConfig.addProjectileSpeedSetting("cannon", 2);
+        modConfig.addProjectileInaccuracySetting("musket", 1);
+        modConfig.addProjectileInaccuracySetting("crossbow", 1.5f);
+        modConfig.addProjectileInaccuracySetting("blowgun", 1);
+        modConfig.addProjectileInaccuracySetting("blunderbuss", 15);
+        modConfig.addProjectileInaccuracySetting("flintlock", 4);
+        modConfig.addProjectileInaccuracySetting("mortar", 1);
+        modConfig.addProjectileInaccuracySetting("javelin", 3);
+        modConfig.addProjectileInaccuracySetting("knife", 3);
+        modConfig.addProjectileInaccuracySetting("spear", 3);
+        modConfig.addProjectileInaccuracySetting("boomerang", 5);
+        modConfig.addProjectileInaccuracySetting("flail", 3);
+        modConfig.addProjectileInaccuracySetting("dynamite", 4);
+        modConfig.addProjectileInaccuracySetting("cannon", 2);
+        modConfig.addMeleeDamageSetting("spear", 1);
+        modConfig.addMeleeDamageSetting("halberd", 1);
+        modConfig.addMeleeDamageSetting("battleaxe", 1);
+        modConfig.addMeleeDamageSetting("warhammer", 1);
+        modConfig.addMeleeDamageSetting("knife", 1);
+        modConfig.addMeleeDamageSetting("katana", 1);
+        modConfig.addMeleeDamageSetting("firerod", 1);
+        modConfig.addMeleeDamageSetting("boomerang", 1);
+        modConfig.addMeleeDamageSetting("flail", 1);
+        modConfig.addMeleeAttackSpeedSetting("spear", 1);
+        modConfig.addMeleeAttackSpeedSetting("halberd", 1);
+        modConfig.addMeleeAttackSpeedSetting("battleaxe", 1);
+        modConfig.addMeleeAttackSpeedSetting("warhammer", 1);
+        modConfig.addMeleeAttackSpeedSetting("knife", 1);
+        modConfig.addMeleeAttackSpeedSetting("katana", 1);
+        modConfig.addMeleeAttackSpeedSetting("firerod", 1);
+        modConfig.addMeleeAttackSpeedSetting("boomerang", 1);
+        modConfig.addMeleeAttackSpeedSetting("flail", 1);
+        modConfig.addMeleeKnockbackSetting("spear", 1);
+        modConfig.addMeleeKnockbackSetting("halberd", 1);
+        modConfig.addMeleeKnockbackSetting("battleaxe", 1);
+        modConfig.addMeleeKnockbackSetting("warhammer", 1);
+        modConfig.addMeleeKnockbackSetting("knife", 1);
+        modConfig.addMeleeKnockbackSetting("katana", 1);
+        modConfig.addMeleeKnockbackSetting("firerod", 1);
+        modConfig.addMeleeKnockbackSetting("boomerang", 1);
+        modConfig.addMeleeKnockbackSetting("flail", 1);
+        modConfig.addMeleeReachSetting("spear", 4);
+        modConfig.addMeleeReachSetting("halberd", 4);
+        modConfig.addExplosionSizeSetting("dynamite", 2);
+        modConfig.addExplosionSizeSetting("mortar", 2);
+        modConfig.addExplosionSizeSetting("cannon", 2.5f);
+        modConfig.addExplosionSizeSetting("warhammer", 1);
+        modConfig.addWeaponCooldownSetting("warhammer", 400);
+        modConfig.addFireDurationSetting("firerod", 12);
         modConfig.init();
 
         registerItems();

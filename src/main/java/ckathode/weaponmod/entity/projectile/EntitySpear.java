@@ -63,7 +63,9 @@ public class EntitySpear extends EntityMaterialProjectile {
         Item item = thrownItem.getItem();
         Entity entity = raytraceResult.entityHit;
         if (item instanceof IItemWeapon && entity.attackEntityFrom(damagesource,
-                ((IItemWeapon) item).getMeleeComponent().getEntityDamage() + getEnchantmentDamage(entity))) {
+                ((IItemWeapon) item).getMeleeComponent().getEntityDamage()
+                + BalkonsWeaponMod.instance.modConfig.getProjectileDamage("spear")
+                + getEnchantmentDamage(entity))) {
             applyEntityHitEffects(entity);
             playHitSound();
             if (thrownItem.getItemDamage() + 1 >= thrownItem.getMaxDamage()) {
