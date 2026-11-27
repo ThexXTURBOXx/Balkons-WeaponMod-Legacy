@@ -70,7 +70,9 @@ public class EntitySpear extends EntityMaterialProjectile<EntitySpear> {
         Item item = thrownItem.getItem();
         Entity entity = result.getEntity();
         if (item instanceof IItemWeapon iiw && entity.hurt(damagesource,
-                iiw.getMeleeComponent().getEntityDamage() + getEnchantmentDamage(entity))) {
+                iiw.getMeleeComponent().getEntityDamage()
+                + WeaponModConfig.get().getProjectileDamage("spear")
+                + getEnchantmentDamage(entity))) {
             applyEntityHitEffects(entity);
             playHitSound();
             if (thrownItem.getDamageValue() + 1 >= thrownItem.getMaxDamage()) {

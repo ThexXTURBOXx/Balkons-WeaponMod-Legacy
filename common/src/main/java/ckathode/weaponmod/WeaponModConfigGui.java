@@ -1,6 +1,8 @@
 package ckathode.weaponmod;
 
+import ckathode.weaponmod.WeaponModConfig.CommentedFloat;
 import java.util.Map;
+import java.util.stream.Collectors;
 import me.shedaniel.autoconfig.AutoConfig;
 import me.shedaniel.autoconfig.gui.registry.GuiRegistry;
 import me.shedaniel.autoconfig.util.Utils;
@@ -42,10 +44,42 @@ public class WeaponModConfigGui {
         }, WeaponModConfig.StringIntMap.class);
     }
 
+    public static void registerStringFloatMapProvider(GuiRegistry registry) {
+        registry.registerAnnotationProvider((i, f, c, d, r) -> {
+            Map<String, Float> map = Utils.getUnsafely(f, c);
+            Map<String, Float> defaults = Utils.getUnsafely(f, d);
+            return map.entrySet().stream().sorted(Map.Entry.comparingByKey())
+                    .map(e -> ConfigEntryBuilder.create()
+                            .startFloatField(new TranslatableComponent(i + "." + e.getKey()), e.getValue())
+                            .setDefaultValue(() -> defaults.get(e.getKey()))
+                            .setSaveConsumer(s -> map.put(e.getKey(), s))
+                            .build())
+                    .collect(Collectors.toList());
+        }, WeaponModConfig.StringFloatMap.class);
+    }
+
+    public static void registerStringCommentedFloatMapProvider(GuiRegistry registry) {
+        registry.registerAnnotationProvider((i, f, c, d, r) -> {
+            Map<String, CommentedFloat> map = Utils.getUnsafely(f, c);
+            Map<String, CommentedFloat> defaults = Utils.getUnsafely(f, d);
+            return map.entrySet().stream().sorted(Map.Entry.comparingByKey())
+                    .map(e -> ConfigEntryBuilder.create()
+                            .startFloatField(new TranslatableComponent(i + "." + e.getKey()), e.getValue().value())
+                            .setDefaultValue(() -> defaults.get(e.getKey()).value())
+                            .setSaveConsumer(s -> map.put(e.getKey(), new CommentedFloat(s,
+                                    defaults.get(e.getKey()).comment())))
+                            .setTooltip(new TranslatableComponent(i + "." + e.getKey() + ".comment"))
+                            .build())
+                    .collect(Collectors.toList());
+        }, WeaponModConfig.StringCommentedFloatMap.class);
+    }
+
     public static void init() {
         GuiRegistry registry = AutoConfig.getGuiRegistry(WeaponModConfig.class);
         registerStringBooleanMapProvider(registry);
         registerStringIntMapProvider(registry);
+        registerStringFloatMapProvider(registry);
+        registerStringCommentedFloatMapProvider(registry);
     }
 
 }

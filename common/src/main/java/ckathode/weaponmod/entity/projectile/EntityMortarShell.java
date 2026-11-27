@@ -27,11 +27,8 @@ public class EntityMortarShell extends EntityProjectile<EntityMortarShell> {
     public static final EntityType<EntityMortarShell> TYPE = WMRegistries.createEntityType(
             ID, new EntityDimensions(0.5f, 0.5f, false), EntityMortarShell::new);
 
-    public float explosiveSize;
-
     public EntityMortarShell(EntityType<EntityMortarShell> entityType, Level world) {
         super(entityType, world);
-        explosiveSize = 2.0f;
     }
 
     public EntityMortarShell(Level world, double d, double d1, double d2) {
@@ -81,6 +78,7 @@ public class EntityMortarShell extends EntityProjectile<EntityMortarShell> {
             return;
         }
         remove(RemovalReason.DISCARDED);
+        float explosiveSize = WeaponModConfig.get().getExplosionSize("mortar");
         if (extraDamage > 0) {
             explosiveSize += extraDamage / 4.0f;
         }
@@ -93,7 +91,7 @@ public class EntityMortarShell extends EntityProjectile<EntityMortarShell> {
     public void onHitEntity(EntityHitResult result) {
         setDeltaMovement(getDeltaMovement().scale(0.5));
         DamageSource damagesource = WeaponDamageSource.causeProjectileWeaponDamage(this, getDamagingEntity());
-        if (result.getEntity().hurt(damagesource, 5.0f)) {
+        if (result.getEntity().hurt(damagesource, WeaponModConfig.get().getProjectileDamage("mortar"))) {
             playSound(SoundEvents.PLAYER_HURT, 1.0f, 1.2f / (random.nextFloat() * 0.4f + 0.7f));
         }
     }
