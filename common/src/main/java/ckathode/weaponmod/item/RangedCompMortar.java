@@ -2,6 +2,7 @@ package ckathode.weaponmod.item;
 
 import ckathode.weaponmod.ReloadHelper.ReloadState;
 import ckathode.weaponmod.WMItemBuilder;
+import ckathode.weaponmod.WeaponModConfig;
 import ckathode.weaponmod.entity.projectile.EntityMortarShell;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.sounds.SoundEvents;
@@ -41,8 +42,9 @@ public class RangedCompMortar extends RangedComponent {
         f += 0.02f;
         if (!world.isClientSide()) {
             EntityMortarShell entitymortarshell = new EntityMortarShell(world, entityliving);
-            entitymortarshell.shootFromRotation(entityliving, entityliving.xRot, entityliving.yRot, 0.0f, 1.4f,
-                    1.0f / f);
+            entitymortarshell.shootFromRotation(entityliving, entityliving.xRot, entityliving.yRot, 0.0f,
+                    WeaponModConfig.get().getProjectileSpeed("mortar"),
+                    WeaponModConfig.get().getProjectileInaccuracy("mortar") / f);
             applyProjectileEnchantments(entitymortarshell, itemstack);
             world.addFreshEntity(entitymortarshell);
         }

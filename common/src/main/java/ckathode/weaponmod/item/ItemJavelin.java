@@ -1,6 +1,7 @@
 package ckathode.weaponmod.item;
 
 import ckathode.weaponmod.WMItemBuilder;
+import ckathode.weaponmod.WeaponModConfig;
 import ckathode.weaponmod.entity.projectile.EntityJavelin;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -45,7 +46,8 @@ public class ItemJavelin extends WMItem {
         if (!world.isClientSide()) {
             EntityJavelin entityjavelin = new EntityJavelin(world, entityLiving);
             entityjavelin.shootFromRotation(entityLiving, entityLiving.xRot, entityLiving.yRot, 0.0f,
-                    f * (1.0f + (crit ? 0.5f : 0.0f)), 3.0f);
+                    f * WeaponModConfig.get().getProjectileSpeed("javelin") * (1.0f + (crit ? 0.5f : 0.0f)),
+                    WeaponModConfig.get().getProjectileInaccuracy("javelin"));
             entityjavelin.setCritArrow(crit);
             world.addFreshEntity(entityjavelin);
         }

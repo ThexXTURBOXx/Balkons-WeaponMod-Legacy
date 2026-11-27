@@ -2,6 +2,7 @@ package ckathode.weaponmod.item;
 
 import ckathode.weaponmod.ReloadHelper.ReloadState;
 import ckathode.weaponmod.WMItemBuilder;
+import ckathode.weaponmod.WeaponModConfig;
 import ckathode.weaponmod.entity.projectile.EntityBlowgunDart;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.sounds.SoundEvents;
@@ -62,7 +63,8 @@ public class RangedCompBlowgun extends RangedComponent {
         if (!world.isClientSide()) {
             EntityBlowgunDart entityblowgundart = new EntityBlowgunDart(world, entityplayer, dartStackCopy);
             entityblowgundart.shootFromRotation(entityplayer, entityplayer.xRot, entityplayer.yRot, 0.0f,
-                    f * 1.5f, 1.0f);
+                    f * WeaponModConfig.get().getProjectileSpeed("blowgun"),
+                    WeaponModConfig.get().getProjectileInaccuracy("blowgun"));
             applyProjectileEnchantments(entityblowgundart, itemstack);
             world.addFreshEntity(entityblowgundart);
         }

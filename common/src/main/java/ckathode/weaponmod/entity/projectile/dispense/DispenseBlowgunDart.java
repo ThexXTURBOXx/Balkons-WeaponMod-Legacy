@@ -1,5 +1,6 @@
 package ckathode.weaponmod.entity.projectile.dispense;
 
+import ckathode.weaponmod.WeaponModConfig;
 import ckathode.weaponmod.entity.projectile.EntityBlowgunDart;
 import net.minecraft.core.BlockSource;
 import net.minecraft.core.Position;
@@ -25,12 +26,12 @@ public class DispenseBlowgunDart extends DispenseWeaponProjectile {
 
     @Override
     public float getPower() {
-        return 3.0f;
+        return WeaponModConfig.get().getProjectileSpeed("blowgun");
     }
 
     @Override
     protected float getUncertainty() {
-        return 2.0f;
+        return WeaponModConfig.get().getProjectileInaccuracy("blowgun");
     }
 
     @Override
