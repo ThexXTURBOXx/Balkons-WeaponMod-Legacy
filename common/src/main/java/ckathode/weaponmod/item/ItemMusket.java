@@ -4,10 +4,15 @@ import ckathode.weaponmod.PhysHelper;
 import ckathode.weaponmod.ReloadHelper;
 import ckathode.weaponmod.WMItemBuilder;
 import ckathode.weaponmod.WMRegistries;
+import ckathode.weaponmod.WeaponModConfig;
 import java.util.List;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Registry;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.ListTag;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.TranslatableComponent;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.stats.Stats;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.EquipmentSlot;
@@ -17,7 +22,10 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Tiers;
 import net.minecraft.world.item.TooltipFlag;
+import net.minecraft.world.item.enchantment.DigDurabilityEnchantment;
 import net.minecraft.world.item.enchantment.Enchantment;
+import net.minecraft.world.item.enchantment.EnchantmentHelper;
+import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import org.jetbrains.annotations.NotNull;
@@ -109,7 +117,8 @@ public class ItemMusket extends ItemShooter {
     public boolean mineBlock(@NotNull ItemStack itemstack, @NotNull Level world,
                              @NotNull BlockState block, @NotNull BlockPos pos,
                              @NotNull LivingEntity entityliving) {
-        if (hasBayonet() && entityliving instanceof Player player && !player.isCreative()) {
+        if (hasBayonet() && block.getDestroySpeed(world, pos) != 0.0 &&
+            entityliving instanceof Player player && !player.isCreative()) {
             bayonetDamage(itemstack, entityliving, meleeComponent.meleeSpecs.dmgFromBlock);
         }
         return true;
@@ -119,7 +128,8 @@ public class ItemMusket extends ItemShooter {
         if (itemstack.getTag() == null) {
             itemstack.setTag(new CompoundTag());
         }
-        int bayonetdamage = itemstack.getTag().getShort("bayonetDamage") + damage;
+        int bayonetdamage = itemstack.getTag().getShort("bayonetDamage") +
+                            getBayonetDamageToAdd(itemstack, entityliving, damage);
         if (bayonetdamage > bayonetDurability) {
             entityliving.broadcastBreakEvent(InteractionHand.MAIN_HAND);
             if (entityliving instanceof Player player)
@@ -127,12 +137,48 @@ public class ItemMusket extends ItemShooter {
             bayonetdamage = 0;
             ItemStack itemstack2 = new ItemStack(WMRegistries.ITEM_MUSKET.get(), 1);
             itemstack2.setDamageValue(itemstack.getDamageValue());
-            entityliving.setItemSlot(EquipmentSlot.MAINHAND, itemstack2);
-            if (itemstack.getTag().contains("rld")) {
-                ReloadHelper.setReloadState(itemstack2, ReloadHelper.getReloadState(itemstack));
+            if (WeaponModConfig.get().keepMusketBayonetEnchantments) {
+                copyNbtAndApplicableEnchantments(itemstack, itemstack2);
             }
+            entityliving.setItemSlot(EquipmentSlot.MAINHAND, itemstack2);
+            ReloadHelper.setReloadState(itemstack2, ReloadHelper.getReloadState(itemstack));
         }
         itemstack.getTag().putShort("bayonetDamage", (short) bayonetdamage);
+    }
+
+    public static void copyNbtAndApplicableEnchantments(ItemStack source, ItemStack target) {
+        if (!source.hasTag()) return;
+
+        target.setTag(source.getTag().copy());
+        target.getTag().remove("bayonetDamage");
+        ListTag enchantments = target.getEnchantmentTags();
+        if (enchantments == null) return;
+
+        for (int i = enchantments.size() - 1; i >= 0; i--) {
+            ResourceLocation enchantmentId = ResourceLocation.tryParse(enchantments.getCompound(i).getString("id"));
+            int finalI = i;
+            Registry.ENCHANTMENT.getOptional(enchantmentId).ifPresent(enchantment -> {
+                if (!enchantment.canEnchant(target)) {
+                    enchantments.remove(finalI);
+                }
+            });
+        }
+    }
+
+    protected int getBayonetDamageToAdd(ItemStack itemstack, LivingEntity entityliving, int damage) {
+        if (damage > 0) {
+            int j = EnchantmentHelper.getItemEnchantmentLevel(Enchantments.UNBREAKING, itemstack);
+            int k = 0;
+
+            for (int l = 0; j > 0 && l < damage; l++) {
+                if (DigDurabilityEnchantment.shouldIgnoreDurabilityDrop(itemstack, j, entityliving.getRandom())) {
+                    k++;
+                }
+            }
+
+            damage -= k;
+        }
+        return Math.max(damage, 0);
     }
 
 }
