@@ -4,6 +4,7 @@ import ckathode.weaponmod.PhysHelper;
 import ckathode.weaponmod.ReloadHelper;
 import ckathode.weaponmod.WMItemBuilder;
 import ckathode.weaponmod.WMRegistries;
+import ckathode.weaponmod.WeaponModConfig;
 import com.mojang.serialization.Codec;
 import java.util.List;
 import java.util.Objects;
@@ -19,6 +20,9 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Tiers;
 import net.minecraft.world.item.TooltipFlag;
+import net.minecraft.world.item.enchantment.DigDurabilityEnchantment;
+import net.minecraft.world.item.enchantment.EnchantmentHelper;
+import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import org.jetbrains.annotations.NotNull;
@@ -108,7 +112,8 @@ public class ItemMusket extends ItemShooter {
     public boolean mineBlock(@NotNull ItemStack itemstack, @NotNull Level world,
                              @NotNull BlockState block, @NotNull BlockPos pos,
                              @NotNull LivingEntity entityliving) {
-        if (hasBayonet() && entityliving instanceof Player player && !player.isCreative()) {
+        if (hasBayonet() && block.getDestroySpeed(world, pos) != 0.0 &&
+            entityliving instanceof Player player && !player.isCreative()) {
             bayonetDamage(itemstack, entityliving, meleeComponent.meleeSpecs.dmgFromBlock);
         }
         return true;
@@ -118,7 +123,8 @@ public class ItemMusket extends ItemShooter {
         if (!itemstack.has(BAYONET_DAMAGE_TYPE)) {
             itemstack.set(BAYONET_DAMAGE_TYPE, (short) 0);
         }
-        int bayonetdamage = Objects.requireNonNull(itemstack.get(BAYONET_DAMAGE_TYPE)) + damage;
+        int bayonetdamage = Objects.requireNonNull(itemstack.get(BAYONET_DAMAGE_TYPE)) +
+                            getBayonetDamageToAdd(itemstack, entityliving, damage);
         if (bayonetdamage > bayonetDurability) {
             entityliving.broadcastBreakEvent(EquipmentSlot.MAINHAND);
             if (entityliving instanceof Player player)
@@ -126,12 +132,38 @@ public class ItemMusket extends ItemShooter {
             bayonetdamage = 0;
             ItemStack itemstack2 = new ItemStack(WMRegistries.ITEM_MUSKET.get(), 1);
             itemstack2.setDamageValue(itemstack.getDamageValue());
-            entityliving.setItemSlot(EquipmentSlot.MAINHAND, itemstack2);
-            if (itemstack.has(ReloadHelper.ReloadState.TYPE)) {
-                ReloadHelper.setReloadState(itemstack2, ReloadHelper.getReloadState(itemstack));
+            if (WeaponModConfig.get().keepMusketBayonetEnchantments) {
+                copyComponentsAndApplicableEnchantments(itemstack, itemstack2);
             }
+            entityliving.setItemSlot(EquipmentSlot.MAINHAND, itemstack2);
+            ReloadHelper.setReloadState(itemstack2, ReloadHelper.getReloadState(itemstack));
         }
         itemstack.set(BAYONET_DAMAGE_TYPE, (short) bayonetdamage);
+    }
+
+    public static void copyComponentsAndApplicableEnchantments(ItemStack source, ItemStack target) {
+        if (source.getComponentsPatch().isEmpty()) return;
+
+        target.applyComponents(source.getComponentsPatch());
+        target.remove(BAYONET_DAMAGE_TYPE);
+        EnchantmentHelper.updateEnchantments(target, enchantments ->
+                enchantments.removeIf(enchantment -> !target.is(enchantment.value().getSupportedItems())));
+    }
+
+    protected int getBayonetDamageToAdd(ItemStack itemstack, LivingEntity entityliving, int damage) {
+        if (damage > 0) {
+            int j = EnchantmentHelper.getItemEnchantmentLevel(Enchantments.UNBREAKING, itemstack);
+            int k = 0;
+
+            for (int l = 0; j > 0 && l < damage; l++) {
+                if (DigDurabilityEnchantment.shouldIgnoreDurabilityDrop(itemstack, j, entityliving.getRandom())) {
+                    k++;
+                }
+            }
+
+            damage -= k;
+        }
+        return Math.max(damage, 0);
     }
 
 }
