@@ -17,7 +17,6 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.Vec3;
-import org.jetbrains.annotations.NotNull;
 
 public class EntityKnife extends EntityMaterialProjectile<EntityKnife> {
 
@@ -91,7 +90,9 @@ public class EntityKnife extends EntityMaterialProjectile<EntityKnife> {
         Item item = thrownItem.getItem();
         Entity entity = result.getEntity();
         if (item instanceof IItemWeapon iiw && entity.hurt(damagesource,
-                iiw.getMeleeComponent().getEntityDamage() + getEnchantmentDamage(entity))) {
+                iiw.getMeleeComponent().getEntityDamage()
+                + WeaponModConfig.get().getProjectileDamage("knife")
+                + getEnchantmentDamage(entity))) {
             applyEntityHitEffects(entity);
             if (thrownItem.getDamageValue() + 2 >= thrownItem.getMaxDamage()) {
                 thrownItem.shrink(1);

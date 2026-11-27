@@ -1,5 +1,6 @@
 package ckathode.weaponmod.entity.projectile.dispense;
 
+import ckathode.weaponmod.WeaponModConfig;
 import ckathode.weaponmod.entity.projectile.EntityCrossbowBolt;
 import net.minecraft.core.BlockSource;
 import net.minecraft.core.Position;
@@ -21,12 +22,12 @@ public class DispenseCrossbowBolt extends DispenseWeaponProjectile {
 
     @Override
     public float getPower() {
-        return 3.0f;
+        return WeaponModConfig.get().getProjectileSpeed("crossbow");
     }
 
     @Override
     protected float getUncertainty() {
-        return 2.0f;
+        return WeaponModConfig.get().getProjectileInaccuracy("crossbow");
     }
 
     @Override

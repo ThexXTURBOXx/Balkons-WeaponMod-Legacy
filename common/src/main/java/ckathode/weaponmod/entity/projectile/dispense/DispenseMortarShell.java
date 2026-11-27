@@ -1,5 +1,6 @@
 package ckathode.weaponmod.entity.projectile.dispense;
 
+import ckathode.weaponmod.WeaponModConfig;
 import ckathode.weaponmod.entity.projectile.EntityMortarShell;
 import java.util.Random;
 import net.minecraft.core.BlockSource;
@@ -23,6 +24,16 @@ public class DispenseMortarShell extends DispenseWeaponProjectile {
     protected Projectile getProjectile(@NotNull Level world, Position pos,
                                        @NotNull ItemStack stack) {
         return new EntityMortarShell(world, pos.x(), pos.y(), pos.z());
+    }
+
+    @Override
+    protected float getUncertainty() {
+        return WeaponModConfig.get().getProjectileInaccuracy("mortar");
+    }
+
+    @Override
+    public float getPower() {
+        return WeaponModConfig.get().getProjectileSpeed("mortar");
     }
 
     @Override

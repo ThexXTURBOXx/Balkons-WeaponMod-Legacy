@@ -1,6 +1,7 @@
 package ckathode.weaponmod.item;
 
 import ckathode.weaponmod.WMItemBuilder;
+import ckathode.weaponmod.WeaponModConfig;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.tags.FluidTags;
@@ -34,7 +35,8 @@ public class MeleeCompFirerod extends MeleeComponent {
     }
 
     public void applyFire(LivingEntity entity, ItemStack stack) {
-        entity.setSecondsOnFire(Math.max(entity.getRemainingFireTicks() / 20, 0) + 12 +
+        entity.setSecondsOnFire(Math.max(entity.getRemainingFireTicks() / 20, 0)
+                                + WeaponModConfig.get().getFireDuration("firerod") +
                                 2 * EnchantmentHelper.getItemEnchantmentLevel(Enchantments.FIRE_ASPECT, stack) +
                                 entity.getRandom().nextInt(3));
         if (entity instanceof Creeper creeper && !entity.level().isClientSide())
