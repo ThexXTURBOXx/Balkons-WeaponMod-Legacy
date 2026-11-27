@@ -1,5 +1,6 @@
 package ckathode.weaponmod.entity.projectile.dispense;
 
+import ckathode.weaponmod.WeaponModConfig;
 import ckathode.weaponmod.entity.projectile.EntityDynamite;
 import net.minecraft.core.BlockSource;
 import net.minecraft.core.Position;
@@ -17,6 +18,16 @@ public class DispenseDynamite extends DispenseWeaponProjectile {
     protected Projectile getProjectile(@NotNull Level world, Position pos,
                                        @NotNull ItemStack stack) {
         return new EntityDynamite(world, pos.x(), pos.y(), pos.z());
+    }
+
+    @Override
+    protected float getUncertainty() {
+        return WeaponModConfig.get().getProjectileInaccuracy("dynamite");
+    }
+
+    @Override
+    public float getPower() {
+        return WeaponModConfig.get().getProjectileSpeed("dynamite");
     }
 
     @Override
