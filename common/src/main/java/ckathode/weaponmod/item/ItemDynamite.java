@@ -1,6 +1,7 @@
 package ckathode.weaponmod.item;
 
 import ckathode.weaponmod.WMItemBuilder;
+import ckathode.weaponmod.WeaponModConfig;
 import ckathode.weaponmod.entity.projectile.EntityDynamite;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -39,8 +40,9 @@ public class ItemDynamite extends WMItem {
         if (!world.isClientSide()) {
             EntityDynamite entitydynamite = new EntityDynamite(world, entityplayer,
                     40 + entityplayer.getRandom().nextInt(10));
-            entitydynamite.shootFromRotation(entityplayer, entityplayer.getXRot(), entityplayer.getYRot(),
-                    0.0f, 0.7f, 4.0f);
+            entitydynamite.shootFromRotation(entityplayer, entityplayer.getXRot(), entityplayer.getYRot(), 0.0f,
+                    WeaponModConfig.get().getProjectileSpeed("dynamite"),
+                    WeaponModConfig.get().getProjectileInaccuracy("dynamite"));
             world.addFreshEntity(entitydynamite);
         }
         return new InteractionResultHolder<>(InteractionResult.SUCCESS, itemstack);
