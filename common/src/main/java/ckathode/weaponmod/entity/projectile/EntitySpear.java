@@ -17,7 +17,6 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.Vec3;
-import org.jetbrains.annotations.NotNull;
 
 public class EntitySpear extends EntityMaterialProjectile<EntitySpear> {
 
@@ -71,7 +70,9 @@ public class EntitySpear extends EntityMaterialProjectile<EntitySpear> {
         Item item = thrownItem.getItem();
         Entity entity = result.getEntity();
         if (item instanceof IItemWeapon iiw && entity.hurt(damagesource,
-                iiw.getMeleeComponent().getEntityDamage() + getEnchantmentDamage(entity))) {
+                iiw.getMeleeComponent().getEntityDamage()
+                + WeaponModConfig.get().getProjectileDamage("spear")
+                + getEnchantmentDamage(entity))) {
             applyEntityHitEffects(entity);
             playHitSound();
             if (thrownItem.getDamageValue() + 1 >= thrownItem.getMaxDamage()) {

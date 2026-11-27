@@ -1,5 +1,6 @@
 package ckathode.weaponmod.entity.projectile.dispense;
 
+import ckathode.weaponmod.WeaponModConfig;
 import ckathode.weaponmod.entity.projectile.EntityMusketBullet;
 import java.util.Random;
 import net.minecraft.core.BlockSource;
@@ -32,12 +33,12 @@ public class DispenseMusketBullet extends DispenseWeaponProjectile {
 
     @Override
     protected float getUncertainty() {
-        return 3.0f;
+        return WeaponModConfig.get().getProjectileInaccuracy("musket");
     }
 
     @Override
     public float getPower() {
-        return 5.0f;
+        return WeaponModConfig.get().getProjectileSpeed("musket");
     }
 
     @Override

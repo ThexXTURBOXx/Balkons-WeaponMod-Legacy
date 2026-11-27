@@ -17,7 +17,6 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.Vec3;
-import org.jetbrains.annotations.NotNull;
 
 public class EntityBlowgunDart extends EntityMaterialProjectile<EntityBlowgunDart> {
 
@@ -64,7 +63,8 @@ public class EntityBlowgunDart extends EntityMaterialProjectile<EntityBlowgunDar
         propagateHitEntity(result);
         Entity entity = result.getEntity();
         DamageSource damagesource = damageSources().source(WMDamageSources.WEAPON, this, getDamagingEntity());
-        if (entity.hurt(damagesource, 1.0f + extraDamage)) {
+        if (entity.hurt(damagesource,
+                WeaponModConfig.get().getProjectileDamage("blowgun") + extraDamage)) {
             if (entity instanceof LivingEntity living) {
                 if (living.isAffectedByPotions()) {
                     for (MobEffectInstance mei : ItemBlowgunDart.getEffects(getWeapon())) {

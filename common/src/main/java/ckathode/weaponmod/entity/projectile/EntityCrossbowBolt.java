@@ -59,7 +59,7 @@ public class EntityCrossbowBolt extends EntityProjectile<EntityCrossbowBolt> {
     public void onHitEntity(EntityHitResult result) {
         Entity entity = result.getEntity();
         float vel = (float) getTotalVelocity();
-        float damage = vel * 4.0f + extraDamage;
+        float damage = vel * WeaponModConfig.get().getProjectileDamage("crossbow") + extraDamage;
         DamageSource damagesource = damageSources().source(WMDamageSources.WEAPON, this, getDamagingEntity());
         if (entity.hurt(damagesource, damage)) {
             if (entity instanceof LivingEntity livingEntity && level.isClientSide()) {
