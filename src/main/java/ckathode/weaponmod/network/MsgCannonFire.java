@@ -4,6 +4,7 @@ import ckathode.weaponmod.entity.EntityCannon;
 import io.netty.buffer.ByteBuf;
 import java.util.function.Supplier;
 import net.minecraft.entity.Entity;
+import net.minecraftforge.fml.LogicalSide;
 import net.minecraftforge.fml.network.NetworkEvent;
 
 public class MsgCannonFire implements WMMessage<MsgCannonFire> {
@@ -28,6 +29,11 @@ public class MsgCannonFire implements WMMessage<MsgCannonFire> {
     }
 
     @Override
+    public boolean shouldHandle(LogicalSide effectiveSide) {
+        return effectiveSide == LogicalSide.SERVER;
+    }
+
+    @Override
     public void handleClientSide(MsgCannonFire msg, Supplier<NetworkEvent.Context> ctx) {
     }
 
@@ -41,4 +47,5 @@ public class MsgCannonFire implements WMMessage<MsgCannonFire> {
             ((EntityCannon) entity).fireCannon();
         }
     }
+
 }
