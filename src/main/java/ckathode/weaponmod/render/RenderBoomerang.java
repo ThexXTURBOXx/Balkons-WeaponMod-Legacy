@@ -21,7 +21,7 @@ public class RenderBoomerang extends WMRenderer<EntityBoomerang> {
     @Override
     public void doRender(@Nonnull EntityBoomerang entityboomerang, double d, double d1,
                          double d2, float f, float f1) {
-        if (!BalkonsWeaponMod.instance.modConfig.itemModelForEntity) {
+        if (!BalkonsWeaponMod.instance.config().itemModelForEntity) {
             bindEntityTexture(entityboomerang);
             GlStateManager.pushMatrix();
             GlStateManager.disableLighting();

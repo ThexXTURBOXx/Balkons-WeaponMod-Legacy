@@ -41,11 +41,11 @@ public class RangedCompMusket extends RangedComponent {
             f = 1.0f;
         }
         f += 0.02f;
-        if (!world.isRemote && BalkonsWeaponMod.instance.modConfig.isEnabled("musket")) {
+        if (!world.isRemote && BalkonsWeaponMod.instance.config().isEnabled("musket")) {
             EntityMusketBullet entitymusketbullet = new EntityMusketBullet(world, entityliving);
             entitymusketbullet.setAim(entityliving, entityliving.rotationPitch, entityliving.rotationYaw, 0.0f,
-                    BalkonsWeaponMod.instance.modConfig.getProjectileSpeed("musket"),
-                    BalkonsWeaponMod.instance.modConfig.getProjectileInaccuracy("musket") / f);
+                    BalkonsWeaponMod.instance.config().getProjectileSpeed("musket"),
+                    BalkonsWeaponMod.instance.config().getProjectileInaccuracy("musket") / f);
             applyProjectileEnchantments(entitymusketbullet, itemstack);
             world.spawnEntityInWorld(entitymusketbullet);
         }
@@ -54,7 +54,7 @@ public class RangedCompMusket extends RangedComponent {
         if (flag && musket != null && musket.hasBayonet()) {
             int bayonetDamage = itemstack.hasTagCompound() ? itemstack.getTagCompound().getShort("bayonetDamage") : 0;
             ItemStack newStack = new ItemStack(musket.bayonetItem, 1, bayonetDamage);
-            if (BalkonsWeaponMod.instance.modConfig.keepMusketBayonetEnchantments) {
+            if (BalkonsWeaponMod.instance.config().keepMusketBayonetEnchantments) {
                 ItemMusket.copyNbtAndApplicableEnchantments(itemstack, newStack);
                 newStack.getTagCompound().removeTag("rld");
             }

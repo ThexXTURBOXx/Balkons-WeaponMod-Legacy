@@ -106,7 +106,7 @@ public class EntityProjectile extends EntityArrow implements IThrowableEntity, I
             if (((EntityPlayer) entityliving).capabilities.isCreativeMode) {
                 setPickupStatus(PickupStatus.CREATIVE_ONLY);
             } else {
-                setPickupStatus(BalkonsWeaponMod.instance.modConfig.allCanPickup
+                setPickupStatus(BalkonsWeaponMod.instance.config().allCanPickup
                         ? PickupStatus.ALLOWED : PickupStatus.OWNER_ONLY);
             }
         } else {

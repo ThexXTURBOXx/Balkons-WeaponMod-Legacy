@@ -293,7 +293,7 @@ public abstract class RangedComponent extends AbstractWeaponComponent {
 
         public int getReloadTime() {
             if (reloadTime < 0 && BalkonsWeaponMod.instance != null) {
-                reloadTime = BalkonsWeaponMod.instance.modConfig.getReloadTime(reloadTimeTag);
+                reloadTime = BalkonsWeaponMod.instance.config().getReloadTime(reloadTimeTag);
                 BalkonsWeaponMod.modLog.debug("Found reload time {} for {} @{}",
                         reloadTime, reloadTimeTag, this);
             }

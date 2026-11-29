@@ -17,12 +17,12 @@ public class DispenseCrossbowBolt extends DispenseWeaponProjectile {
 
     @Override
     public float func_82500_b() {
-        return BalkonsWeaponMod.instance.modConfig.getProjectileSpeed("crossbow");
+        return BalkonsWeaponMod.instance.config().getProjectileSpeed("crossbow");
     }
 
     @Override
     protected float func_82498_a() {
-        return BalkonsWeaponMod.instance.modConfig.getProjectileInaccuracy("crossbow");
+        return BalkonsWeaponMod.instance.config().getProjectileInaccuracy("crossbow");
     }
 
     @Override

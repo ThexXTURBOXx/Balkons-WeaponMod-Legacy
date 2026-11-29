@@ -52,6 +52,6 @@ public class MeleeCompHalberd extends MeleeComponent implements IExtendedReachIt
 
     @Override
     public float getExtendedReach(World world, EntityLivingBase living, ItemStack itemstack) {
-        return BalkonsWeaponMod.instance.modConfig.getMeleeReach("halberd");
+        return BalkonsWeaponMod.instance.config().getMeleeReach("halberd");
     }
 }

@@ -54,8 +54,8 @@ public class RangedCompBlowgun extends RangedComponent {
         if (!world.isRemote) {
             EntityBlowgunDart entityblowgundart = new EntityBlowgunDart(world, entityplayer, dartStackCopy);
             entityblowgundart.setAim(entityplayer, entityplayer.rotationPitch, entityplayer.rotationYaw, 0.0f,
-                    f * BalkonsWeaponMod.instance.modConfig.getProjectileSpeed("blowgun"),
-                    BalkonsWeaponMod.instance.modConfig.getProjectileInaccuracy("blowgun"));
+                    f * BalkonsWeaponMod.instance.config().getProjectileSpeed("blowgun"),
+                    BalkonsWeaponMod.instance.config().getProjectileInaccuracy("blowgun"));
             applyProjectileEnchantments(entityblowgundart, itemstack);
             world.spawnEntityInWorld(entityblowgundart);
         }

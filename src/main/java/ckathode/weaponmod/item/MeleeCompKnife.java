@@ -31,14 +31,14 @@ public class MeleeCompKnife extends MeleeComponent {
         if (itemstack == null) {
             return itemstack;
         }
-        if (!BalkonsWeaponMod.instance.modConfig.canThrowKnife) {
+        if (!BalkonsWeaponMod.instance.config().canThrowKnife) {
             return super.onItemRightClick(world, entityplayer, itemstack);
         }
         if (!world.isRemote) {
             EntityKnife entityknife = new EntityKnife(world, entityplayer, itemstack.copy());
             entityknife.setAim(entityplayer, entityplayer.rotationPitch, entityplayer.rotationYaw, 0.0f,
-                    BalkonsWeaponMod.instance.modConfig.getProjectileSpeed("knife"),
-                    BalkonsWeaponMod.instance.modConfig.getProjectileInaccuracy("knife"));
+                    BalkonsWeaponMod.instance.config().getProjectileSpeed("knife"),
+                    BalkonsWeaponMod.instance.config().getProjectileInaccuracy("knife"));
             applyProjectileEnchantments(entityknife, itemstack);
             world.spawnEntityInWorld(entityknife);
         }
@@ -53,7 +53,7 @@ public class MeleeCompKnife extends MeleeComponent {
 
     @Override
     public EnumAction getItemUseAction(ItemStack itemstack) {
-        return BalkonsWeaponMod.instance.modConfig.canThrowKnife ? EnumAction.NONE : super.getItemUseAction(itemstack);
+        return BalkonsWeaponMod.instance.config().canThrowKnife ? EnumAction.NONE : super.getItemUseAction(itemstack);
     }
 
 }

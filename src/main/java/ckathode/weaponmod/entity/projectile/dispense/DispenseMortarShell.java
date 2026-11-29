@@ -23,12 +23,12 @@ public class DispenseMortarShell extends DispenseWeaponProjectile {
 
     @Override
     protected float func_82498_a() {
-        return BalkonsWeaponMod.instance.modConfig.getProjectileInaccuracy("mortar");
+        return BalkonsWeaponMod.instance.config().getProjectileInaccuracy("mortar");
     }
 
     @Override
     public float func_82500_b() {
-        return BalkonsWeaponMod.instance.modConfig.getProjectileSpeed("mortar");
+        return BalkonsWeaponMod.instance.config().getProjectileSpeed("mortar");
     }
 
     @Override
