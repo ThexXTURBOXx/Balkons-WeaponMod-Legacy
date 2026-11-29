@@ -79,8 +79,10 @@ public class WMMessagePipeline extends MessageToMessageCodec<FMLProxyPacket, WMM
             throw new NullPointerException("No packet registered for discriminator: " + discriminator);
         }
         final WMMessage pkt = clazz.getDeclaredConstructor().newInstance();
+        final Side effectiveSide = FMLCommonHandler.instance().getEffectiveSide();
+        if (!pkt.shouldHandle(effectiveSide)) return;
         pkt.decodeInto(ctx, payload.slice());
-        switch (FMLCommonHandler.instance().getEffectiveSide()) {
+        switch (effectiveSide) {
         case CLIENT: {
             final EntityPlayer player = WMUtil.Client.getLocalPlayer();
             pkt.handleClientSide(player);

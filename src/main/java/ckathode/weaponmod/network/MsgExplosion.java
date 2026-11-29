@@ -2,6 +2,7 @@ package ckathode.weaponmod.network;
 
 import ckathode.weaponmod.AdvancedExplosion;
 import ckathode.weaponmod.WMUtil;
+import cpw.mods.fml.relauncher.Side;
 import io.netty.buffer.ByteBuf;
 import io.netty.channel.ChannelHandlerContext;
 import java.util.ArrayList;
@@ -11,6 +12,7 @@ import net.minecraft.world.ChunkPosition;
 import net.minecraft.world.World;
 
 public class MsgExplosion extends WMMessage {
+
     private double x;
     private double y;
     private double z;
@@ -72,6 +74,11 @@ public class MsgExplosion extends WMMessage {
     }
 
     @Override
+    public boolean shouldHandle(Side effectiveSide) {
+        return effectiveSide.isClient();
+    }
+
+    @Override
     public void handleClientSide(EntityPlayer player) {
         World world = WMUtil.Client.getLocalWorld();
         AdvancedExplosion expl = new AdvancedExplosion(world, null, x, y, z, size,
@@ -83,4 +90,5 @@ public class MsgExplosion extends WMMessage {
     @Override
     public void handleServerSide(EntityPlayer player) {
     }
+
 }

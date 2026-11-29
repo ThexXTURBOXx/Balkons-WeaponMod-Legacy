@@ -1,12 +1,14 @@
 package ckathode.weaponmod.network;
 
 import ckathode.weaponmod.entity.EntityCannon;
+import cpw.mods.fml.relauncher.Side;
 import io.netty.buffer.ByteBuf;
 import io.netty.channel.ChannelHandlerContext;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.player.EntityPlayer;
 
 public class MsgCannonFire extends WMMessage {
+
     private int cannonEntityID;
 
     public MsgCannonFire() {
@@ -28,6 +30,11 @@ public class MsgCannonFire extends WMMessage {
     }
 
     @Override
+    public boolean shouldHandle(Side effectiveSide) {
+        return effectiveSide.isServer();
+    }
+
+    @Override
     public void handleClientSide(EntityPlayer player) {
     }
 
@@ -38,4 +45,5 @@ public class MsgCannonFire extends WMMessage {
             ((EntityCannon) entity).fireCannon();
         }
     }
+
 }

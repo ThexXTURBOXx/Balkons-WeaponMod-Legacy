@@ -3,6 +3,7 @@ package ckathode.weaponmod.network;
 import ckathode.weaponmod.BalkonsWeaponMod;
 import ckathode.weaponmod.WMUtil;
 import cpw.mods.fml.common.network.ByteBufUtils;
+import cpw.mods.fml.relauncher.Side;
 import io.netty.buffer.ByteBuf;
 import io.netty.channel.ChannelHandlerContext;
 import java.lang.annotation.ElementType;
@@ -111,6 +112,11 @@ public class MsgConfig extends WMMessage {
     public void encodeInto(ChannelHandlerContext ctx, ByteBuf buf) {
         ByteBufUtils.writeUTF8String(buf, modId);
         WMUtil.writeObject(buf, config);
+    }
+
+    @Override
+    public boolean shouldHandle(Side effectiveSide) {
+        return effectiveSide.isClient();
     }
 
     @Override
