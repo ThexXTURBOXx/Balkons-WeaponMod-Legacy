@@ -18,7 +18,7 @@ public class WMMobEquipment {
     private static final Map<ItemStack, Collection<String>> ZOMBIE_WEAPONS = new HashMap<>();
 
     public static void equipZombies(LivingEntity living, IWorld world) {
-        if (!BalkonsWeaponMod.instance.modConfig.zombiesSpawnWithWeapons.get()) return;
+        if (!BalkonsWeaponMod.instance.config().zombiesSpawnWithWeapons.get()) return;
         if (world.isRemote()) return;
         if (!(living instanceof ZombieEntity)) return;
 
@@ -30,7 +30,7 @@ public class WMMobEquipment {
                     .findFirst()
                     .ifPresent(e -> {
                         if (e.getValue().stream().anyMatch(cfg ->
-                                !BalkonsWeaponMod.instance.modConfig.isEnabled(cfg))) return;
+                                !BalkonsWeaponMod.instance.config().isEnabled(cfg))) return;
                         entity.setItemStackToSlot(EquipmentSlotType.MAINHAND, e.getKey());
                     });
         }

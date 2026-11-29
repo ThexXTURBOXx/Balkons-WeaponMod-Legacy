@@ -116,7 +116,7 @@ public class EntityProjectile<T extends EntityProjectile<T>> extends AbstractArr
             if (((PlayerEntity) entityliving).isCreative()) {
                 setPickupStatus(PickupStatus.CREATIVE_ONLY);
             } else {
-                setPickupStatus(BalkonsWeaponMod.instance.modConfig.allCanPickup.get()
+                setPickupStatus(BalkonsWeaponMod.instance.config().allCanPickup.get()
                         ? PickupStatus.ALLOWED : PickupStatus.OWNER_ONLY);
             }
         } else {

@@ -1,6 +1,7 @@
 package ckathode.weaponmod;
 
 import com.google.gson.JsonObject;
+import java.util.function.Supplier;
 import net.minecraft.util.JSONUtils;
 import net.minecraft.util.ResourceLocation;
 import net.minecraftforge.common.crafting.conditions.ICondition;
@@ -8,17 +9,17 @@ import net.minecraftforge.common.crafting.conditions.IConditionSerializer;
 
 public class WMConfigCondition implements ICondition {
     private static final ResourceLocation CONDITION_ID = BalkonsWeaponMod.id("config_conditional");
-    private final WeaponModConfig config;
+    private final Supplier<WeaponModConfig> config;
     private final String weapon;
 
-    public WMConfigCondition(WeaponModConfig config, String weapon) {
+    public WMConfigCondition(Supplier<WeaponModConfig> config, String weapon) {
         this.config = config;
         this.weapon = weapon;
     }
 
     @Override
     public boolean test() {
-        return config.isEnabled(weapon);
+        return config.get().isEnabled(weapon);
     }
 
     @Override
@@ -27,9 +28,9 @@ public class WMConfigCondition implements ICondition {
     }
 
     public static class Serializer implements IConditionSerializer<WMConfigCondition> {
-        private final WeaponModConfig config;
+        private final Supplier<WeaponModConfig> config;
 
-        public Serializer(WeaponModConfig config) {
+        public Serializer(Supplier<WeaponModConfig> config) {
             this.config = config;
         }
 

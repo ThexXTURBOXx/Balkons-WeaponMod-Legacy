@@ -18,9 +18,9 @@ public class WMLootTables {
 
     private static ILootCondition cfgCondition(String... configs) {
         return context ->
-                BalkonsWeaponMod.instance.modConfig.enableLootTables.get() &&
+                BalkonsWeaponMod.instance.config().enableLootTables.get() &&
                 Arrays.stream(configs).allMatch(cfg ->
-                        BalkonsWeaponMod.instance.modConfig.isEnabled(cfg));
+                        BalkonsWeaponMod.instance.config().isEnabled(cfg));
     }
 
     public static LootPool.Builder getWoodenWeaponsLootPool() {

@@ -26,12 +26,12 @@ public class DispenseBlowgunDart extends DispenseWeaponProjectile {
 
     @Override
     public float getProjectileVelocity() {
-        return BalkonsWeaponMod.instance.modConfig.getProjectileSpeed("blowgun");
+        return BalkonsWeaponMod.instance.config().getProjectileSpeed("blowgun");
     }
 
     @Override
     protected float getProjectileInaccuracy() {
-        return BalkonsWeaponMod.instance.modConfig.getProjectileInaccuracy("blowgun");
+        return BalkonsWeaponMod.instance.config().getProjectileInaccuracy("blowgun");
     }
 
     @Override

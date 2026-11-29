@@ -147,7 +147,7 @@ public class EntityDummy extends Entity {
 
     @Override
     public void tick() {
-        if (!BalkonsWeaponMod.instance.modConfig.isEnabled("dummy")) {
+        if (!BalkonsWeaponMod.instance.config().isEnabled("dummy")) {
             remove();
             return;
         }

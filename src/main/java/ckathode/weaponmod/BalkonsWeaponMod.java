@@ -34,6 +34,7 @@ import ckathode.weaponmod.item.ItemMelee;
 import ckathode.weaponmod.item.ItemMusket;
 import ckathode.weaponmod.item.ItemShooter;
 import ckathode.weaponmod.item.WMItem;
+import ckathode.weaponmod.network.MsgConfig;
 import ckathode.weaponmod.network.WMMessagePipeline;
 import java.util.HashMap;
 import java.util.Map;
@@ -66,6 +67,7 @@ import org.apache.logging.log4j.Logger;
 
 @Mod(BalkonsWeaponMod.MOD_ID)
 public class BalkonsWeaponMod {
+
     public static final String MOD_ID = "weaponmod";
     public static BalkonsWeaponMod instance;
     public static final Logger modLog = LogManager.getLogger(MOD_ID);
@@ -151,6 +153,8 @@ public class BalkonsWeaponMod {
     public static EntityType<EntityDummy> entityDummy;
     public static EntityType<EntityBoomerang> entityBoomerang;
     public static EntityType<EntityMortarShell> entityMortarShell;
+    private WeaponModConfig syncedConfig;
+    @Deprecated // Use config() instead to profit from config syncing
     public final WeaponModConfig modConfig;
     public final IConditionSerializer<?> configConditional;
     public WMMessagePipeline messagePipeline;
@@ -166,6 +170,7 @@ public class BalkonsWeaponMod {
         MinecraftForge.EVENT_BUS.register(this);
 
         modConfig = new WeaponModConfig();
+        MsgConfig.registerConfig(MOD_ID, () -> modConfig, this::setSyncedConfig);
         modConfig.addEnableSetting("spear");
         modConfig.addEnableSetting("halberd");
         modConfig.addEnableSetting("battleaxe");
@@ -281,7 +286,7 @@ public class BalkonsWeaponMod {
         modConfig.addFireDurationSetting("firerod", 12);
         modConfig.loadConfig(ModLoadingContext.get());
 
-        configConditional = CraftingHelper.register(new WMConfigCondition.Serializer(modConfig));
+        configConditional = CraftingHelper.register(new WMConfigCondition.Serializer(this::config));
     }
 
     public static ResourceLocation id(String path) {
@@ -296,6 +301,18 @@ public class BalkonsWeaponMod {
 
     public void setupClient(FMLClientSetupEvent event) {
         proxy.registerRenderersEntity();
+    }
+
+    public WeaponModConfig config() {
+        return syncedConfig != null ? syncedConfig : modConfig;
+    }
+
+    public void setSyncedConfig(Map<String, Object> syncedConfig) {
+        if (syncedConfig == null) this.syncedConfig = null;
+        else {
+            if (modConfig == null) throw new IllegalStateException("Local config has not been initialized");
+            this.syncedConfig = new WeaponModConfig(modConfig, syncedConfig);
+        }
     }
 
     private <T extends Entity> EntityType<T> createEntityType(String name, EntitySize size,
