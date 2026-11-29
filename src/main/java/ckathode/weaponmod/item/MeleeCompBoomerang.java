@@ -39,8 +39,8 @@ public class MeleeCompBoomerang extends MeleeComponent {
         if (!world.isRemote()) {
             EntityBoomerang entityboomerang = new EntityBoomerang(world, entityliving, itemstack.copy());
             entityboomerang.shoot(entityliving, entityliving.rotationPitch, entityliving.rotationYaw, 0.0f,
-                    f * BalkonsWeaponMod.instance.modConfig.getProjectileSpeed("boomerang"),
-                    BalkonsWeaponMod.instance.modConfig.getProjectileInaccuracy("boomerang"));
+                    f * BalkonsWeaponMod.instance.config().getProjectileSpeed("boomerang"),
+                    BalkonsWeaponMod.instance.config().getProjectileInaccuracy("boomerang"));
             applyProjectileEnchantments(entityboomerang, itemstack);
             entityboomerang.setIsCritical(crit);
             world.addEntity(entityboomerang);

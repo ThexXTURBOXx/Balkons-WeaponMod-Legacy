@@ -52,7 +52,7 @@ public class EntityBoomerang extends EntityMaterialProjectile<EntityBoomerang> {
 
     @Override
     protected boolean isDisabled() {
-        return !BalkonsWeaponMod.instance.modConfig.isEnabled("boomerang");
+        return !BalkonsWeaponMod.instance.config().isEnabled("boomerang");
     }
 
     @Override
@@ -138,7 +138,7 @@ public class EntityBoomerang extends EntityMaterialProjectile<EntityBoomerang> {
         if (thrownItem.isEmpty() || !(thrownItem.getItem() instanceof IItemWeapon)) return;
         float damage =
                 ((IItemWeapon) thrownItem.getItem()).getMeleeComponent().getEntityDamage()
-                + BalkonsWeaponMod.instance.modConfig.getProjectileDamage("boomerang")
+                + BalkonsWeaponMod.instance.config().getProjectileDamage("boomerang")
                 + getEnchantmentDamage(entity);
         if (getIsCritical()) {
             damage += 2.0f;

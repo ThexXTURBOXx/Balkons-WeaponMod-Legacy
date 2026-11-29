@@ -34,8 +34,8 @@ public class EntityMusketBullet extends EntityProjectile<EntityMusketBullet> {
 
     @Override
     protected boolean isDisabled() {
-        return !BalkonsWeaponMod.instance.modConfig.isEnabled("musket") &&
-               !BalkonsWeaponMod.instance.modConfig.isEnabled("flintlock");
+        return !BalkonsWeaponMod.instance.config().isEnabled("musket") &&
+               !BalkonsWeaponMod.instance.config().isEnabled("flintlock");
     }
 
     @Override
@@ -72,7 +72,7 @@ public class EntityMusketBullet extends EntityProjectile<EntityMusketBullet> {
     @Override
     public void onEntityHit(EntityRayTraceResult rayTraceResult) {
         Entity entity = rayTraceResult.getEntity();
-        float damage = BalkonsWeaponMod.instance.modConfig.getProjectileDamage("musket") + extraDamage;
+        float damage = BalkonsWeaponMod.instance.config().getProjectileDamage("musket") + extraDamage;
         DamageSource damagesource = WeaponDamageSource.causeProjectileWeaponDamage(this, getDamagingEntity());
         if (entity.attackEntityFrom(damagesource, damage)) {
             applyEntityHitEffects(entity);

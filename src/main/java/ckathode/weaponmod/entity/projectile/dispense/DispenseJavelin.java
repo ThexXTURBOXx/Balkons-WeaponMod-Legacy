@@ -21,12 +21,12 @@ public class DispenseJavelin extends DispenseWeaponProjectile {
 
     @Override
     protected float getProjectileInaccuracy() {
-        return BalkonsWeaponMod.instance.modConfig.getProjectileInaccuracy("javelin");
+        return BalkonsWeaponMod.instance.config().getProjectileInaccuracy("javelin");
     }
 
     @Override
     public float getProjectileVelocity() {
-        return BalkonsWeaponMod.instance.modConfig.getProjectileSpeed("javelin");
+        return BalkonsWeaponMod.instance.config().getProjectileSpeed("javelin");
     }
 
     @Override

@@ -29,7 +29,7 @@ public class RenderKnife extends WMRenderer<EntityKnife> {
     @ParametersAreNonnullByDefault
     public void render(EntityKnife entityknife, float f, float f1,
                        MatrixStack ms, IRenderTypeBuffer bufs, int lm) {
-        if (!BalkonsWeaponMod.instance.modConfig.itemModelForEntity.get()) {
+        if (!BalkonsWeaponMod.instance.config().itemModelForEntity.get()) {
             IVertexBuilder builder = bufs.getBuffer(RenderType.getEntityCutout(getEntityTexture(entityknife)));
             ms.push();
             ms.rotate(Vector3f.YP.rotationDegrees(entityknife.prevRotationYaw + (entityknife.rotationYaw - entityknife.prevRotationYaw) * f1 - 90.0f));

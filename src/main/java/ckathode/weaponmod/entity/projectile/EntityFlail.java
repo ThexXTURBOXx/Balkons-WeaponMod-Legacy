@@ -53,7 +53,7 @@ public class EntityFlail extends EntityMaterialProjectile<EntityFlail> {
 
     @Override
     protected boolean isDisabled() {
-        return !BalkonsWeaponMod.instance.modConfig.isEnabled("flail");
+        return !BalkonsWeaponMod.instance.config().isEnabled("flail");
     }
 
     @Override
@@ -163,8 +163,8 @@ public class EntityFlail extends EntityMaterialProjectile<EntityFlail> {
                 ? DamageSource.causeMobDamage((LivingEntity) shooter)
                 : WeaponDamageSource.causeProjectileWeaponDamage(this, shooter);
         if (entity.attackEntityFrom(damagesource, flailDamage
-                                                  * BalkonsWeaponMod.instance.modConfig.getMeleeDamage("flail")
-                                                  + BalkonsWeaponMod.instance.modConfig.getProjectileDamage("flail")
+                                                  * BalkonsWeaponMod.instance.config().getMeleeDamage("flail")
+                                                  + BalkonsWeaponMod.instance.config().getProjectileDamage("flail")
                                                   + getEnchantmentDamage(entity))) {
             applyEntityHitEffects(entity);
             playHitSound();

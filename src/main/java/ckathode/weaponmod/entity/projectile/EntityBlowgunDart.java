@@ -38,7 +38,7 @@ public class EntityBlowgunDart extends EntityMaterialProjectile<EntityBlowgunDar
 
     @Override
     protected boolean isDisabled() {
-        return !BalkonsWeaponMod.instance.modConfig.isEnabled("blowgun");
+        return !BalkonsWeaponMod.instance.config().isEnabled("blowgun");
     }
 
     @Override
@@ -58,7 +58,7 @@ public class EntityBlowgunDart extends EntityMaterialProjectile<EntityBlowgunDar
         Entity entity = rayTraceResult.getEntity();
         DamageSource damagesource = WeaponDamageSource.causeProjectileWeaponDamage(this, getDamagingEntity());
         if (entity.attackEntityFrom(damagesource,
-                BalkonsWeaponMod.instance.modConfig.getProjectileDamage("blowgun") + extraDamage)) {
+                BalkonsWeaponMod.instance.config().getProjectileDamage("blowgun") + extraDamage)) {
             if (entity instanceof LivingEntity) {
                 LivingEntity living = (LivingEntity) entity;
                 if (living.canBeHitWithPotion()) {

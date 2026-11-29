@@ -28,7 +28,7 @@ public class RenderBoomerang extends WMRenderer<EntityBoomerang> {
     @ParametersAreNonnullByDefault
     public void render(EntityBoomerang entityboomerang, float f, float f1,
                        MatrixStack ms, IRenderTypeBuffer bufs, int lm) {
-        if (!BalkonsWeaponMod.instance.modConfig.itemModelForEntity.get()) {
+        if (!BalkonsWeaponMod.instance.config().itemModelForEntity.get()) {
             IVertexBuilder builder = bufs.getBuffer(RenderType.getEntityCutout(getEntityTexture(entityboomerang)));
             ms.push();
             ms.rotate(Vector3f.ZP.rotationDegrees(entityboomerang.prevRotationPitch + (entityboomerang.rotationPitch - entityboomerang.prevRotationPitch) * f1));

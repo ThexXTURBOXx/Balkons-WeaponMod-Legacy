@@ -29,7 +29,7 @@ public class RenderJavelin extends WMRenderer<EntityJavelin> {
     @ParametersAreNonnullByDefault
     public void render(EntityJavelin entityjavelin, float f, float f1,
                        MatrixStack ms, IRenderTypeBuffer bufs, int lm) {
-        if (!BalkonsWeaponMod.instance.modConfig.itemModelForEntity.get()) {
+        if (!BalkonsWeaponMod.instance.config().itemModelForEntity.get()) {
             IVertexBuilder builder = bufs.getBuffer(RenderType.getEntityCutout(getEntityTexture(entityjavelin)));
             ms.push();
             ms.rotate(Vector3f.YP.rotationDegrees(entityjavelin.prevRotationYaw + (entityjavelin.rotationYaw - entityjavelin.prevRotationYaw) * f1 - 90.0f));

@@ -29,7 +29,7 @@ public class RenderSpear extends WMRenderer<EntitySpear> {
     @ParametersAreNonnullByDefault
     public void render(EntitySpear entityspear, float f, float f1,
                        MatrixStack ms, IRenderTypeBuffer bufs, int lm) {
-        if (!BalkonsWeaponMod.instance.modConfig.itemModelForEntity.get()) {
+        if (!BalkonsWeaponMod.instance.config().itemModelForEntity.get()) {
             IVertexBuilder builder = bufs.getBuffer(RenderType.getEntityCutout(getEntityTexture(entityspear)));
             ms.push();
             ms.rotate(Vector3f.YP.rotationDegrees(entityspear.prevRotationYaw + (entityspear.rotationYaw - entityspear.prevRotationYaw) * f1 - 90.0f));

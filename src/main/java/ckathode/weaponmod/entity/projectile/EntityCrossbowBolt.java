@@ -35,7 +35,7 @@ public class EntityCrossbowBolt extends EntityProjectile<EntityCrossbowBolt> {
 
     @Override
     protected boolean isDisabled() {
-        return !BalkonsWeaponMod.instance.modConfig.isEnabled("crossbow");
+        return !BalkonsWeaponMod.instance.config().isEnabled("crossbow");
     }
 
     @Override
@@ -53,7 +53,7 @@ public class EntityCrossbowBolt extends EntityProjectile<EntityCrossbowBolt> {
     public void onEntityHit(EntityRayTraceResult rayTraceResult) {
         Entity entity = rayTraceResult.getEntity();
         float vel = (float) getTotalVelocity();
-        float damage = vel * BalkonsWeaponMod.instance.modConfig.getProjectileDamage("crossbow") + extraDamage;
+        float damage = vel * BalkonsWeaponMod.instance.config().getProjectileDamage("crossbow") + extraDamage;
         DamageSource damagesource = WeaponDamageSource.causeProjectileWeaponDamage(this, getDamagingEntity());
         if (entity.attackEntityFrom(damagesource, damage)) {
             if (entity instanceof LivingEntity && world.isRemote()) {

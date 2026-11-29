@@ -19,7 +19,7 @@ import net.minecraftforge.eventbus.api.SubscribeEvent;
 public class GuiOverlayReloaded extends AbstractGui {
     @SubscribeEvent
     public void renderGUIOverlay(RenderGameOverlayEvent.Pre e) {
-        if (!BalkonsWeaponMod.instance.modConfig.guiOverlayReloaded.get() ||
+        if (!BalkonsWeaponMod.instance.config().guiOverlayReloaded.get() ||
             e.getType() != RenderGameOverlayEvent.ElementType.HOTBAR)
             return;
 
