@@ -9,8 +9,10 @@ import java.util.List;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.util.BlockPos;
 import net.minecraft.world.World;
+import net.minecraftforge.fml.relauncher.Side;
 
 public class MsgExplosion extends WMMessage {
+
     private double x;
     private double y;
     private double z;
@@ -71,6 +73,11 @@ public class MsgExplosion extends WMMessage {
     }
 
     @Override
+    public boolean shouldHandle(Side effectiveSide) {
+        return effectiveSide.isClient();
+    }
+
+    @Override
     public void handleClientSide(EntityPlayer player) {
         World world = WMUtil.Client.getLocalWorld();
         AdvancedExplosion expl = new AdvancedExplosion(world, null, x, y, z, size,
@@ -82,4 +89,5 @@ public class MsgExplosion extends WMMessage {
     @Override
     public void handleServerSide(EntityPlayer player) {
     }
+
 }
