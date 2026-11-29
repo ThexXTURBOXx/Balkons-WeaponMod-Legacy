@@ -54,8 +54,9 @@ public class MeleeCompSpear extends MeleeComponent implements IExtendedReachItem
         }
         if (!world.isClientSide()) {
             EntitySpear entityspear = new EntitySpear(world, entityplayer, itemstack.copy());
-            entityspear.shootFromRotation(entityplayer, entityplayer.getXRot(), entityplayer.getYRot(),
-                    0.0f, 0.8f, 3.0f);
+            entityspear.shootFromRotation(entityplayer, entityplayer.getXRot(), entityplayer.getYRot(), 0.0f,
+                    WeaponModConfig.get().getProjectileSpeed("spear"),
+                    WeaponModConfig.get().getProjectileInaccuracy("spear"));
             applyProjectileEnchantments(entityspear, itemstack);
             world.addFreshEntity(entityspear);
         }
@@ -74,7 +75,7 @@ public class MeleeCompSpear extends MeleeComponent implements IExtendedReachItem
 
     @Override
     public float getExtendedReach(Level world, LivingEntity living, ItemStack itemstack) {
-        return 4.0f;
+        return WeaponModConfig.get().getMeleeReach("spear");
     }
 
 }
