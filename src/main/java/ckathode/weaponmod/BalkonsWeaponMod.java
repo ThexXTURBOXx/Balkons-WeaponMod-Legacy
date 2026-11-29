@@ -311,9 +311,11 @@ public class BalkonsWeaponMod {
     }
 
     public void setSyncedConfig(Map<String, Object> syncedConfig) {
-        if (syncedConfig == null) this.syncedConfig = null;
-        else {
-            if (modConfig == null) throw new IllegalStateException("Local config has not been initialized");
+        if (syncedConfig == null) {
+            this.syncedConfig = null;
+        } else {
+            if (modConfig == null)
+                throw new IllegalStateException("Local config has not been initialized");
             this.syncedConfig = new WeaponModConfig(modConfig, syncedConfig);
         }
     }
