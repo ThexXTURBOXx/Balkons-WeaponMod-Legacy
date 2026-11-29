@@ -61,6 +61,10 @@ public class RangedCompMusket extends RangedComponent {
                     ? itemstack.get(ItemMusket.BAYONET_DAMAGE_TYPE) : 0;
             ItemStack newStack = new ItemStack(musket.bayonetItem, 1);
             newStack.setDamageValue(bayonetDamage);
+            if (WeaponModConfig.get().keepMusketBayonetEnchantments) {
+                ItemMusket.copyComponentsAndApplicableEnchantments(itemstack, newStack);
+                newStack.remove(ReloadState.TYPE);
+            }
             itemstack.hurtAndBreak(deltaDamage, entityliving,
                     LivingEntity.getSlotForHand(entityliving.getUsedItemHand()));
             if (entityliving instanceof Player entityplayer)
