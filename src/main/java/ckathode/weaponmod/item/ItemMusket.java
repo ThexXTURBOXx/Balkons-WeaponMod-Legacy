@@ -90,9 +90,12 @@ public class ItemMusket extends ItemShooter {
     }
 
     public void bayonetDamage(ItemStack itemstack, EntityLivingBase entityliving, int damage) {
+        if (!itemstack.isItemStackDamageable()) return;
+
         if (itemstack.getTagCompound() == null) {
             itemstack.setTagCompound(new NBTTagCompound());
         }
+
         int bayonetdamage = itemstack.getTagCompound().getShort("bayonetDamage") +
                             getBayonetDamageToAdd(itemstack, entityliving, damage);
         if (bayonetdamage > bayonetDurability) {
