@@ -39,7 +39,7 @@ public class EntityKnife extends EntityMaterialProjectile<EntityKnife> {
 
     @Override
     protected boolean isDisabled() {
-        return !BalkonsWeaponMod.instance.modConfig.isEnabled("knife");
+        return !BalkonsWeaponMod.instance.config().isEnabled("knife");
     }
 
     @Override
@@ -87,7 +87,7 @@ public class EntityKnife extends EntityMaterialProjectile<EntityKnife> {
         Entity entity = raytraceResult.entity;
         if (item instanceof IItemWeapon && entity.attackEntityFrom(damagesource,
                 ((IItemWeapon) item).getMeleeComponent().getEntityDamage()
-                + BalkonsWeaponMod.instance.modConfig.getProjectileDamage("knife")
+                + BalkonsWeaponMod.instance.config().getProjectileDamage("knife")
                 + getEnchantmentDamage(entity))) {
             applyEntityHitEffects(entity);
             if (thrownItem.getDamage() + 2 >= thrownItem.getMaxDamage()) {

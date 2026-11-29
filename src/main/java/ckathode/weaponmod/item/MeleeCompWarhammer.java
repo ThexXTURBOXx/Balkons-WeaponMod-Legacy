@@ -43,7 +43,7 @@ public class MeleeCompWarhammer extends MeleeComponent {
     protected void superSmash(ItemStack itemstack, World world, EntityLivingBase entityLiving) {
         entityLiving.swingArm(EnumHand.MAIN_HAND);
         float f = getEntityDamage() / 2.0f;
-        f *= BalkonsWeaponMod.instance.modConfig.getExplosionSize("warhammer");
+        f *= BalkonsWeaponMod.instance.config().getExplosionSize("warhammer");
         WarhammerExplosion expl = new WarhammerExplosion(world, entityLiving, entityLiving.posX,
                 entityLiving.posY, entityLiving.posZ, f, false, true);
         DamageSource source = entityLiving instanceof EntityPlayer
@@ -69,12 +69,12 @@ public class MeleeCompWarhammer extends MeleeComponent {
 
     public float getScaledCooldown(EntityPlayer entityplayer) {
         return (float) getCooldown(entityplayer)
-               / BalkonsWeaponMod.instance.modConfig.getWeaponCooldown("warhammer");
+               / BalkonsWeaponMod.instance.config().getWeaponCooldown("warhammer");
     }
 
     public int getCooldown(EntityPlayer entityplayer) {
         return PlayerWeaponData.getLastWarhammerSmashTicks(entityplayer)
-               + BalkonsWeaponMod.instance.modConfig.getWeaponCooldown("warhammer")
+               + BalkonsWeaponMod.instance.config().getWeaponCooldown("warhammer")
                - entityplayer.ticksExisted;
     }
 

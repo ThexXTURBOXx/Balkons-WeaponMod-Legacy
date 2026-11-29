@@ -35,7 +35,7 @@ public class EntitySpear extends EntityMaterialProjectile<EntitySpear> {
 
     @Override
     protected boolean isDisabled() {
-        return !BalkonsWeaponMod.instance.modConfig.isEnabled("spear");
+        return !BalkonsWeaponMod.instance.config().isEnabled("spear");
     }
 
     @Override
@@ -66,7 +66,7 @@ public class EntitySpear extends EntityMaterialProjectile<EntitySpear> {
         Entity entity = raytraceResult.entity;
         if (item instanceof IItemWeapon && entity.attackEntityFrom(damagesource,
                 ((IItemWeapon) item).getMeleeComponent().getEntityDamage()
-                + BalkonsWeaponMod.instance.modConfig.getProjectileDamage("spear")
+                + BalkonsWeaponMod.instance.config().getProjectileDamage("spear")
                 + getEnchantmentDamage(entity))) {
             applyEntityHitEffects(entity);
             playHitSound();

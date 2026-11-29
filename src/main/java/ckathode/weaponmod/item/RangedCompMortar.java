@@ -38,8 +38,8 @@ public class RangedCompMortar extends RangedComponent {
         if (!world.isRemote()) {
             EntityMortarShell entitymortarshell = new EntityMortarShell(world, entityliving);
             entitymortarshell.shoot(entityliving, entityliving.rotationPitch, entityliving.rotationYaw, 0.0f,
-                    BalkonsWeaponMod.instance.modConfig.getProjectileSpeed("mortar"),
-                    BalkonsWeaponMod.instance.modConfig.getProjectileInaccuracy("mortar") / f);
+                    BalkonsWeaponMod.instance.config().getProjectileSpeed("mortar"),
+                    BalkonsWeaponMod.instance.config().getProjectileInaccuracy("mortar") / f);
             applyProjectileEnchantments(entitymortarshell, itemstack);
             world.spawnEntity(entitymortarshell);
         }

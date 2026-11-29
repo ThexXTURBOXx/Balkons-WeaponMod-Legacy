@@ -1,5 +1,9 @@
 package ckathode.weaponmod;
 
+import ckathode.weaponmod.network.MsgConfig.Synced;
+import io.netty.buffer.ByteBuf;
+import java.lang.reflect.Field;
+import java.lang.reflect.Modifier;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import net.minecraftforge.common.ForgeConfigSpec;
@@ -9,30 +13,50 @@ import net.minecraftforge.fml.config.ModConfig;
 public class WeaponModConfig {
 
     private final ForgeConfigSpec.Builder builder;
-    public ForgeConfigSpec.BooleanValue cannonDoesBlockDamage;
-    public ForgeConfigSpec.BooleanValue dynamiteDoesBlockDamage;
-    public ForgeConfigSpec.BooleanValue mortarDoesBlockDamage;
-    public ForgeConfigSpec.BooleanValue canThrowKnife;
-    public ForgeConfigSpec.BooleanValue canThrowSpear;
-    public ForgeConfigSpec.BooleanValue allCanPickup;
-    public ForgeConfigSpec.BooleanValue guiOverlayReloaded;
-    public ForgeConfigSpec.BooleanValue itemModelForEntity;
-    public ForgeConfigSpec.BooleanValue legacyCannonModel;
-    public ForgeConfigSpec.BooleanValue enableLootTables;
-    public ForgeConfigSpec.BooleanValue zombiesSpawnWithWeapons;
-    public ForgeConfigSpec.BooleanValue keepMusketBayonetEnchantments;
-    private final Map<String, BoolSetting> enableSettings;
-    private final Map<String, IntSetting> reloadTimeSettings;
-    private final Map<String, FloatSetting> meleeDamageSettings;
-    private final Map<String, FloatSetting> projectileDamageSettings;
-    private final Map<String, FloatSetting> meleeAttackSpeedSettings;
-    private final Map<String, FloatSetting> meleeKnockbackSettings;
-    private final Map<String, FloatSetting> meleeReachSettings;
-    private final Map<String, FloatSetting> projectileSpeedSettings;
-    private final Map<String, FloatSetting> projectileInaccuracySettings;
-    private final Map<String, FloatSetting> explosionSizeSettings;
-    private final Map<String, IntSetting> weaponCooldownSettings;
-    private final Map<String, IntSetting> fireDurationSettings;
+
+    @Synced
+    public BoolSetting cannonDoesBlockDamage;
+    @Synced
+    public BoolSetting dynamiteDoesBlockDamage;
+    @Synced
+    public BoolSetting mortarDoesBlockDamage;
+    @Synced
+    public BoolSetting canThrowKnife;
+    @Synced
+    public BoolSetting canThrowSpear;
+    @Synced
+    public BoolSetting allCanPickup;
+    public BoolSetting guiOverlayReloaded;
+    public BoolSetting itemModelForEntity;
+    public BoolSetting legacyCannonModel;
+    public BoolSetting enableLootTables;
+    public BoolSetting zombiesSpawnWithWeapons;
+    @Synced
+    public BoolSetting keepMusketBayonetEnchantments;
+    @Synced
+    private Map<String, BoolSetting> enableSettings;
+    @Synced
+    private Map<String, IntSetting> reloadTimeSettings;
+    @Synced
+    private Map<String, FloatSetting> meleeDamageSettings;
+    @Synced
+    private Map<String, FloatSetting> projectileDamageSettings;
+    @Synced
+    private Map<String, FloatSetting> meleeAttackSpeedSettings;
+    @Synced
+    private Map<String, FloatSetting> meleeKnockbackSettings;
+    @Synced
+    private Map<String, FloatSetting> meleeReachSettings;
+    @Synced
+    private Map<String, FloatSetting> projectileSpeedSettings;
+    @Synced
+    private Map<String, FloatSetting> projectileInaccuracySettings;
+    @Synced
+    private Map<String, FloatSetting> explosionSizeSettings;
+    @Synced
+    private Map<String, IntSetting> weaponCooldownSettings;
+    @Synced
+    private Map<String, IntSetting> fireDurationSettings;
 
     public WeaponModConfig() {
         builder = new ForgeConfigSpec.Builder();
@@ -48,6 +72,30 @@ public class WeaponModConfig {
         explosionSizeSettings = new LinkedHashMap<>();
         weaponCooldownSettings = new LinkedHashMap<>();
         fireDurationSettings = new LinkedHashMap<>();
+    }
+
+    public WeaponModConfig(final WeaponModConfig client, final Map<String, Object> synced) {
+        if (client == null) throw new IllegalArgumentException("Client config must not be null");
+        if (synced == null) throw new IllegalArgumentException("Synced config must not be null");
+        builder = null;
+
+        try {
+            for (Field field : WeaponModConfig.class.getDeclaredFields()) {
+                if (Modifier.isStatic(field.getModifiers()) || Modifier.isFinal(field.getModifiers())) continue;
+                field.setAccessible(true);
+                Object value = field.get(client);
+                if (value instanceof Map) value = new LinkedHashMap<>((Map<?, ?>) value);
+                field.set(this, value);
+            }
+
+            for (Field field : WeaponModConfig.class.getDeclaredFields()) {
+                if (!field.isAnnotationPresent(Synced.class) || !synced.containsKey(field.getName())) continue;
+                field.setAccessible(true);
+                field.set(this, synced.get(field.getName()));
+            }
+        } catch (IllegalAccessException e) {
+            throw new IllegalStateException("Could not apply synced configuration", e);
+        }
     }
 
     public void loadConfig(ModLoadingContext context) {
@@ -116,44 +164,117 @@ public class WeaponModConfig {
 
         builder.comment("Miscellaneous mod settings")
                 .push("settings");
-        cannonDoesBlockDamage = builder
-                .define("cannon-block-damage", true);
-        dynamiteDoesBlockDamage = builder
-                .define("dynamite-block-damage", true);
-        mortarDoesBlockDamage = builder
-                .define("mortar-block-damage", true);
-        canThrowKnife = builder
-                .define("can-throw-knife", true);
-        canThrowSpear = builder
-                .define("can-throw-spear", true);
-        allCanPickup = builder
-                .comment("Change this to 'false' to allow only the thrower/shooter of the projectile to " +
-                         "pick the item up. If set to 'true' everyone can pick the item up.")
-                .define("pickup-all", true);
-        guiOverlayReloaded = builder
-                .comment("Show reload progress in hotbar.")
-                .define("reload-progress", true);
-        itemModelForEntity = builder
-                .comment("Item model for entity (knife, spear, etc).")
-                .define("render-entity-model", true);
-        legacyCannonModel = builder
-                .comment("Changes the cannon to the legacy model from older versions of BWM!")
-                .define("legacy-cannon-model", false);
-        enableLootTables = builder
-                .comment("Weapons can sometimes be found in loot chests.")
-                .define("enable-loot-tables", true);
-        zombiesSpawnWithWeapons = builder
-                .comment("Zombies sometimes hold this mod's weapons when they spawn.")
-                .define("zombies-spawn-with-weapons", true);
-        keepMusketBayonetEnchantments = builder
-                .comment("Keep applicable enchantments and NBT data when a musket or its bayonet breaks.")
-                .define("keep-musket-bayonet-enchantments", false);
+        cannonDoesBlockDamage = new BoolSetting("cannon-block-damage", true)
+                .define(builder);
+        dynamiteDoesBlockDamage = new BoolSetting("dynamite-block-damage", true)
+                .define(builder);
+        mortarDoesBlockDamage = new BoolSetting("mortar-block-damage", true)
+                .define(builder);
+        canThrowKnife = new BoolSetting("can-throw-knife", true)
+                .define(builder);
+        canThrowSpear = new BoolSetting("can-throw-spear", true)
+                .define(builder);
+        allCanPickup = new BoolSetting("pickup-all", true,
+                "Change this to 'false' to allow only the thrower/shooter of the projectile to " +
+                "pick the item up. If set to 'true' everyone can pick the item up.")
+                .define(builder);
+        guiOverlayReloaded = new BoolSetting("reload-progress", true,
+                "Show reload progress in hotbar.")
+                .define(builder);
+        itemModelForEntity = new BoolSetting("render-entity-model", true,
+                "Item model for entity (knife, spear, etc).")
+                .define(builder);
+        legacyCannonModel = new BoolSetting("legacy-cannon-model", false,
+                "Changes the cannon to the legacy model from older versions of BWM!")
+                .define(builder);
+        enableLootTables = new BoolSetting("enable-loot-tables", true,
+                "Weapons can sometimes be found in loot chests.")
+                .define(builder);
+        zombiesSpawnWithWeapons = new BoolSetting("zombies-spawn-with-weapons", true,
+                "Zombies sometimes hold this mod's weapons when they spawn.")
+                .define(builder);
+        keepMusketBayonetEnchantments = new BoolSetting("keep-musket-bayonet-enchantments", false,
+                "Keep applicable enchantments and NBT data when a musket or its bayonet breaks.")
+                .define(builder);
         builder.pop();
 
         context.registerConfig(ModConfig.Type.COMMON, builder.build());
     }
 
+    static {
+        WMUtil.registerType(IntSetting.class,
+                (buffer, entry, depth) -> {
+                    WMUtil.writeObject(buffer, entry.settingName, depth);
+                    WMUtil.writeObject(buffer, entry.value, depth);
+                    WMUtil.writeObject(buffer, entry.comment, depth);
+                },
+                (buffer, depth) -> new IntSetting(
+                        readDescription(buffer, depth),
+                        readIntValue(buffer, depth),
+                        readDescription(buffer, depth)));
+        WMUtil.registerType(BoolSetting.class,
+                (buffer, entry, depth) -> {
+                    WMUtil.writeObject(buffer, entry.settingName, depth);
+                    WMUtil.writeObject(buffer, entry.value, depth);
+                    WMUtil.writeObject(buffer, entry.comment, depth);
+                },
+                (buffer, depth) -> new BoolSetting(
+                        readDescription(buffer, depth),
+                        readBooleanValue(buffer, depth),
+                        readDescription(buffer, depth)));
+        WMUtil.registerType(FloatSetting.class,
+                (buffer, entry, depth) -> {
+                    WMUtil.writeObject(buffer, entry.settingName, depth);
+                    WMUtil.writeObject(buffer, entry.value, depth);
+                    WMUtil.writeObject(buffer, entry.comment, depth);
+                },
+                (buffer, depth) -> new FloatSetting(
+                        readDescription(buffer, depth),
+                        readFloatValue(buffer, depth),
+                        readDescription(buffer, depth)));
+    }
+
+    private static int readIntValue(final ByteBuf buffer, final int depth) {
+        Object value = WMUtil.readObject(buffer, depth);
+        if (!(value instanceof Integer)) throw new IllegalArgumentException("Invalid synced int setting value");
+        return (Integer) value;
+    }
+
+    private static boolean readBooleanValue(final ByteBuf buffer, final int depth) {
+        Object value = WMUtil.readObject(buffer, depth);
+        if (!(value instanceof Boolean)) throw new IllegalArgumentException("Invalid synced boolean setting value");
+        return (Boolean) value;
+    }
+
+    private static float readFloatValue(final ByteBuf buffer, final int depth) {
+        Object value = WMUtil.readObject(buffer, depth);
+        if (!(value instanceof Float)) throw new IllegalArgumentException("Invalid synced float setting value");
+        return (Float) value;
+    }
+
+    private static String readDescription(final ByteBuf buffer, final int depth) {
+        Object description = WMUtil.readObject(buffer, depth);
+        if (description != null && !(description instanceof String)) {
+            throw new IllegalArgumentException("Invalid synced setting description");
+        }
+        return (String) description;
+    }
+
     public void postLoadConfig() {
+        if (builder == null) return; // Probably temporary synced config - do not sync!
+
+        cannonDoesBlockDamage.value = cannonDoesBlockDamage.configValue.get();
+        dynamiteDoesBlockDamage.value = dynamiteDoesBlockDamage.configValue.get();
+        mortarDoesBlockDamage.value = mortarDoesBlockDamage.configValue.get();
+        canThrowKnife.value = canThrowKnife.configValue.get();
+        canThrowSpear.value = canThrowSpear.configValue.get();
+        allCanPickup.value = allCanPickup.configValue.get();
+        guiOverlayReloaded.value = guiOverlayReloaded.configValue.get();
+        itemModelForEntity.value = itemModelForEntity.configValue.get();
+        legacyCannonModel.value = legacyCannonModel.configValue.get();
+        enableLootTables.value = enableLootTables.configValue.get();
+        zombiesSpawnWithWeapons.value = zombiesSpawnWithWeapons.configValue.get();
+        keepMusketBayonetEnchantments.value = keepMusketBayonetEnchantments.configValue.get();
         syncAllBools(enableSettings);
         syncAllInts(reloadTimeSettings);
         syncAllFloats(meleeDamageSettings);
@@ -294,7 +415,7 @@ public class WeaponModConfig {
     private void defineAllFloats(Map<String, FloatSetting> settings) {
         for (FloatSetting s : settings.values()) {
             if (s.comment != null) builder.comment(s.comment);
-            s.configValue = builder.define(s.settingName, s.value);
+            s.configValue = builder.define(s.settingName, (double) s.value);
         }
     }
 
@@ -310,10 +431,10 @@ public class WeaponModConfig {
 
     private void syncAllFloats(Map<String, FloatSetting> settings) {
         for (FloatSetting s : settings.values())
-            s.value = s.configValue.get();
+            s.value = s.configValue.get().floatValue();
     }
 
-    private abstract static class Setting<T> {
+    public abstract static class Setting<T> {
         ForgeConfigSpec.ConfigValue<T> configValue;
         final String settingName;
         final String comment;
@@ -326,28 +447,58 @@ public class WeaponModConfig {
             settingName = name;
             this.comment = comment;
         }
+
+        abstract Setting<T> define(ForgeConfigSpec.Builder builder);
     }
 
-    private static class IntSetting extends Setting<Integer> {
-        int value;
+    public static class IntSetting extends Setting<Integer> {
+        private int value;
 
         IntSetting(String name, int value) {
-            super(name);
+            this(name, value, null);
+        }
+
+        IntSetting(String name, int value, String comment) {
+            super(name, comment);
             this.value = value;
+        }
+
+        IntSetting define(ForgeConfigSpec.Builder builder) {
+            if (comment != null) builder.comment(comment);
+            configValue = builder.define(settingName, value);
+            return this;
+        }
+
+        public int get() {
+            return value;
         }
     }
 
-    private static class BoolSetting extends Setting<Boolean> {
-        boolean value;
+    public static class BoolSetting extends Setting<Boolean> {
+        private boolean value;
 
         BoolSetting(String name, boolean value) {
-            super(name);
+            this(name, value, null);
+        }
+
+        BoolSetting(String name, boolean value, String comment) {
+            super(name, comment);
             this.value = value;
+        }
+
+        BoolSetting define(ForgeConfigSpec.Builder builder) {
+            if (comment != null) builder.comment(comment);
+            configValue = builder.define(settingName, value);
+            return this;
+        }
+
+        public boolean get() {
+            return value;
         }
     }
 
-    private static class FloatSetting extends Setting<Float> {
-        float value;
+    public static class FloatSetting extends Setting<Double> {
+        private float value;
 
         FloatSetting(String name, float value) {
             this(name, value, null);
@@ -356,6 +507,16 @@ public class WeaponModConfig {
         FloatSetting(String name, float value, String comment) {
             super(name, comment);
             this.value = value;
+        }
+
+        FloatSetting define(ForgeConfigSpec.Builder builder) {
+            if (comment != null) builder.comment(comment);
+            configValue = builder.define(settingName, (double) value);
+            return this;
+        }
+
+        public float get() {
+            return value;
         }
     }
 
