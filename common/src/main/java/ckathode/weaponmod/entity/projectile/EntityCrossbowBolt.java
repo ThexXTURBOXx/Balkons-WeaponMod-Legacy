@@ -65,7 +65,7 @@ public class EntityCrossbowBolt extends EntityProjectile<EntityCrossbowBolt> {
     @Override
     public float getDamage(@Nullable Entity entity) {
         float vel = (float) getTotalVelocity();
-        return vel * 4.0f + extraDamage;
+        return vel * WeaponModConfig.get().getProjectileDamage("crossbow") + extraDamage;
     }
 
     @Override

@@ -69,7 +69,7 @@ public class EntityBlowgunDart extends EntityMaterialProjectile<EntityBlowgunDar
 
     @Override
     public float getDamage(@Nullable Entity entity) {
-        return 1.0f + extraDamage;
+        return WeaponModConfig.get().getProjectileDamage("blowgun") + extraDamage;
     }
 
     @Override

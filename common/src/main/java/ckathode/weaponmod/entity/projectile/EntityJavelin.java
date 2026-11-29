@@ -65,7 +65,8 @@ public class EntityJavelin extends EntityProjectile<EntityJavelin> {
     @Override
     public float getDamage(@Nullable Entity entity) {
         double vel = getTotalVelocity();
-        int damage = Mth.ceil(vel * (3.0 + extraDamage));
+        int damage = Mth.ceil(vel * (3.0 +
+                                     (WeaponModConfig.get().getProjectileDamage("javelin") + extraDamage)));
         if (isCritArrow()) {
             damage += random.nextInt(damage / 2 + 2);
         }
