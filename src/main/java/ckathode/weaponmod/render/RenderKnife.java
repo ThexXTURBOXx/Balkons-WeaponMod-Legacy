@@ -25,7 +25,7 @@ public class RenderKnife extends Render<EntityKnife> {
     @Override
     public void doRender(@Nonnull EntityKnife entityknife, double d, double d1, double d2,
                          float f, float f1) {
-        if (!BalkonsWeaponMod.instance.modConfig.itemModelForEntity) {
+        if (!BalkonsWeaponMod.instance.config().itemModelForEntity) {
             bindEntityTexture(entityknife);
             GlStateManager.color(1.0f, 1.0f, 1.0f, 1.0f);
             GlStateManager.pushMatrix();

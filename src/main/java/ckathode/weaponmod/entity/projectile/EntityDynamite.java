@@ -45,7 +45,7 @@ public class EntityDynamite extends EntityProjectile {
 
     @Override
     protected boolean isDisabled() {
-        return !BalkonsWeaponMod.instance.modConfig.isEnabled("dynamite");
+        return !BalkonsWeaponMod.instance.config().isEnabled("dynamite");
     }
 
     @Override
@@ -102,7 +102,7 @@ public class EntityDynamite extends EntityProjectile {
         Entity entity = raytraceResult.entityHit;
         DamageSource damagesource = WeaponDamageSource.causeProjectileWeaponDamage(this, getDamagingEntity());
         if (entity.attackEntityFrom(damagesource,
-                BalkonsWeaponMod.instance.modConfig.getProjectileDamage("dynamite"))) {
+                BalkonsWeaponMod.instance.config().getProjectileDamage("dynamite"))) {
             applyEntityHitEffects(entity);
             playHitSound();
             setVelocity(0.0, 0.0, 0.0);
@@ -148,9 +148,9 @@ public class EntityDynamite extends EntityProjectile {
         if (extinguished && (ticksInGround >= 200 || ticksInAir >= 200)) {
             setDead();
         }
-        float f = BalkonsWeaponMod.instance.modConfig.getExplosionSize("dynamite");
+        float f = BalkonsWeaponMod.instance.config().getExplosionSize("dynamite");
         PhysHelper.createAdvancedExplosion(worldObj, this, posX, posY, posZ, f,
-                BalkonsWeaponMod.instance.modConfig.dynamiteDoesBlockDamage, true, false, false);
+                BalkonsWeaponMod.instance.config().dynamiteDoesBlockDamage, true, false, false);
     }
 
     @Override

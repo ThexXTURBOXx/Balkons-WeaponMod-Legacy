@@ -33,7 +33,9 @@ import ckathode.weaponmod.item.ItemMelee;
 import ckathode.weaponmod.item.ItemMusket;
 import ckathode.weaponmod.item.ItemShooter;
 import ckathode.weaponmod.item.WMItem;
+import ckathode.weaponmod.network.MsgConfig;
 import ckathode.weaponmod.network.WMMessagePipeline;
+import java.util.Map;
 import net.minecraft.block.BlockDispenser;
 import net.minecraft.init.Blocks;
 import net.minecraft.init.Items;
@@ -55,6 +57,7 @@ import org.apache.logging.log4j.Logger;
         updateJSON = BalkonsWeaponMod.UPDATE_JSON, acceptedMinecraftVersions = "@MC_RANGE@",
         guiFactory = "ckathode.weaponmod.WeaponModConfig$GuiFactory")
 public class BalkonsWeaponMod {
+
     public static final String MOD_ID = "@MOD_ID@";
     public static final String MOD_NAME = "@MOD_NAME@";
     public static final String MOD_VERSION = "@MOD_VERSION@";
@@ -130,16 +133,31 @@ public class BalkonsWeaponMod {
     public static WMItem mortarShell;
     public static ItemShooter mortar;
     public static WMItem mortarIronPart;
+    @Deprecated // Use config() instead to profit from config syncing
     public WeaponModConfig modConfig;
+    private WeaponModConfig syncedConfig;
     public WMMessagePipeline messagePipeline;
 
     public BalkonsWeaponMod() {
         instance = this;
+        MsgConfig.registerConfig(MOD_ID, () -> modConfig, this::setSyncedConfig);
         messagePipeline = new WMMessagePipeline();
     }
 
     public static ResourceLocation id(String path) {
         return new ResourceLocation(MOD_ID, path);
+    }
+
+    public WeaponModConfig config() {
+        return syncedConfig != null ? syncedConfig : modConfig;
+    }
+
+    public void setSyncedConfig(Map<String, Object> syncedConfig) {
+        if (syncedConfig == null) this.syncedConfig = null;
+        else {
+            if (modConfig == null) throw new IllegalStateException("Local config has not been initialized");
+            this.syncedConfig = new WeaponModConfig(modConfig, syncedConfig);
+        }
     }
 
     @Mod.EventHandler

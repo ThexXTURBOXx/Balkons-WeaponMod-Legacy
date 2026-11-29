@@ -22,14 +22,14 @@ public class MeleeCompSpear extends MeleeComponent implements IExtendedReachItem
     @Override
     public ActionResult<ItemStack> onItemRightClick(ItemStack itemstack, World world,
                                                     EntityPlayer entityplayer, EnumHand hand) {
-        if (!BalkonsWeaponMod.instance.modConfig.canThrowSpear) {
+        if (!BalkonsWeaponMod.instance.config().canThrowSpear) {
             return super.onItemRightClick(itemstack, world, entityplayer, hand);
         }
         if (!world.isRemote) {
             EntitySpear entityspear = new EntitySpear(world, entityplayer, itemstack.copy());
             entityspear.setAim(entityplayer, entityplayer.rotationPitch, entityplayer.rotationYaw, 0.0f,
-                    BalkonsWeaponMod.instance.modConfig.getProjectileSpeed("spear"),
-                    BalkonsWeaponMod.instance.modConfig.getProjectileInaccuracy("spear"));
+                    BalkonsWeaponMod.instance.config().getProjectileSpeed("spear"),
+                    BalkonsWeaponMod.instance.config().getProjectileInaccuracy("spear"));
             applyProjectileEnchantments(entityspear, itemstack);
             world.spawnEntityInWorld(entityspear);
         }
@@ -44,11 +44,11 @@ public class MeleeCompSpear extends MeleeComponent implements IExtendedReachItem
 
     @Override
     public EnumAction getItemUseAction(ItemStack itemstack) {
-        return BalkonsWeaponMod.instance.modConfig.canThrowSpear ? EnumAction.NONE : super.getItemUseAction(itemstack);
+        return BalkonsWeaponMod.instance.config().canThrowSpear ? EnumAction.NONE : super.getItemUseAction(itemstack);
     }
 
     @Override
     public float getExtendedReach(World world, EntityLivingBase living, ItemStack itemstack) {
-        return BalkonsWeaponMod.instance.modConfig.getMeleeReach("spear");
+        return BalkonsWeaponMod.instance.config().getMeleeReach("spear");
     }
 }
