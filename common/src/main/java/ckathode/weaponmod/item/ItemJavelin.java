@@ -2,6 +2,7 @@ package ckathode.weaponmod.item;
 
 import ckathode.weaponmod.BalkonsWeaponMod;
 import ckathode.weaponmod.WMItemBuilder;
+import ckathode.weaponmod.WeaponModConfig;
 import ckathode.weaponmod.entity.projectile.EntityJavelin;
 import ckathode.weaponmod.entity.projectile.dispense.WMDispenserExtension;
 import java.util.function.Consumer;
@@ -18,6 +19,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.ItemUseAnimation;
+import net.minecraft.world.item.ProjectileItem;
 import net.minecraft.world.level.Level;
 import org.jetbrains.annotations.NotNull;
 
@@ -45,8 +47,9 @@ public class ItemJavelin extends WMItem implements WMDispenserExtension {
         boolean crit = !entityLiving.onGround() && !entityLiving.isInWater();
         if (!world.isClientSide()) {
             EntityJavelin entityjavelin = new EntityJavelin(world, entityLiving, itemstack);
-            entityjavelin.shootFromRotation(entityLiving, entityLiving.getXRot(), entityLiving.getYRot(),
-                    0.0f, f * (1.0f + (crit ? 0.5f : 0.0f)), 3.0f);
+            entityjavelin.shootFromRotation(entityLiving, entityLiving.getXRot(), entityLiving.getYRot(), 0.0f,
+                    f * WeaponModConfig.get().getProjectileSpeed("javelin") * (1.0f + (crit ? 0.5f : 0.0f)),
+                    WeaponModConfig.get().getProjectileInaccuracy("javelin"));
             entityjavelin.setCritArrow(crit);
             world.addFreshEntity(entityjavelin);
         }
@@ -85,7 +88,10 @@ public class ItemJavelin extends WMItem implements WMDispenserExtension {
     @NotNull
     @Override
     public DispenseConfig createDispenseConfig() {
-        return DispenseConfig.builder().power(1.1F).uncertainty(4.0F).build();
+        return ProjectileItem.DispenseConfig.builder()
+                .power(WeaponModConfig.get().getProjectileSpeed("javelin"))
+                .uncertainty(WeaponModConfig.get().getProjectileInaccuracy("javelin"))
+                .build();
     }
 
     @Override

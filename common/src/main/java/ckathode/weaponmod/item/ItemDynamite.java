@@ -2,6 +2,7 @@ package ckathode.weaponmod.item;
 
 import ckathode.weaponmod.BalkonsWeaponMod;
 import ckathode.weaponmod.WMItemBuilder;
+import ckathode.weaponmod.WeaponModConfig;
 import ckathode.weaponmod.entity.projectile.EntityDynamite;
 import ckathode.weaponmod.entity.projectile.dispense.WMDispenserExtension;
 import java.util.function.Consumer;
@@ -16,6 +17,7 @@ import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.ProjectileItem;
 import net.minecraft.world.level.Level;
 import org.jetbrains.annotations.NotNull;
 
@@ -41,8 +43,9 @@ public class ItemDynamite extends WMItem implements WMDispenserExtension {
         if (!world.isClientSide()) {
             EntityDynamite entitydynamite = new EntityDynamite(world, entityplayer,
                     40 + entityplayer.getRandom().nextInt(10), copy);
-            entitydynamite.shootFromRotation(entityplayer, entityplayer.getXRot(), entityplayer.getYRot(),
-                    0.0f, 0.7f, 4.0f);
+            entitydynamite.shootFromRotation(entityplayer, entityplayer.getXRot(), entityplayer.getYRot(), 0.0f,
+                    WeaponModConfig.get().getProjectileSpeed("dynamite"),
+                    WeaponModConfig.get().getProjectileInaccuracy("dynamite"));
             world.addFreshEntity(entitydynamite);
         }
         return InteractionResult.SUCCESS;
@@ -52,6 +55,15 @@ public class ItemDynamite extends WMItem implements WMDispenserExtension {
     @Override
     public Projectile asProjectile(Level level, Position pos, ItemStack stack, Direction direction) {
         return new EntityDynamite(level, pos.x(), pos.y(), pos.z(), null);
+    }
+
+    @NotNull
+    @Override
+    public DispenseConfig createDispenseConfig() {
+        return ProjectileItem.DispenseConfig.builder()
+                .power(WeaponModConfig.get().getProjectileSpeed("dynamite"))
+                .uncertainty(WeaponModConfig.get().getProjectileInaccuracy("dynamite"))
+                .build();
     }
 
     @Override

@@ -153,7 +153,9 @@ public class EntityFlail extends EntityMaterialProjectile<EntityFlail> {
 
     @Override
     public float getDamage(@Nullable Entity entity) {
-        return applyEnchantmentBonus(entity, flailDamage);
+        return applyEnchantmentBonus(entity, flailDamage
+                                             * WeaponModConfig.get().getMeleeDamage("flail")
+                                             + WeaponModConfig.get().getProjectileDamage("flail"));
     }
 
     @Override

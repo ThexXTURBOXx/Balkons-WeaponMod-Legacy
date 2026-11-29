@@ -116,7 +116,7 @@ public class EntityDynamite extends EntityProjectile<EntityDynamite> {
 
     @Override
     public float getDamage(@Nullable Entity entity) {
-        return 1.0f;
+        return WeaponModConfig.get().getProjectileDamage("dynamite");
     }
 
     @Override
@@ -162,7 +162,7 @@ public class EntityDynamite extends EntityProjectile<EntityDynamite> {
         if (extinguished && (ticksInGround >= 200 || ticksInAir >= 200)) {
             remove(RemovalReason.DISCARDED);
         }
-        float f = 2.0f;
+        float f = WeaponModConfig.get().getExplosionSize("dynamite");
         PhysHelper.createAdvancedExplosion(serverLevel, this, position(), f,
                 WeaponModConfig.get().dynamiteDoesBlockDamage, true, false, Explosion.BlockInteraction.DESTROY);
     }

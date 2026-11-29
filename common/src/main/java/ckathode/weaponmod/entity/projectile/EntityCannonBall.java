@@ -54,7 +54,11 @@ public class EntityCannonBall extends EntityProjectile<EntityCannonBall> {
         float x = -Mth.sin(f1 * 0.017453292f) * Mth.cos(f * 0.017453292f);
         float y = -Mth.sin(f * 0.017453292f);
         float z = Mth.cos(f1 * 0.017453292f) * Mth.cos(f * 0.017453292f);
-        shoot(x, y, z, superPowered ? 4.0f : 2.0f, superPowered ? 0.1f : 2.0f);
+        float speed = WeaponModConfig.get().getProjectileSpeed("cannon");
+        float inacc = WeaponModConfig.get().getProjectileInaccuracy("cannon");
+        shoot(x, y, z,
+                superPowered ? speed * 2.0f : speed,
+                superPowered ? inacc * 0.05f : inacc);
         Vec3 cannonMotion = entitycannon.getDeltaMovement();
         setDeltaMovement(getDeltaMovement().add(cannonMotion.x, 0, cannonMotion.z));
         setCritArrow(superPowered);
@@ -86,7 +90,8 @@ public class EntityCannonBall extends EntityProjectile<EntityCannonBall> {
             return;
         }
         remove(RemovalReason.DISCARDED);
-        float f = isCritArrow() ? 5.0f : 2.5f;
+        float f = WeaponModConfig.get().getExplosionSize("cannon");
+        if (isCritArrow()) f *= 2.0f;
         PhysHelper.createAdvancedExplosion(serverLevel, this, position(), f,
                 WeaponModConfig.get().cannonDoesBlockDamage, true, false,
                 Explosion.BlockInteraction.DESTROY);
@@ -100,7 +105,7 @@ public class EntityCannonBall extends EntityProjectile<EntityCannonBall> {
 
     @Override
     public float getDamage(@Nullable Entity entity) {
-        return 30.0f;
+        return WeaponModConfig.get().getProjectileDamage("cannon");
     }
 
     @Override

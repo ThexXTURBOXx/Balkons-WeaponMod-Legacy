@@ -6,6 +6,7 @@ import ckathode.weaponmod.PlayerWeaponData;
 import ckathode.weaponmod.WMItemBuilder;
 import ckathode.weaponmod.WMUtil;
 import ckathode.weaponmod.WarhammerExplosion;
+import ckathode.weaponmod.WeaponModConfig;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.InteractionHand;
@@ -23,8 +24,6 @@ import net.minecraft.world.level.Level;
 import org.jetbrains.annotations.NotNull;
 
 public class MeleeCompWarhammer extends MeleeComponent {
-
-    public static final int CHARGE_DELAY = 400;
 
     public static final String WOOD_ID = "warhammer.wood";
     public static final ItemMelee WOOD_ITEM =
@@ -79,8 +78,9 @@ public class MeleeCompWarhammer extends MeleeComponent {
 
     protected void superSmash(ItemStack itemstack, Level world, LivingEntity entityLiving) {
         entityLiving.swing(InteractionHand.MAIN_HAND, itemstack.getInteractAnimation(), true);
-        float f = getEntityDamage() / 2.0f;
         if (world instanceof ServerLevel serverLevel) {
+            float f = getEntityDamage() / 2.0f;
+            f *= WeaponModConfig.get().getExplosionSize("warhammer");
             WarhammerExplosion expl = new WarhammerExplosion(serverLevel, entityLiving, entityLiving.position(), f,
                     false, Explosion.BlockInteraction.DESTROY);
             DamageSource source = entityLiving instanceof Player player
@@ -106,11 +106,12 @@ public class MeleeCompWarhammer extends MeleeComponent {
     }
 
     public float getScaledCooldown(Player player) {
-        return (float) getCooldown(player) / CHARGE_DELAY;
+        return (float) getCooldown(player) / WeaponModConfig.get().getWeaponCooldown("warhammer");
     }
 
     public int getCooldown(Player player) {
-        return PlayerWeaponData.getLastWarhammerSmashTicks(player) + CHARGE_DELAY - player.tickCount;
+        return PlayerWeaponData.getLastWarhammerSmashTicks(player) +
+               WeaponModConfig.get().getWeaponCooldown("warhammer") - player.tickCount;
     }
 
     @Override
