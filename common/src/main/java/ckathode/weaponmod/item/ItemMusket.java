@@ -12,6 +12,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.codec.ByteBufCodecs;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.stats.Stats;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
@@ -20,9 +21,7 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Tiers;
 import net.minecraft.world.item.TooltipFlag;
-import net.minecraft.world.item.enchantment.DigDurabilityEnchantment;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
-import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import org.jetbrains.annotations.NotNull;
@@ -120,11 +119,12 @@ public class ItemMusket extends ItemShooter {
     }
 
     public void bayonetDamage(ItemStack itemstack, LivingEntity entityliving, int damage) {
+        if (!(entityliving.level() instanceof ServerLevel serverLevel)) return;
         if (!itemstack.has(BAYONET_DAMAGE_TYPE)) {
             itemstack.set(BAYONET_DAMAGE_TYPE, (short) 0);
         }
         int bayonetdamage = Objects.requireNonNull(itemstack.get(BAYONET_DAMAGE_TYPE)) +
-                            getBayonetDamageToAdd(itemstack, entityliving, damage);
+                            getBayonetDamageToAdd(itemstack, serverLevel, damage);
         if (bayonetdamage > bayonetDurability) {
             entityliving.onEquippedItemBroken(this, EquipmentSlot.MAINHAND);
             if (entityliving instanceof Player player)
@@ -150,19 +150,9 @@ public class ItemMusket extends ItemShooter {
                 enchantments.removeIf(enchantment -> !target.is(enchantment.value().getSupportedItems())));
     }
 
-    protected int getBayonetDamageToAdd(ItemStack itemstack, LivingEntity entityliving, int damage) {
-        if (damage > 0) {
-            int j = EnchantmentHelper.getItemEnchantmentLevel(Enchantments.UNBREAKING, itemstack);
-            int k = 0;
-
-            for (int l = 0; j > 0 && l < damage; l++) {
-                if (DigDurabilityEnchantment.shouldIgnoreDurabilityDrop(itemstack, j, entityliving.getRandom())) {
-                    k++;
-                }
-            }
-
-            damage -= k;
-        }
+    protected int getBayonetDamageToAdd(ItemStack itemstack, ServerLevel level, int damage) {
+        if (damage > 0)
+            damage = EnchantmentHelper.processDurabilityChange(level, itemstack, damage);
         return Math.max(damage, 0);
     }
 

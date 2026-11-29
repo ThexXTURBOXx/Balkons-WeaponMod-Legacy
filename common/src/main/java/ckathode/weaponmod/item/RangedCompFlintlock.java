@@ -43,10 +43,12 @@ public class RangedCompFlintlock extends RangedComponent {
         f += 0.02f;
         if (!world.isClientSide() && WeaponModConfig.get().isEnabled("flintlock")) {
             EntityMusketBullet entitymusketbullet = new EntityMusketBullet(world, entityliving, itemstack);
-            entitymusketbullet.shootFromRotation(entityliving, entityliving.getXRot(), entityliving.getYRot(),
-                    0.0f, 5.0f, 4.0f / f);
+            entitymusketbullet.shootFromRotation(entityliving, entityliving.getXRot(), entityliving.getYRot(), 0.0f,
+                    WeaponModConfig.get().getProjectileSpeed("flintlock"),
+                    WeaponModConfig.get().getProjectileInaccuracy("flintlock") / f);
             applyProjectileEnchantments(entitymusketbullet, itemstack);
-            entitymusketbullet.setExtraDamage(entitymusketbullet.extraDamage - 10.0f);
+            entitymusketbullet.setExtraDamage(entitymusketbullet.extraDamage +
+                                              WeaponModConfig.get().getProjectileDamage("flintlock"));
             world.addFreshEntity(entitymusketbullet);
         }
         int damage = 1;

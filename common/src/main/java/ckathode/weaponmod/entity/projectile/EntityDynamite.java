@@ -114,7 +114,7 @@ public class EntityDynamite extends EntityProjectile<EntityDynamite> {
     @Override
     public void onHitEntity(EntityHitResult result) {
         Entity entity = result.getEntity();
-        if (entity.hurt(getDamageSource(), 1.0f)) {
+        if (entity.hurt(getDamageSource(), WeaponModConfig.get().getProjectileDamage("dynamite"))) {
             applyEntityHitEffects(entity);
             playHitSound();
             lerpMotion(0.0, 0.0, 0.0);
@@ -154,7 +154,7 @@ public class EntityDynamite extends EntityProjectile<EntityDynamite> {
         if (extinguished && (ticksInGround >= 200 || ticksInAir >= 200)) {
             remove(RemovalReason.DISCARDED);
         }
-        float f = 2.0f;
+        float f = WeaponModConfig.get().getExplosionSize("dynamite");
         PhysHelper.createAdvancedExplosion(level(), this, getX(), getY(), getZ(), f,
                 WeaponModConfig.get().dynamiteDoesBlockDamage, true, false, Explosion.BlockInteraction.DESTROY);
     }

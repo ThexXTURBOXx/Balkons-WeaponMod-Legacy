@@ -81,7 +81,8 @@ public class EntitySpear extends EntityMaterialProjectile<EntitySpear> {
             return;
         }
         Entity entity = result.getEntity();
-        float damage = iweapon.getMeleeComponent().getEntityDamage();
+        float damage = iweapon.getMeleeComponent().getEntityDamage()
+                       + WeaponModConfig.get().getProjectileDamage("spear");
         damage = applyEnchantmentBonus(entity, damage);
         if (entity.hurt(getDamageSource(), damage)) {
             applyEntityHitEffects(entity);
