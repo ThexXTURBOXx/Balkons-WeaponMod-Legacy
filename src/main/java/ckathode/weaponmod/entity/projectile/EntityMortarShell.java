@@ -36,7 +36,7 @@ public class EntityMortarShell extends EntityProjectile {
 
     @Override
     protected boolean isDisabled() {
-        return !BalkonsWeaponMod.instance.modConfig.isEnabled("mortar");
+        return !BalkonsWeaponMod.instance.config().isEnabled("mortar");
     }
 
     @Override
@@ -71,12 +71,12 @@ public class EntityMortarShell extends EntityProjectile {
             return;
         }
         setDead();
-        float explosiveSize = BalkonsWeaponMod.instance.modConfig.getExplosionSize("mortar");
+        float explosiveSize = BalkonsWeaponMod.instance.config().getExplosionSize("mortar");
         if (extraDamage > 0) {
             explosiveSize += extraDamage / 4.0f;
         }
         PhysHelper.createAdvancedExplosion(world, this, posX, posY, posZ, explosiveSize,
-                BalkonsWeaponMod.instance.modConfig.mortarDoesBlockDamage, true, isBurning(), false);
+                BalkonsWeaponMod.instance.config().mortarDoesBlockDamage, true, isBurning(), false);
     }
 
     @Override
@@ -86,7 +86,7 @@ public class EntityMortarShell extends EntityProjectile {
         motionY -= motionY / 2.0;
         DamageSource damagesource = WeaponDamageSource.causeProjectileWeaponDamage(this, getDamagingEntity());
         if (raytraceResult.entityHit.attackEntityFrom(damagesource,
-                BalkonsWeaponMod.instance.modConfig.getProjectileDamage("mortar"))) {
+                BalkonsWeaponMod.instance.config().getProjectileDamage("mortar"))) {
             playSound(SoundEvents.ENTITY_PLAYER_HURT, 1.0f, 1.2f / (rand.nextFloat() * 0.4f + 0.7f));
         }
     }

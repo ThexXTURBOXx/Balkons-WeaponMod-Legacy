@@ -57,8 +57,8 @@ public class DispenseCannonBall extends BehaviorDefaultDispenseItem {
         EntityCannonBall entitycannonball = new EntityCannonBall(blocksource.getWorld(), pos.getX() + xvel,
                 pos.getY() + yvel, pos.getZ() + zvel);
         entitycannonball.setThrowableHeading(xvel, yvel + 0.15, zvel,
-                BalkonsWeaponMod.instance.modConfig.getProjectileSpeed("cannon"),
-                BalkonsWeaponMod.instance.modConfig.getProjectileInaccuracy("cannon"));
+                BalkonsWeaponMod.instance.config().getProjectileSpeed("cannon"),
+                BalkonsWeaponMod.instance.config().getProjectileInaccuracy("cannon"));
         blocksource.getWorld().spawnEntity(entitycannonball);
         itemstack.splitStack(1);
         return itemstack;

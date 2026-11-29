@@ -25,7 +25,7 @@ public class RenderSpear extends Render<EntitySpear> {
     @Override
     public void doRender(@Nonnull EntitySpear entityspear, double d, double d1, double d2,
                          float f, float f1) {
-        if (!BalkonsWeaponMod.instance.modConfig.itemModelForEntity) {
+        if (!BalkonsWeaponMod.instance.config().itemModelForEntity) {
             bindEntityTexture(entityspear);
             GlStateManager.color(1.0f, 1.0f, 1.0f, 1.0f);
             GlStateManager.pushMatrix();
