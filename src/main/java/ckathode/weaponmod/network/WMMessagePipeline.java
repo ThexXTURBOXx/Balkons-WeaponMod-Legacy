@@ -9,6 +9,7 @@ import net.minecraft.entity.player.EntityPlayerMP;
 import net.minecraft.network.PacketBuffer;
 import net.minecraft.world.dimension.DimensionType;
 import net.minecraftforge.common.util.FakePlayer;
+import net.minecraftforge.fml.LogicalSide;
 import net.minecraftforge.fml.common.thread.EffectiveSide;
 import net.minecraftforge.fml.network.NetworkDirection;
 import net.minecraftforge.fml.network.NetworkEvent;
@@ -58,6 +59,8 @@ public class WMMessagePipeline {
         }
         try {
             T pkt = clazz.getDeclaredConstructor().newInstance();
+            LogicalSide effectiveSide = EffectiveSide.get();
+            if (!pkt.shouldHandle(effectiveSide)) return null;
             pkt.decode(payload.slice());
             return pkt;
         } catch (Throwable t) {

@@ -8,6 +8,7 @@ import java.util.List;
 import java.util.function.Supplier;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
+import net.minecraftforge.fml.LogicalSide;
 import net.minecraftforge.fml.network.NetworkEvent;
 
 public class MsgExplosion implements WMMessage<MsgExplosion> {
@@ -71,6 +72,11 @@ public class MsgExplosion implements WMMessage<MsgExplosion> {
     }
 
     @Override
+    public boolean shouldHandle(LogicalSide effectiveSide) {
+        return effectiveSide == LogicalSide.CLIENT;
+    }
+
+    @Override
     public void handleClientSide(MsgExplosion msg, Supplier<NetworkEvent.Context> ctx) {
         World world = WMUtil.Client.getLocalWorld();
         AdvancedExplosion expl = new AdvancedExplosion(world, null, x, y, z, size,
@@ -82,4 +88,5 @@ public class MsgExplosion implements WMMessage<MsgExplosion> {
     @Override
     public void handleServerSide(MsgExplosion msg, Supplier<NetworkEvent.Context> ctx) {
     }
+
 }

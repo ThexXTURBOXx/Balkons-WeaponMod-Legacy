@@ -17,6 +17,7 @@ import java.util.function.Consumer;
 import java.util.function.Supplier;
 import net.minecraft.entity.player.EntityPlayerMP;
 import net.minecraft.network.PacketBuffer;
+import net.minecraftforge.fml.LogicalSide;
 import net.minecraftforge.fml.network.NetworkEvent;
 
 public class MsgConfig implements WMMessage<MsgConfig> {
@@ -112,6 +113,11 @@ public class MsgConfig implements WMMessage<MsgConfig> {
         PacketBuffer pb = new PacketBuffer(buf);
         pb.writeString(modId, 32767);
         WMUtil.writeObject(pb, config);
+    }
+
+    @Override
+    public boolean shouldHandle(LogicalSide effectiveSide) {
+        return effectiveSide == LogicalSide.CLIENT;
     }
 
     @Override
