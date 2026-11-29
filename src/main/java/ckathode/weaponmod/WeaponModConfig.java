@@ -1,11 +1,11 @@
 package ckathode.weaponmod;
 
 import ckathode.weaponmod.network.MsgConfig.Synced;
-import io.netty.buffer.ByteBuf;
 import java.lang.reflect.Field;
 import java.lang.reflect.Modifier;
 import java.util.LinkedHashMap;
 import java.util.Map;
+import net.minecraft.network.PacketBuffer;
 import net.minecraftforge.common.ForgeConfigSpec;
 import net.minecraftforge.fml.ModLoadingContext;
 import net.minecraftforge.fml.config.ModConfig;
@@ -102,64 +102,64 @@ public class WeaponModConfig {
         builder.comment("Enable or disable certain weapons (only disables their recipes; they are still obtainable "
                         + "through Creative mode!)")
                 .push("enable");
-        defineAllBools(enableSettings);
+        defineAll(enableSettings);
         builder.pop();
 
         builder.comment("The reload durations of the reloadable weapons")
                 .push("reloadtime");
-        defineAllInts(reloadTimeSettings);
+        defineAll(reloadTimeSettings);
         builder.pop();
 
         builder.comment("Multipliers for melee weapons. The final damage is " +
                         "(weapon base damage + tool-material damage) multiplied by this value.")
                 .push("melee-damage");
-        defineAllFloats(meleeDamageSettings);
+        defineAll(meleeDamageSettings);
         builder.pop();
 
         builder.comment("Base or extra projectile damage. The formula differs by weapon. " +
                         "Check each property's description for the exact formula.")
                 .push("projectile-damage");
-        defineAllFloats(projectileDamageSettings);
+        defineAll(projectileDamageSettings);
         builder.pop();
 
         builder.comment("Multipliers for melee attack speed; values above 1 attack faster.")
                 .push("melee-attack-speed");
-        defineAllFloats(meleeAttackSpeedSettings);
+        defineAll(meleeAttackSpeedSettings);
         builder.pop();
 
         builder.comment("Multipliers for melee knockback.")
                 .push("melee-knockback");
-        defineAllFloats(meleeKnockbackSettings);
+        defineAll(meleeKnockbackSettings);
         builder.pop();
 
         builder.comment("Extended melee reach in blocks.")
                 .push("melee-reach");
-        defineAllFloats(meleeReachSettings);
+        defineAll(meleeReachSettings);
         builder.pop();
 
         builder.comment("Projectile launch speed.")
                 .push("projectile-speed");
-        defineAllFloats(projectileSpeedSettings);
+        defineAll(projectileSpeedSettings);
         builder.pop();
 
         builder.comment("Projectile spread or deviation.")
                 .push("projectile-inaccuracy");
-        defineAllFloats(projectileInaccuracySettings);
+        defineAll(projectileInaccuracySettings);
         builder.pop();
 
         builder.comment("Explosion radii for explosive weapons.")
                 .push("explosion-size");
-        defineAllFloats(explosionSizeSettings);
+        defineAll(explosionSizeSettings);
         builder.pop();
 
         builder.comment("Cooldown durations in ticks.")
                 .push("weapon-cooldown");
-        defineAllInts(weaponCooldownSettings);
+        defineAll(weaponCooldownSettings);
         builder.pop();
 
         builder.comment("Base fire durations in ticks.")
                 .push("fire-duration");
-        defineAllInts(fireDurationSettings);
+        defineAll(fireDurationSettings);
         builder.pop();
 
         builder.comment("Miscellaneous mod settings")
@@ -204,60 +204,31 @@ public class WeaponModConfig {
     static {
         WMUtil.registerType(IntSetting.class,
                 (buffer, entry, depth) -> {
-                    WMUtil.writeObject(buffer, entry.settingName, depth);
-                    WMUtil.writeObject(buffer, entry.value, depth);
-                    WMUtil.writeObject(buffer, entry.comment, depth);
+                    new PacketBuffer(buffer).writeString(entry.settingName, 32767);
+                    buffer.writeInt(entry.value);
                 },
                 (buffer, depth) -> new IntSetting(
-                        readDescription(buffer, depth),
-                        readIntValue(buffer, depth),
-                        readDescription(buffer, depth)));
+                        new PacketBuffer(buffer).readString(32767),
+                        buffer.readInt(),
+                        null));
         WMUtil.registerType(BoolSetting.class,
                 (buffer, entry, depth) -> {
-                    WMUtil.writeObject(buffer, entry.settingName, depth);
-                    WMUtil.writeObject(buffer, entry.value, depth);
-                    WMUtil.writeObject(buffer, entry.comment, depth);
+                    new PacketBuffer(buffer).writeString(entry.settingName, 32767);
+                    buffer.writeBoolean(entry.value);
                 },
                 (buffer, depth) -> new BoolSetting(
-                        readDescription(buffer, depth),
-                        readBooleanValue(buffer, depth),
-                        readDescription(buffer, depth)));
+                        new PacketBuffer(buffer).readString(32767),
+                        buffer.readBoolean(),
+                        null));
         WMUtil.registerType(FloatSetting.class,
                 (buffer, entry, depth) -> {
-                    WMUtil.writeObject(buffer, entry.settingName, depth);
-                    WMUtil.writeObject(buffer, entry.value, depth);
-                    WMUtil.writeObject(buffer, entry.comment, depth);
+                    new PacketBuffer(buffer).writeString(entry.settingName, 32767);
+                    buffer.writeFloat(entry.value);
                 },
                 (buffer, depth) -> new FloatSetting(
-                        readDescription(buffer, depth),
-                        readFloatValue(buffer, depth),
-                        readDescription(buffer, depth)));
-    }
-
-    private static int readIntValue(final ByteBuf buffer, final int depth) {
-        Object value = WMUtil.readObject(buffer, depth);
-        if (!(value instanceof Integer)) throw new IllegalArgumentException("Invalid synced int setting value");
-        return (Integer) value;
-    }
-
-    private static boolean readBooleanValue(final ByteBuf buffer, final int depth) {
-        Object value = WMUtil.readObject(buffer, depth);
-        if (!(value instanceof Boolean)) throw new IllegalArgumentException("Invalid synced boolean setting value");
-        return (Boolean) value;
-    }
-
-    private static float readFloatValue(final ByteBuf buffer, final int depth) {
-        Object value = WMUtil.readObject(buffer, depth);
-        if (!(value instanceof Float)) throw new IllegalArgumentException("Invalid synced float setting value");
-        return (Float) value;
-    }
-
-    private static String readDescription(final ByteBuf buffer, final int depth) {
-        Object description = WMUtil.readObject(buffer, depth);
-        if (description != null && !(description instanceof String)) {
-            throw new IllegalArgumentException("Invalid synced setting description");
-        }
-        return (String) description;
+                        new PacketBuffer(buffer).readString(32767),
+                        buffer.readFloat(),
+                        null));
     }
 
     public void postLoadConfig() {
@@ -275,18 +246,18 @@ public class WeaponModConfig {
         enableLootTables.value = enableLootTables.configValue.get();
         zombiesSpawnWithWeapons.value = zombiesSpawnWithWeapons.configValue.get();
         keepMusketBayonetEnchantments.value = keepMusketBayonetEnchantments.configValue.get();
-        syncAllBools(enableSettings);
-        syncAllInts(reloadTimeSettings);
-        syncAllFloats(meleeDamageSettings);
-        syncAllFloats(projectileDamageSettings);
-        syncAllFloats(meleeAttackSpeedSettings);
-        syncAllFloats(meleeKnockbackSettings);
-        syncAllFloats(meleeReachSettings);
-        syncAllFloats(projectileSpeedSettings);
-        syncAllFloats(projectileInaccuracySettings);
-        syncAllFloats(explosionSizeSettings);
-        syncAllInts(weaponCooldownSettings);
-        syncAllInts(fireDurationSettings);
+        syncAll(enableSettings);
+        syncAll(reloadTimeSettings);
+        syncAll(meleeDamageSettings);
+        syncAll(projectileDamageSettings);
+        syncAll(meleeAttackSpeedSettings);
+        syncAll(meleeKnockbackSettings);
+        syncAll(meleeReachSettings);
+        syncAll(projectileSpeedSettings);
+        syncAll(projectileInaccuracySettings);
+        syncAll(explosionSizeSettings);
+        syncAll(weaponCooldownSettings);
+        syncAll(fireDurationSettings);
     }
 
     public void addEnableSetting(String weapon) {
@@ -398,40 +369,14 @@ public class WeaponModConfig {
         return (s == null) ? 0 : s.value;
     }
 
-    private void defineAllInts(Map<String, IntSetting> settings) {
-        for (IntSetting s : settings.values()) {
-            if (s.comment != null) builder.comment(s.comment);
-            s.configValue = builder.define(s.settingName, s.value);
-        }
+    private void defineAll(Map<String, ? extends Setting<?>> settings) {
+        for (Setting<?> s : settings.values())
+            s.define(builder);
     }
 
-    private void defineAllBools(Map<String, BoolSetting> settings) {
-        for (BoolSetting s : settings.values()) {
-            if (s.comment != null) builder.comment(s.comment);
-            s.configValue = builder.define(s.settingName, s.value);
-        }
-    }
-
-    private void defineAllFloats(Map<String, FloatSetting> settings) {
-        for (FloatSetting s : settings.values()) {
-            if (s.comment != null) builder.comment(s.comment);
-            s.configValue = builder.define(s.settingName, (double) s.value);
-        }
-    }
-
-    private void syncAllInts(Map<String, IntSetting> settings) {
-        for (IntSetting s : settings.values())
-            s.value = s.configValue.get();
-    }
-
-    private void syncAllBools(Map<String, BoolSetting> settings) {
-        for (BoolSetting s : settings.values())
-            s.value = s.configValue.get();
-    }
-
-    private void syncAllFloats(Map<String, FloatSetting> settings) {
-        for (FloatSetting s : settings.values())
-            s.value = s.configValue.get().floatValue();
+    private void syncAll(Map<String, ? extends Setting<?>> settings) {
+        for (Setting<?> s : settings.values())
+            s.sync();
     }
 
     public abstract static class Setting<T> {
@@ -439,34 +384,42 @@ public class WeaponModConfig {
         final String settingName;
         final String comment;
 
-        Setting(String name) {
+        private Setting(String name) {
             this(name, null);
         }
 
-        Setting(String name, String comment) {
+        private Setting(String name, String comment) {
             settingName = name;
             this.comment = comment;
         }
 
-        abstract Setting<T> define(ForgeConfigSpec.Builder builder);
+        protected abstract Setting<T> define(ForgeConfigSpec.Builder builder);
+
+        protected abstract void sync();
     }
 
     public static class IntSetting extends Setting<Integer> {
         private int value;
 
-        IntSetting(String name, int value) {
+        private IntSetting(String name, int value) {
             this(name, value, null);
         }
 
-        IntSetting(String name, int value, String comment) {
+        private IntSetting(String name, int value, String comment) {
             super(name, comment);
             this.value = value;
         }
 
-        IntSetting define(ForgeConfigSpec.Builder builder) {
+        @Override
+        protected IntSetting define(ForgeConfigSpec.Builder builder) {
             if (comment != null) builder.comment(comment);
             configValue = builder.define(settingName, value);
             return this;
+        }
+
+        @Override
+        protected void sync() {
+            value = configValue.get();
         }
 
         public int get() {
@@ -477,19 +430,25 @@ public class WeaponModConfig {
     public static class BoolSetting extends Setting<Boolean> {
         private boolean value;
 
-        BoolSetting(String name, boolean value) {
+        private BoolSetting(String name, boolean value) {
             this(name, value, null);
         }
 
-        BoolSetting(String name, boolean value, String comment) {
+        private BoolSetting(String name, boolean value, String comment) {
             super(name, comment);
             this.value = value;
         }
 
-        BoolSetting define(ForgeConfigSpec.Builder builder) {
+        @Override
+        protected BoolSetting define(ForgeConfigSpec.Builder builder) {
             if (comment != null) builder.comment(comment);
             configValue = builder.define(settingName, value);
             return this;
+        }
+
+        @Override
+        protected void sync() {
+            value = configValue.get();
         }
 
         public boolean get() {
@@ -500,19 +459,25 @@ public class WeaponModConfig {
     public static class FloatSetting extends Setting<Double> {
         private float value;
 
-        FloatSetting(String name, float value) {
+        private FloatSetting(String name, float value) {
             this(name, value, null);
         }
 
-        FloatSetting(String name, float value, String comment) {
+        private FloatSetting(String name, float value, String comment) {
             super(name, comment);
             this.value = value;
         }
 
-        FloatSetting define(ForgeConfigSpec.Builder builder) {
+        @Override
+        protected FloatSetting define(ForgeConfigSpec.Builder builder) {
             if (comment != null) builder.comment(comment);
             configValue = builder.define(settingName, (double) value);
             return this;
+        }
+
+        @Override
+        protected void sync() {
+            value = configValue.get().floatValue();
         }
 
         public float get() {

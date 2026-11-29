@@ -28,13 +28,6 @@ public class MsgConfig implements WMMessage<MsgConfig> {
     private String modId;
     private Map<String, Object> config = new LinkedHashMap<>();
 
-    public static synchronized void registerClientSideHandler(String modId, Consumer<Map<String, Object>> handler) {
-        if (modId == null || modId.isEmpty()) throw new IllegalArgumentException("Mod ID must not be empty");
-        if (handler == null) throw new IllegalArgumentException("Client-side config handler must not be null");
-        if (CLIENT_HANDLERS.putIfAbsent(modId, handler) != null)
-            throw new IllegalStateException("A client-side config handler is already registered for " + modId);
-    }
-
     public static synchronized void registerConfig(String modId, Supplier<?> serverConfigSupplier,
                                                    Consumer<Map<String, Object>> clientSideHandler) {
         if (modId == null || modId.isEmpty()) throw new IllegalArgumentException("Mod ID must not be empty");
@@ -43,22 +36,18 @@ public class MsgConfig implements WMMessage<MsgConfig> {
             throw new IllegalArgumentException("Client-side config handler must not be null");
         if (SERVER_CONFIGS.containsKey(modId) || CLIENT_HANDLERS.containsKey(modId))
             throw new IllegalStateException("A config is already registered for " + modId);
-
-        SERVER_CONFIGS.put(modId, serverConfigSupplier);
         Consumer<Map<String, Object>> previousHandler = CLIENT_HANDLERS.putIfAbsent(modId, clientSideHandler);
-        if (previousHandler != null) {
-            SERVER_CONFIGS.remove(modId, serverConfigSupplier);
+        if (previousHandler != null)
             throw new IllegalStateException("A client-side config handler is already registered for " + modId);
-        }
+        SERVER_CONFIGS.put(modId, serverConfigSupplier);
     }
 
     public static void syncRegisteredConfigs(WMMessagePipeline pipeline, ServerPlayerEntity player) {
         List<Map.Entry<String, Supplier<?>>> configs = new ArrayList<>(SERVER_CONFIGS.entrySet());
         for (Map.Entry<String, Supplier<?>> entry : configs) {
             Object config = entry.getValue().get();
-            if (config == null) {
+            if (config == null)
                 throw new IllegalStateException("Config supplier returned null for " + entry.getKey());
-            }
             pipeline.sendTo(new MsgConfig(entry.getKey(), config), player);
         }
     }
@@ -94,8 +83,8 @@ public class MsgConfig implements WMMessage<MsgConfig> {
                     field.setAccessible(true);
                     this.config.put(field.getName(), field.get(config));
                 } catch (IllegalAccessException e) {
-                    throw new IllegalStateException("Could not access synced configuration field " +
-                                                    field.getName(), e);
+                    throw new IllegalStateException(
+                            "Could not access synced configuration field " + field.getName(), e);
                 }
             }
         }
