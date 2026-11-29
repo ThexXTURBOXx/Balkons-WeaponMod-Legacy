@@ -12,7 +12,6 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.ItemUseAnimation;
 import net.minecraft.world.item.ToolMaterial;
-import net.minecraft.world.item.component.AttackRange;
 import net.minecraft.world.level.Level;
 import org.jetbrains.annotations.NotNull;
 
@@ -51,8 +50,8 @@ public class MeleeCompSpear extends MeleeComponent {
     }
 
     @Override
-    public AttackRange getAttackRangeComponent() {
-        return new AttackRange(0.0F, 4.0F, 0.0F, 6.0F, 0.3F, 1.0F);
+    public float getAttackRange() {
+        return WeaponModConfig.get().getMeleeReach("spear");
     }
 
     @Override
@@ -63,8 +62,9 @@ public class MeleeCompSpear extends MeleeComponent {
         }
         if (!world.isClientSide()) {
             EntitySpear entityspear = new EntitySpear(world, entityplayer, itemstack.copy());
-            entityspear.shootFromRotation(entityplayer, entityplayer.getXRot(), entityplayer.getYRot(),
-                    0.0f, 0.8f, 3.0f);
+            entityspear.shootFromRotation(entityplayer, entityplayer.getXRot(), entityplayer.getYRot(), 0.0f,
+                    WeaponModConfig.get().getProjectileSpeed("spear"),
+                    WeaponModConfig.get().getProjectileInaccuracy("spear"));
             applyProjectileEnchantments(entityspear, itemstack);
             world.addFreshEntity(entityspear);
         }

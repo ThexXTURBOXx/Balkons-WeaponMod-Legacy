@@ -2,6 +2,7 @@ package ckathode.weaponmod.item;
 
 import ckathode.weaponmod.BalkonsWeaponMod;
 import ckathode.weaponmod.WMItemBuilder;
+import ckathode.weaponmod.WeaponModConfig;
 import com.mojang.serialization.Codec;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.network.codec.ByteBufCodecs;
@@ -11,7 +12,6 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.ToolMaterial;
-import net.minecraft.world.item.component.AttackRange;
 import net.minecraft.world.level.Level;
 import org.jetbrains.annotations.NotNull;
 
@@ -62,8 +62,8 @@ public class MeleeCompHalberd extends MeleeComponent {
     }
 
     @Override
-    public AttackRange getAttackRangeComponent() {
-        return new AttackRange(0.0F, 4.0F, 0.0F, 6.0F, 0.3F, 1.0F);
+    public float getAttackRange() {
+        return WeaponModConfig.get().getMeleeReach("halberd");
     }
 
     @Override
