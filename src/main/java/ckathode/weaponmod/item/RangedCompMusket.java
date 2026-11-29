@@ -53,9 +53,11 @@ public class RangedCompMusket extends RangedComponent {
             applyProjectileEnchantments(entitymusketbullet, itemstack);
             world.addEntity(entitymusketbullet);
         }
+
         int deltaDamage = 1;
-        boolean flag = itemstack.getDamage() + deltaDamage >= itemstack.getMaxDamage();
-        if (flag && musket != null && musket.hasBayonet()) {
+        itemstack.damageItem(deltaDamage, entityliving, s -> s.sendBreakAnimation(s.getActiveHand()));
+        if (itemstack.isEmpty() && musket != null && musket.hasBayonet() &&
+            (!(entityliving instanceof PlayerEntity) || !((PlayerEntity) entityliving).isCreative())) {
             int bayonetDamage = itemstack.hasTag() ? itemstack.getTag().getShort("bayonetDamage") : 0;
             ItemStack newStack = new ItemStack(musket.bayonetItem, 1);
             newStack.setDamage(bayonetDamage);
@@ -63,11 +65,8 @@ public class RangedCompMusket extends RangedComponent {
                 ItemMusket.copyNbtAndApplicableEnchantments(itemstack, newStack);
                 newStack.getTag().remove("rld");
             }
-            itemstack.damageItem(deltaDamage, entityliving, s -> s.sendBreakAnimation(s.getActiveHand()));
-            if (entityliving instanceof PlayerEntity)
-                ((PlayerEntity) entityliving).inventory.addItemStackToInventory(newStack);
+            entityliving.setHeldItem(entityliving.getActiveHand(), newStack);
         } else {
-            itemstack.damageItem(deltaDamage, entityliving, s -> s.sendBreakAnimation(s.getActiveHand()));
             RangedComponent.setReloadState(itemstack, ReloadState.STATE_NONE);
         }
         postShootingEffects(itemstack, entityliving, world);
