@@ -19,6 +19,7 @@ import java.util.function.Supplier;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.entity.player.EntityPlayerMP;
 import net.minecraftforge.fml.common.network.ByteBufUtils;
+import net.minecraftforge.fml.relauncher.Side;
 
 public class MsgConfig extends WMMessage {
 
@@ -111,6 +112,11 @@ public class MsgConfig extends WMMessage {
     public void encodeInto(ChannelHandlerContext ctx, ByteBuf buf) {
         ByteBufUtils.writeUTF8String(buf, modId);
         WMUtil.writeObject(buf, config);
+    }
+
+    @Override
+    public boolean shouldHandle(Side effectiveSide) {
+        return effectiveSide.isClient();
     }
 
     @Override

@@ -3,11 +3,16 @@ package ckathode.weaponmod.network;
 import io.netty.buffer.ByteBuf;
 import io.netty.channel.ChannelHandlerContext;
 import net.minecraft.entity.player.EntityPlayer;
+import net.minecraftforge.fml.relauncher.Side;
 
 public abstract class WMMessage {
     public abstract void encodeInto(ChannelHandlerContext ctx, ByteBuf buffer);
 
     public abstract void decodeInto(ChannelHandlerContext ctx, ByteBuf buffer);
+
+    public boolean shouldHandle(Side effectiveSide) {
+        return true;
+    }
 
     public abstract void handleClientSide(EntityPlayer player);
 
