@@ -15,7 +15,7 @@ import org.lwjgl.opengl.GL11;
 public class RenderJavelin extends WMRenderer<EntityJavelin> {
     @Override
     public void renderEntity(EntityJavelin entityjavelin, double d, double d1, double d2, float f, float f1) {
-        if (!BalkonsWeaponMod.instance.modConfig.itemModelForEntity) {
+        if (!BalkonsWeaponMod.instance.config().itemModelForEntity) {
             bindEntityTexture(entityjavelin);
             GL11.glColor4f(1.0f, 1.0f, 1.0f, 1.0f);
             GL11.glPushMatrix();

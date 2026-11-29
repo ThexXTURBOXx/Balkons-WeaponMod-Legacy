@@ -14,7 +14,7 @@ import org.lwjgl.opengl.GL11;
 public class RenderBoomerang extends WMRenderer<EntityBoomerang> {
     @Override
     public void renderEntity(EntityBoomerang entityboomerang, double d, double d1, double d2, float f, float f1) {
-        if (!BalkonsWeaponMod.instance.modConfig.itemModelForEntity) {
+        if (!BalkonsWeaponMod.instance.config().itemModelForEntity) {
             bindEntityTexture(entityboomerang);
             GL11.glPushMatrix();
             GL11.glDisable(GL11.GL_LIGHTING);

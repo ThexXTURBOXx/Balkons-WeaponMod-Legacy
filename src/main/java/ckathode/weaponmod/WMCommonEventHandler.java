@@ -1,10 +1,14 @@
 package ckathode.weaponmod;
 
 import ckathode.weaponmod.item.MeleeCompFirerod;
+import ckathode.weaponmod.network.MsgConfig;
 import cpw.mods.fml.common.eventhandler.SubscribeEvent;
+import cpw.mods.fml.common.gameevent.PlayerEvent;
+import cpw.mods.fml.common.network.FMLNetworkEvent;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.entity.player.EntityPlayer;
+import net.minecraft.entity.player.EntityPlayerMP;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraftforge.event.entity.EntityEvent;
@@ -19,6 +23,20 @@ public class WMCommonEventHandler {
         if (entity instanceof EntityPlayer) {
             PlayerWeaponData.initPlayerWeaponData((EntityPlayer) entity);
         }
+    }
+
+    @SubscribeEvent
+    public void onPlayerLoggedIn(PlayerEvent.PlayerLoggedInEvent event) {
+        if (event.player instanceof EntityPlayerMP) {
+            MsgConfig.syncRegisteredConfigs(BalkonsWeaponMod.instance.messagePipeline,
+                    (EntityPlayerMP) event.player);
+            BalkonsWeaponMod.modLog.info("Synced configs to {}", event.player.getCommandSenderName());
+        }
+    }
+
+    @SubscribeEvent
+    public void onClientDisconnected(FMLNetworkEvent.ClientDisconnectionFromServerEvent event) {
+        MsgConfig.clearClientSideConfigs();
     }
 
     @SubscribeEvent

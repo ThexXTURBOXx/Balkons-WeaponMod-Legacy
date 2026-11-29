@@ -129,7 +129,7 @@ public class EntityDummy extends Entity {
     @Override
     @SuppressWarnings("unchecked")
     public void onUpdate() {
-        if (!BalkonsWeaponMod.instance.modConfig.isEnabled("dummy")) {
+        if (!BalkonsWeaponMod.instance.config().isEnabled("dummy")) {
             setDead();
             return;
         }

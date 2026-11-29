@@ -72,7 +72,7 @@ import static ckathode.weaponmod.BalkonsWeaponMod.warhammerWood;
 public class WMLootTables {
 
     public static void registerLootTableAdditions() {
-        if (!instance.modConfig.enableLootTables) return;
+        if (!instance.config().enableLootTables) return;
 
         Item[] woodenItems = new Item[]{battleaxeWood, boomerangWood, flailWood, katanaWood,
                 halberdWood, knifeWood, bayonetWood, spearWood, warhammerWood};
@@ -101,7 +101,7 @@ public class WMLootTables {
         String[][] explosiveConfigs = new String[][]{{"dynamite"}, {"cannon"}, {"mortar"}};
 
         for (int i = 0; i < ironItems.length; i++) {
-            if (Arrays.stream(meleeConfigs[i]).anyMatch(cfg -> !instance.modConfig.isEnabled(cfg))) continue;
+            if (Arrays.stream(meleeConfigs[i]).anyMatch(cfg -> !instance.config().isEnabled(cfg))) continue;
             ChestGenHooks.addItem(ChestGenHooks.STRONGHOLD_CORRIDOR,
                     new WeightedRandomChestContent(ironItems[i], 0, 1, 1, 5));
             ChestGenHooks.addItem(ChestGenHooks.VILLAGE_BLACKSMITH,
@@ -109,13 +109,13 @@ public class WMLootTables {
         }
 
         for (int i = 0; i < explosives.length; i++) {
-            if (Arrays.stream(explosiveConfigs[i]).anyMatch(cfg -> !instance.modConfig.isEnabled(cfg))) continue;
+            if (Arrays.stream(explosiveConfigs[i]).anyMatch(cfg -> !instance.config().isEnabled(cfg))) continue;
             ChestGenHooks.addItem(ChestGenHooks.PYRAMID_DESERT_CHEST,
                     new WeightedRandomChestContent(explosives[i], 0, 4, 9, 5));
         }
 
         for (int i = 0; i < projectiles.length; i++) {
-            if (Arrays.stream(projectileConfigs[i]).anyMatch(cfg -> !instance.modConfig.isEnabled(cfg))) continue;
+            if (Arrays.stream(projectileConfigs[i]).anyMatch(cfg -> !instance.config().isEnabled(cfg))) continue;
             if (projectiles[i] == dart) {
                 // Handle darts extra
                 int weight = MathHelper.ceiling_float_int(30f / DartType.DART_TYPES.size());

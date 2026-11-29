@@ -4,12 +4,13 @@ import net.minecraft.entity.DataWatcher;
 import net.minecraft.entity.player.EntityPlayer;
 
 public final class PlayerWeaponData {
+
     private static final int WARHAMMER_LAST_SMASH_TICKS =
-            BalkonsWeaponMod.instance.modConfig.getDataWatcherId("warhammer_last_smash_ticks");
+            BalkonsWeaponMod.instance.config().getDataWatcherId("warhammer_last_smash_ticks");
     private static final int FLAIL_THROWN =
-            BalkonsWeaponMod.instance.modConfig.getDataWatcherId("flail_thrown");
+            BalkonsWeaponMod.instance.config().getDataWatcherId("flail_thrown");
     private static final int FLAIL_ENTITY_ID =
-            BalkonsWeaponMod.instance.modConfig.getDataWatcherId("flail_entity_id");
+            BalkonsWeaponMod.instance.config().getDataWatcherId("flail_entity_id");
 
     public static void initPlayerWeaponData(EntityPlayer player) {
         String playername = getPlayerName(player);

@@ -16,9 +16,10 @@ import net.minecraft.util.MathHelper;
 import net.minecraftforge.client.event.RenderGameOverlayEvent;
 
 public class GuiOverlayReloaded extends Gui {
+
     @SubscribeEvent
     public void renderGUIOverlay(RenderGameOverlayEvent.Pre e) {
-        if (!BalkonsWeaponMod.instance.modConfig.guiOverlayReloaded ||
+        if (!BalkonsWeaponMod.instance.config().guiOverlayReloaded ||
             e.type != RenderGameOverlayEvent.ElementType.HOTBAR)
             return;
 
@@ -64,4 +65,5 @@ public class GuiOverlayReloaded extends Gui {
         mc.renderEngine.bindTexture(WeaponModResources.Gui.OVERLAY);
         drawTexturedModalRect(x0, y0 - height, 0, offset + 24 - height, 24, height);
     }
+
 }

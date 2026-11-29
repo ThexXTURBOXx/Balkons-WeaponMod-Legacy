@@ -32,7 +32,7 @@ public class EntityJavelin extends EntityProjectile {
 
     @Override
     protected boolean isDisabled() {
-        return !BalkonsWeaponMod.instance.modConfig.isEnabled("javelin");
+        return !BalkonsWeaponMod.instance.config().isEnabled("javelin");
     }
 
     @Override
@@ -52,7 +52,7 @@ public class EntityJavelin extends EntityProjectile {
     public void onHitEntity(MovingObjectPosition mop) {
         double vel = getTotalVelocity();
         int damage = MathHelper.ceiling_double_int(vel *
-                                                   (BalkonsWeaponMod.instance.modConfig.getProjectileDamage("javelin") + extraDamage));
+                                                   (BalkonsWeaponMod.instance.config().getProjectileDamage("javelin") + extraDamage));
         if (getIsCritical()) {
             damage += rand.nextInt(damage / 2 + 2);
         }

@@ -31,7 +31,7 @@ public class EntityBlunderShot extends EntityProjectile {
 
     @Override
     protected boolean isDisabled() {
-        return !BalkonsWeaponMod.instance.modConfig.isEnabled("blunderbuss");
+        return !BalkonsWeaponMod.instance.config().isEnabled("blunderbuss");
     }
 
     @Override
@@ -58,7 +58,7 @@ public class EntityBlunderShot extends EntityProjectile {
     @Override
     public void onHitEntity(MovingObjectPosition mop) {
         Entity entity = mop.entityHit;
-        float damage = BalkonsWeaponMod.instance.modConfig.getProjectileDamage("blunderbuss") + extraDamage;
+        float damage = BalkonsWeaponMod.instance.config().getProjectileDamage("blunderbuss") + extraDamage;
         DamageSource damagesource = WeaponDamageSource.causeProjectileWeaponDamage(this, getDamagingEntity());
         int prevhurtrestime = entity.hurtResistantTime;
         if (entity.attackEntityFrom(damagesource, damage)) {
@@ -94,8 +94,8 @@ public class EntityBlunderShot extends EntityProjectile {
         for (int i = 0; i < 10; ++i) {
             EntityBlunderShot entity = new EntityBlunderShot(world, entityliving);
             entity.setAim(entityliving, entityliving.rotationPitch, entityliving.rotationYaw, 0.0f,
-                    BalkonsWeaponMod.instance.modConfig.getProjectileSpeed("blunderbuss"),
-                    BalkonsWeaponMod.instance.modConfig.getProjectileInaccuracy("blunderbuss"));
+                    BalkonsWeaponMod.instance.config().getProjectileSpeed("blunderbuss"),
+                    BalkonsWeaponMod.instance.config().getProjectileInaccuracy("blunderbuss"));
             if (item != null && itemstack != null) {
                 RangedComponent.applyProjectileEnchantments(entity, itemstack);
             }
@@ -108,8 +108,8 @@ public class EntityBlunderShot extends EntityProjectile {
         for (int i2 = 0; i2 < 10; ++i2) {
             EntityBlunderShot entityblundershot = new EntityBlunderShot(world, d, d1, d2);
             entityblundershot.setThrowableHeading(i, j, k,
-                    BalkonsWeaponMod.instance.modConfig.getProjectileSpeed("blunderbuss"),
-                    BalkonsWeaponMod.instance.modConfig.getProjectileInaccuracy("blunderbuss"));
+                    BalkonsWeaponMod.instance.config().getProjectileSpeed("blunderbuss"),
+                    BalkonsWeaponMod.instance.config().getProjectileInaccuracy("blunderbuss"));
             world.spawnEntityInWorld(entityblundershot);
         }
     }

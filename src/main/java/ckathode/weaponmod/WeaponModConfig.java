@@ -1,10 +1,14 @@
 package ckathode.weaponmod;
 
+import ckathode.weaponmod.network.MsgConfig.Synced;
 import cpw.mods.fml.client.IModGuiFactory;
 import cpw.mods.fml.client.config.GuiConfig;
 import cpw.mods.fml.client.event.ConfigChangedEvent;
 import cpw.mods.fml.common.FMLCommonHandler;
 import cpw.mods.fml.common.eventhandler.SubscribeEvent;
+import io.netty.buffer.ByteBuf;
+import java.lang.reflect.Field;
+import java.lang.reflect.Modifier;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Set;
@@ -35,31 +39,51 @@ public class WeaponModConfig {
 
     private final Configuration config;
 
+    @Synced
     public boolean cannonDoesBlockDamage;
+    @Synced
     public boolean dynamiteDoesBlockDamage;
+    @Synced
     public boolean mortarDoesBlockDamage;
+    @Synced
     public boolean canThrowKnife;
+    @Synced
     public boolean canThrowSpear;
+    @Synced
     public boolean allCanPickup;
     public boolean guiOverlayReloaded;
     public boolean itemModelForEntity;
     public boolean legacyCannonModel;
     public boolean enableLootTables;
     public boolean zombiesSpawnWithWeapons;
+    @Synced
     public boolean keepMusketBayonetEnchantments;
-    private final Map<String, Boolean> enableSettings;
-    private final Map<String, Integer> reloadTimeSettings;
-    private final Map<String, FloatEntry> meleeDamageSettings;
-    private final Map<String, FloatEntry> projectileDamageSettings;
-    private final Map<String, FloatEntry> meleeAttackSpeedSettings;
-    private final Map<String, FloatEntry> meleeKnockbackSettings;
-    private final Map<String, FloatEntry> meleeReachSettings;
-    private final Map<String, FloatEntry> projectileSpeedSettings;
-    private final Map<String, FloatEntry> projectileInaccuracySettings;
-    private final Map<String, FloatEntry> explosionSizeSettings;
-    private final Map<String, Integer> weaponCooldownSettings;
-    private final Map<String, Integer> fireDurationSettings;
-    private final Map<String, Integer> dataWatcherIds;
+    @Synced
+    private Map<String, Boolean> enableSettings;
+    @Synced
+    private Map<String, Integer> reloadTimeSettings;
+    @Synced
+    private Map<String, FloatEntry> meleeDamageSettings;
+    @Synced
+    private Map<String, FloatEntry> projectileDamageSettings;
+    @Synced
+    private Map<String, FloatEntry> meleeAttackSpeedSettings;
+    @Synced
+    private Map<String, FloatEntry> meleeKnockbackSettings;
+    @Synced
+    private Map<String, FloatEntry> meleeReachSettings;
+    @Synced
+    private Map<String, FloatEntry> projectileSpeedSettings;
+    @Synced
+    private Map<String, FloatEntry> projectileInaccuracySettings;
+    @Synced
+    private Map<String, FloatEntry> explosionSizeSettings;
+    @Synced
+    private Map<String, Integer> weaponCooldownSettings;
+    @Synced
+    private Map<String, Integer> fireDurationSettings;
+    @Synced
+    private Map<String, Integer> dataWatcherIds;
 
     public WeaponModConfig(final Configuration configuration) {
         instance = this;
@@ -77,6 +101,30 @@ public class WeaponModConfig {
         weaponCooldownSettings = new LinkedHashMap<>();
         fireDurationSettings = new LinkedHashMap<>();
         dataWatcherIds = new LinkedHashMap<>();
+    }
+
+    public WeaponModConfig(final WeaponModConfig client, final Map<String, Object> synced) {
+        if (client == null) throw new IllegalArgumentException("Client config must not be null");
+        if (synced == null) throw new IllegalArgumentException("Synced config must not be null");
+        config = null;
+
+        try {
+            for (Field field : WeaponModConfig.class.getDeclaredFields()) {
+                if (Modifier.isStatic(field.getModifiers()) || Modifier.isFinal(field.getModifiers())) continue;
+                field.setAccessible(true);
+                Object value = field.get(client);
+                if (value instanceof Map) value = new LinkedHashMap<>((Map<?, ?>) value);
+                field.set(this, value);
+            }
+
+            for (Field field : WeaponModConfig.class.getDeclaredFields()) {
+                if (!field.isAnnotationPresent(Synced.class) || !synced.containsKey(field.getName())) continue;
+                field.setAccessible(true);
+                field.set(this, synced.get(field.getName()));
+            }
+        } catch (IllegalAccessException e) {
+            throw new IllegalStateException("Could not apply synced configuration", e);
+        }
     }
 
     public void addEnableSetting(final String weapon) {
@@ -211,6 +259,8 @@ public class WeaponModConfig {
     }
 
     public void syncConfig(boolean load) {
+        if (config == null) return; // Probably temporary synced config - do not sync!
+
         if (load) config.load();
 
         config.addCustomCategoryComment(CATEGORY_SETTINGS,
@@ -322,6 +372,31 @@ public class WeaponModConfig {
             this.value = value;
             this.description = description;
         }
+    }
+
+    static {
+        WMUtil.registerType(FloatEntry.class,
+                (buffer, entry, depth) -> {
+                    WMUtil.writeObject(buffer, entry.value, depth);
+                    WMUtil.writeObject(buffer, entry.description, depth);
+                },
+                (buffer, depth) -> new FloatEntry(
+                        readFloatValue(buffer, depth),
+                        readFloatDescription(buffer, depth)));
+    }
+
+    private static float readFloatValue(final ByteBuf buffer, final int depth) {
+        Object value = WMUtil.readObject(buffer, depth);
+        if (!(value instanceof Float)) throw new IllegalArgumentException("Invalid synced float setting value");
+        return (Float) value;
+    }
+
+    private static String readFloatDescription(final ByteBuf buffer, final int depth) {
+        Object description = WMUtil.readObject(buffer, depth);
+        if (!(description instanceof String)) {
+            throw new IllegalArgumentException("Invalid synced float setting description");
+        }
+        return (String) description;
     }
 
     @SubscribeEvent

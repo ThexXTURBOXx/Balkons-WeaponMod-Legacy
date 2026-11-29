@@ -22,7 +22,7 @@ public class RenderCannon extends WMRenderer<EntityCannon> {
         yaw = interpolateRotation(entitycannon.prevRotationYaw, entitycannon.rotationYaw, partialTicks);
         GL11.glPushMatrix();
 
-        if (BalkonsWeaponMod.instance.modConfig.legacyCannonModel) {
+        if (BalkonsWeaponMod.instance.config().legacyCannonModel) {
             GL11.glTranslated(x, y - 0.2, z);
             GL11.glRotatef(-yaw, 0.0f, 1.0f, 0.0f);
         } else {
@@ -44,7 +44,7 @@ public class RenderCannon extends WMRenderer<EntityCannon> {
                     entitycannon.getBrightness(partialTicks) * f4);
         }
 
-        if (BalkonsWeaponMod.instance.modConfig.legacyCannonModel) {
+        if (BalkonsWeaponMod.instance.config().legacyCannonModel) {
             GL11.glScalef(-1.0f, -1.0f, 1.0f);
             GL11.glRotatef(180.0f, 1.0f, 0.0f, 0.0f);
             modelLegacy.barrel.rotateAngleX = Math.max(-entitycannon.rotationPitch / 120.0f, -0.25f);
@@ -76,7 +76,7 @@ public class RenderCannon extends WMRenderer<EntityCannon> {
 
     @Override
     protected ResourceLocation getEntityTexture(Entity entity) {
-        return BalkonsWeaponMod.instance.modConfig.legacyCannonModel
+        return BalkonsWeaponMod.instance.config().legacyCannonModel
                 ? WeaponModResources.Entity.CANNON_LEGACY
                 : WeaponModResources.Entity.CANNON;
     }

@@ -15,7 +15,7 @@ import org.lwjgl.opengl.GL11;
 public class RenderSpear extends WMRenderer<EntitySpear> {
     @Override
     public void renderEntity(EntitySpear entityspear, double d, double d1, double d2, float f, float f1) {
-        if (!BalkonsWeaponMod.instance.modConfig.itemModelForEntity) {
+        if (!BalkonsWeaponMod.instance.config().itemModelForEntity) {
             bindEntityTexture(entityspear);
             GL11.glColor4f(1.0f, 1.0f, 1.0f, 1.0f);
             GL11.glPushMatrix();
