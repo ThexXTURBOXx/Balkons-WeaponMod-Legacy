@@ -79,11 +79,13 @@ public class MsgExplosion implements WMMessage<MsgExplosion> {
 
     @Override
     public void handleClientSide(MsgExplosion msg, Supplier<NetworkEvent.Context> ctx) {
-        World world = WMUtil.Client.getLocalWorld();
-        AdvancedExplosion expl = new AdvancedExplosion(world, null, x, y, z, size,
-                false, Explosion.Mode.DESTROY);
-        expl.setAffectedBlockPositions(blocks);
-        expl.doParticleExplosion(smallParticles, bigParticles);
+        ctx.get().enqueueWork(() -> {
+            World world = WMUtil.Client.getLocalWorld();
+            AdvancedExplosion expl = new AdvancedExplosion(world, null, x, y, z, size,
+                    false, Explosion.Mode.DESTROY);
+            expl.setAffectedBlockPositions(blocks);
+            expl.doParticleExplosion(smallParticles, bigParticles);
+        });
     }
 
     @Override
