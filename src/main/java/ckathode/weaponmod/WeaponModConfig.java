@@ -1,7 +1,6 @@
 package ckathode.weaponmod;
 
 import ckathode.weaponmod.network.MsgConfig.Synced;
-import io.netty.buffer.ByteBuf;
 import java.lang.reflect.Field;
 import java.lang.reflect.Modifier;
 import java.util.LinkedHashMap;
@@ -33,8 +32,6 @@ public class WeaponModConfig {
     private static final String CATEGORY_EXPLOSION_SIZE = "explosion_size";
     private static final String CATEGORY_WEAPON_COOLDOWN = "weapon_cooldown";
     private static final String CATEGORY_FIRE_DURATION = "fire_duration";
-
-    private static WeaponModConfig instance;
 
     private final Configuration config;
 
@@ -83,7 +80,6 @@ public class WeaponModConfig {
     private Map<String, Integer> fireDurationSettings;
 
     public WeaponModConfig(final Configuration configuration) {
-        instance = this;
         config = configuration;
         enableSettings = new LinkedHashMap<>();
         reloadTimeSettings = new LinkedHashMap<>();
@@ -356,27 +352,8 @@ public class WeaponModConfig {
 
     static {
         WMUtil.registerType(FloatEntry.class,
-                (buffer, entry, depth) -> {
-                    WMUtil.writeObject(buffer, entry.value, depth);
-                    WMUtil.writeObject(buffer, entry.description, depth);
-                },
-                (buffer, depth) -> new FloatEntry(
-                        readFloatValue(buffer, depth),
-                        readFloatDescription(buffer, depth)));
-    }
-
-    private static float readFloatValue(final ByteBuf buffer, final int depth) {
-        Object value = WMUtil.readObject(buffer, depth);
-        if (!(value instanceof Float)) throw new IllegalArgumentException("Invalid synced float setting value");
-        return (Float) value;
-    }
-
-    private static String readFloatDescription(final ByteBuf buffer, final int depth) {
-        Object description = WMUtil.readObject(buffer, depth);
-        if (!(description instanceof String)) {
-            throw new IllegalArgumentException("Invalid synced float setting description");
-        }
-        return (String) description;
+                (buffer, entry, depth) -> buffer.writeFloat(entry.value),
+                (buffer, depth) -> new FloatEntry(buffer.readFloat(), null));
     }
 
     @SubscribeEvent
@@ -399,8 +376,9 @@ public class WeaponModConfig {
         }
 
         @Override
+        @SuppressWarnings("deprecation") // Do not use synced settings!
         public GuiScreen createConfigGui(GuiScreen guiScreen) {
-            return new WMGUIConfig(instance.config, guiScreen);
+            return new WMGUIConfig(BalkonsWeaponMod.instance.modConfig.config, guiScreen);
         }
 
         @Override

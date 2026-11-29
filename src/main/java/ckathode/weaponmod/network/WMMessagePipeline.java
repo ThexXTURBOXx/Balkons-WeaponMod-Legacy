@@ -55,7 +55,7 @@ public class WMMessagePipeline extends MessageToMessageCodec<FMLProxyPacket, WMM
     protected void encode(final ChannelHandlerContext ctx, final WMMessage msg, final List<Object> out) {
         final PacketBuffer buffer = new PacketBuffer(Unpooled.buffer());
         if (!packets.contains(msg.getClass())) {
-            throw new NullPointerException("No Packet Registered for: " + msg.getClass().getCanonicalName());
+            throw new IllegalStateException("No packet registered for: " + msg.getClass().getCanonicalName());
         }
         final byte discriminator = (byte) packets.indexOf(msg.getClass());
         buffer.writeByte(discriminator);
@@ -76,7 +76,7 @@ public class WMMessagePipeline extends MessageToMessageCodec<FMLProxyPacket, WMM
         final byte discriminator = payload.readByte();
         final Class<? extends WMMessage> clazz = packets.get(discriminator);
         if (clazz == null) {
-            throw new NullPointerException("No packet registered for discriminator: " + discriminator);
+            throw new IllegalStateException("No packet registered for discriminator: " + discriminator);
         }
         final WMMessage pkt = clazz.getDeclaredConstructor().newInstance();
         final Side effectiveSide = FMLCommonHandler.instance().getEffectiveSide();
