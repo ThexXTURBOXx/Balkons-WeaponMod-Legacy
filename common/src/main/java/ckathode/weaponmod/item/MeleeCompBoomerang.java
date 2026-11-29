@@ -1,6 +1,7 @@
 package ckathode.weaponmod.item;
 
 import ckathode.weaponmod.WMItemBuilder;
+import ckathode.weaponmod.WeaponModConfig;
 import ckathode.weaponmod.entity.projectile.EntityBoomerang;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -54,8 +55,9 @@ public class MeleeCompBoomerang extends MeleeComponent {
         f *= 1.5f;
         if (!world.isClientSide()) {
             EntityBoomerang entityboomerang = new EntityBoomerang(world, entityliving, itemstack.copy());
-            entityboomerang.shootFromRotation(entityliving, entityliving.getXRot(), entityliving.getYRot(),
-                    0.0f, f, 5.0f);
+            entityboomerang.shootFromRotation(entityliving, entityliving.getXRot(), entityliving.getYRot(), 0.0f,
+                    f * WeaponModConfig.get().getProjectileSpeed("boomerang"),
+                    WeaponModConfig.get().getProjectileInaccuracy("boomerang"));
             applyProjectileEnchantments(entityboomerang, itemstack);
             entityboomerang.setCritArrow(crit);
             world.addFreshEntity(entityboomerang);

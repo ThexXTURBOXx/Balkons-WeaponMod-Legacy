@@ -1,6 +1,7 @@
 package ckathode.weaponmod.entity.projectile.dispense;
 
 import ckathode.weaponmod.WMRegistries;
+import ckathode.weaponmod.WeaponModConfig;
 import ckathode.weaponmod.entity.projectile.EntityCannonBall;
 import java.util.Random;
 import net.minecraft.core.Direction;
@@ -56,7 +57,9 @@ public class DispenseCannonBall extends DefaultDispenseItemBehavior {
         Position pos = DispenserBlock.getDispensePosition(blocksource);
         EntityCannonBall entitycannonball = new EntityCannonBall(blocksource.level(), pos.x() + xVel,
                 pos.y() + yVel, pos.z() + zVel);
-        entitycannonball.shoot(xVel, yVel + 0.15, zVel, 2.0f, 2.0f);
+        entitycannonball.shoot(xVel, yVel + 0.15, zVel,
+                WeaponModConfig.get().getProjectileSpeed("cannon"),
+                WeaponModConfig.get().getProjectileInaccuracy("cannon"));
         blocksource.level().addFreshEntity(entitycannonball);
         itemstack.shrink(1);
         return itemstack;

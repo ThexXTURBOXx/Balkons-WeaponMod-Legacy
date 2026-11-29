@@ -81,7 +81,7 @@ public class EntityMusketBullet extends EntityProjectile<EntityMusketBullet> {
     @Override
     public void onHitEntity(EntityHitResult result) {
         Entity entity = result.getEntity();
-        float damage = 20.0f + extraDamage;
+        float damage = WeaponModConfig.get().getProjectileDamage("musket") + extraDamage;
         DamageSource damagesource = damageSources().source(WMDamageSources.WEAPON, this, getDamagingEntity());
         if (entity.hurt(damagesource, damage)) {
             applyEntityHitEffects(entity);

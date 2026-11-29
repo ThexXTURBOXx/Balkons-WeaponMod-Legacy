@@ -1,6 +1,7 @@
 package ckathode.weaponmod.item;
 
 import ckathode.weaponmod.WMItemBuilder;
+import ckathode.weaponmod.WeaponModConfig;
 import ckathode.weaponmod.entity.projectile.EntityBlowgunDart;
 import ckathode.weaponmod.entity.projectile.dispense.WMDispenserExtension;
 import com.mojang.datafixers.util.Pair;
@@ -19,6 +20,7 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.ProjectileItem;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.alchemy.PotionContents;
 import net.minecraft.world.level.Level;
@@ -82,7 +84,10 @@ public class ItemBlowgunDart extends WMItem implements WMDispenserExtension {
     @NotNull
     @Override
     public DispenseConfig createDispenseConfig() {
-        return DispenseConfig.builder().power(3.0F).uncertainty(2.0F).build();
+        return ProjectileItem.DispenseConfig.builder()
+                .power(WeaponModConfig.get().getProjectileSpeed("blowgun"))
+                .uncertainty(WeaponModConfig.get().getProjectileInaccuracy("blowgun"))
+                .build();
     }
 
     @Override

@@ -3,6 +3,7 @@ package ckathode.weaponmod.item;
 import ckathode.weaponmod.ReloadHelper.ReloadState;
 import ckathode.weaponmod.WMItemBuilder;
 import ckathode.weaponmod.WMUtil;
+import ckathode.weaponmod.WeaponModConfig;
 import ckathode.weaponmod.entity.projectile.EntityCrossbowBolt;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -44,8 +45,9 @@ public class RangedCompCrossbow extends RangedComponent {
         f += 0.02f;
         if (!world.isClientSide()) {
             EntityCrossbowBolt entitybolt = new EntityCrossbowBolt(world, entityliving);
-            entitybolt.shootFromRotation(entityliving, entityliving.getXRot(), entityliving.getYRot(),
-                    0.0f, 5.0f, 1.5f / f);
+            entitybolt.shootFromRotation(entityliving, entityliving.getXRot(), entityliving.getYRot(), 0.0f,
+                    WeaponModConfig.get().getProjectileSpeed("crossbow"),
+                    WeaponModConfig.get().getProjectileInaccuracy("crossbow") / f);
             applyProjectileEnchantments(entitybolt, itemstack);
             world.addFreshEntity(entitybolt);
         }
