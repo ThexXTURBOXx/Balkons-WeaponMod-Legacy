@@ -21,12 +21,12 @@ public class DispenseDynamite extends DispenseWeaponProjectile {
 
     @Override
     protected float getProjectileInaccuracy() {
-        return BalkonsWeaponMod.instance.modConfig.getProjectileInaccuracy("dynamite");
+        return BalkonsWeaponMod.instance.config().getProjectileInaccuracy("dynamite");
     }
 
     @Override
     public float getProjectileVelocity() {
-        return BalkonsWeaponMod.instance.modConfig.getProjectileSpeed("dynamite");
+        return BalkonsWeaponMod.instance.config().getProjectileSpeed("dynamite");
     }
 
     @Override

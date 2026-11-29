@@ -41,8 +41,8 @@ public class ItemDynamite extends WMItem {
             EntityDynamite entitydynamite = new EntityDynamite(world, entityplayer,
                     40 + itemRand.nextInt(10));
             entitydynamite.setAim(entityplayer, entityplayer.rotationPitch, entityplayer.rotationYaw, 0.0f,
-                    BalkonsWeaponMod.instance.modConfig.getProjectileSpeed("dynamite"),
-                    BalkonsWeaponMod.instance.modConfig.getProjectileInaccuracy("dynamite"));
+                    BalkonsWeaponMod.instance.config().getProjectileSpeed("dynamite"),
+                    BalkonsWeaponMod.instance.config().getProjectileInaccuracy("dynamite"));
             world.spawnEntity(entitydynamite);
         }
         return new ActionResult<>(EnumActionResult.SUCCESS, itemstack);

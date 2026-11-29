@@ -37,9 +37,9 @@ public class WMLootTables {
 
     private static LootCondition cfgCondition(String... configs) {
         return (rand, context) ->
-                BalkonsWeaponMod.instance.modConfig.enableLootTables &&
+                BalkonsWeaponMod.instance.config().enableLootTables &&
                 Arrays.stream(configs).allMatch(cfg ->
-                        BalkonsWeaponMod.instance.modConfig.isEnabled(cfg));
+                        BalkonsWeaponMod.instance.config().isEnabled(cfg));
     }
 
     private static LootCondition orCondition(LootCondition... conditions) {

@@ -167,7 +167,7 @@ public class EntityCannon extends EntityBoat {
 
     @Override
     public void onUpdate() {
-        if (!BalkonsWeaponMod.instance.modConfig.isEnabled("cannon")) {
+        if (!BalkonsWeaponMod.instance.config().isEnabled("cannon")) {
             setDead();
             return;
         }
