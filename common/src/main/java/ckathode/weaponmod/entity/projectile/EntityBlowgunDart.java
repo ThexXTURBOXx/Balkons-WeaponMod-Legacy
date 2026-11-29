@@ -72,7 +72,8 @@ public class EntityBlowgunDart extends EntityMaterialProjectile<EntityBlowgunDar
     public void onHitEntity(EntityHitResult result) {
         propagateHitEntity(result);
         Entity entity = result.getEntity();
-        if (WMUtil.hurtOrSimulate(entity, getDamageSource(), 1.0f + extraDamage)) {
+        if (WMUtil.hurtOrSimulate(entity, getDamageSource(),
+                WeaponModConfig.get().getProjectileDamage("blowgun") + extraDamage)) {
             if (entity instanceof LivingEntity living && level() instanceof ServerLevel level) {
                 if (living.isAffectedByPotions()) {
                     for (MobEffectInstance mei : ItemBlowgunDart.getEffects(getWeapon())) {

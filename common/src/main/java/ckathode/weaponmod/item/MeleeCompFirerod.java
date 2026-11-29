@@ -2,6 +2,7 @@ package ckathode.weaponmod.item;
 
 import ckathode.weaponmod.BalkonsWeaponMod;
 import ckathode.weaponmod.WMItemBuilder;
+import ckathode.weaponmod.WeaponModConfig;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.Holder;
 import net.minecraft.core.particles.ParticleTypes;
@@ -44,7 +45,8 @@ public class MeleeCompFirerod extends MeleeComponent {
                 .lookupOrThrow(Registries.ENCHANTMENT).get(Enchantments.FIRE_ASPECT).orElse(null);
         int enchBonus = fireAspect != null ? 2 * EnchantmentHelper.getItemEnchantmentLevel(fireAspect, stack) : 0;
         entity.igniteForTicks(Math.max(entity.getRemainingFireTicks(), 0) +
-                              (12 + enchBonus + entity.getRandom().nextInt(3)) * 20);
+                              (WeaponModConfig.get().getFireDuration("firerod") +
+                               enchBonus + entity.getRandom().nextInt(3)) * 20);
         if (entity instanceof Creeper creeper && !entity.level().isClientSide())
             creeper.ignite();
     }

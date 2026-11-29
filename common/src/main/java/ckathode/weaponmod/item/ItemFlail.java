@@ -3,6 +3,7 @@ package ckathode.weaponmod.item;
 import ckathode.weaponmod.BalkonsWeaponMod;
 import ckathode.weaponmod.PlayerWeaponData;
 import ckathode.weaponmod.WMItemBuilder;
+import ckathode.weaponmod.WeaponModConfig;
 import ckathode.weaponmod.entity.projectile.EntityFlail;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.Registries;
@@ -120,8 +121,9 @@ public class ItemFlail extends ItemMelee {
                 SoundSource.PLAYERS, 0.5f, 0.4f / (entityplayer.getRandom().nextFloat() * 0.4f + 0.8f));
         if (!world.isClientSide()) {
             EntityFlail entityflail = new EntityFlail(world, entityplayer, itemstack);
-            entityflail.shootFromRotation(entityplayer, entityplayer.getXRot(), entityplayer.getYRot(),
-                    0.0f, 0.75f, 3.0f);
+            entityflail.shootFromRotation(entityplayer, entityplayer.getXRot(), entityplayer.getYRot(), 0.0f,
+                    WeaponModConfig.get().getProjectileSpeed("flail"),
+                    WeaponModConfig.get().getProjectileInaccuracy("flail"));
             PlayerWeaponData.setFlailEntityId(entityplayer, entityflail.getId());
             MeleeComponent.applyProjectileEnchantments(entityflail, itemstack);
             world.addFreshEntity(entityflail);
