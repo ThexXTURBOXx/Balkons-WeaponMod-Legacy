@@ -32,12 +32,12 @@ public class DispenseMusketBullet extends DispenseWeaponProjectile {
 
     @Override
     protected float getProjectileInaccuracy() {
-        return BalkonsWeaponMod.instance.modConfig.getProjectileInaccuracy("musket");
+        return BalkonsWeaponMod.instance.config().getProjectileInaccuracy("musket");
     }
 
     @Override
     public float getProjectileVelocity() {
-        return BalkonsWeaponMod.instance.modConfig.getProjectileSpeed("musket");
+        return BalkonsWeaponMod.instance.config().getProjectileSpeed("musket");
     }
 
     @Override

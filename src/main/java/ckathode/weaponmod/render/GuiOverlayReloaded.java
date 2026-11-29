@@ -20,7 +20,7 @@ public class GuiOverlayReloaded extends Gui {
 
     @SubscribeEvent
     public void renderGUIOverlay(RenderGameOverlayEvent.Pre e) {
-        if (!BalkonsWeaponMod.instance.modConfig.guiOverlayReloaded ||
+        if (!BalkonsWeaponMod.instance.config().guiOverlayReloaded ||
             e.getType() != RenderGameOverlayEvent.ElementType.HOTBAR)
             return;
 

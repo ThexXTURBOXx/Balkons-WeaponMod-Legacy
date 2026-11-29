@@ -107,7 +107,7 @@ public class ItemMusket extends ItemShooter {
             bayonetdamage = 0;
             ItemStack itemstack2 = new ItemStack(BalkonsWeaponMod.musket, 1);
             itemstack2.setItemDamage(itemstack.getItemDamage());
-            if (BalkonsWeaponMod.instance.modConfig.keepMusketBayonetEnchantments) {
+            if (BalkonsWeaponMod.instance.config().keepMusketBayonetEnchantments) {
                 copyNbtAndApplicableEnchantments(itemstack, itemstack2);
             }
             entityliving.setItemStackToSlot(EntityEquipmentSlot.MAINHAND, itemstack2);

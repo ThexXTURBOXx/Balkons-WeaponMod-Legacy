@@ -43,8 +43,8 @@ public class EntityCannonBall extends EntityProjectile {
         float x = -MathHelper.sin(f1 * 0.017453292f) * MathHelper.cos(f * 0.017453292f);
         float y = -MathHelper.sin(f * 0.017453292f);
         float z = MathHelper.cos(f1 * 0.017453292f) * MathHelper.cos(f * 0.017453292f);
-        float speed = BalkonsWeaponMod.instance.modConfig.getProjectileSpeed("cannon");
-        float inacc = BalkonsWeaponMod.instance.modConfig.getProjectileInaccuracy("cannon");
+        float speed = BalkonsWeaponMod.instance.config().getProjectileSpeed("cannon");
+        float inacc = BalkonsWeaponMod.instance.config().getProjectileInaccuracy("cannon");
         shoot(x, y, z,
                 superPowered ? speed * 2.0f : speed,
                 superPowered ? inacc * 0.05f : inacc);
@@ -55,7 +55,7 @@ public class EntityCannonBall extends EntityProjectile {
 
     @Override
     protected boolean isDisabled() {
-        return !BalkonsWeaponMod.instance.modConfig.isEnabled("cannon");
+        return !BalkonsWeaponMod.instance.config().isEnabled("cannon");
     }
 
     @Override
@@ -77,10 +77,10 @@ public class EntityCannonBall extends EntityProjectile {
             return;
         }
         setDead();
-        float f = BalkonsWeaponMod.instance.modConfig.getExplosionSize("cannon");
+        float f = BalkonsWeaponMod.instance.config().getExplosionSize("cannon");
         if (getIsCritical()) f *= 2.0f;
         PhysHelper.createAdvancedExplosion(world, this, posX, posY, posZ, f,
-                BalkonsWeaponMod.instance.modConfig.cannonDoesBlockDamage, true, false, false);
+                BalkonsWeaponMod.instance.config().cannonDoesBlockDamage, true, false, false);
     }
 
     @Override
@@ -88,7 +88,7 @@ public class EntityCannonBall extends EntityProjectile {
         Entity entity = raytraceResult.entityHit;
         DamageSource damagesource = WeaponDamageSource.causeProjectileWeaponDamage(this, getDamagingEntity());
         if (entity.attackEntityFrom(damagesource,
-                BalkonsWeaponMod.instance.modConfig.getProjectileDamage("cannon"))) {
+                BalkonsWeaponMod.instance.config().getProjectileDamage("cannon"))) {
             playSound(SoundEvents.ENTITY_PLAYER_HURT, 1.0f, 1.2f / (rand.nextFloat() * 0.4f + 0.7f));
         }
     }

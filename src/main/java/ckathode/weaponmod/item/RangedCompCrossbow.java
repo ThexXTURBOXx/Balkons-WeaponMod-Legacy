@@ -40,8 +40,8 @@ public class RangedCompCrossbow extends RangedComponent {
         if (!world.isRemote) {
             EntityCrossbowBolt entitybolt = new EntityCrossbowBolt(world, entityliving);
             entitybolt.shoot(entityliving, entityliving.rotationPitch, entityliving.rotationYaw, 0.0f,
-                    BalkonsWeaponMod.instance.modConfig.getProjectileSpeed("crossbow"),
-                    BalkonsWeaponMod.instance.modConfig.getProjectileInaccuracy("crossbow") / f);
+                    BalkonsWeaponMod.instance.config().getProjectileSpeed("crossbow"),
+                    BalkonsWeaponMod.instance.config().getProjectileInaccuracy("crossbow") / f);
             applyProjectileEnchantments(entitybolt, itemstack);
             world.spawnEntity(entitybolt);
         }

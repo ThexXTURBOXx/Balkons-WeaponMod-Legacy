@@ -95,8 +95,8 @@ public class ItemFlail extends ItemMelee {
         if (!world.isRemote) {
             EntityFlail entityflail = new EntityFlail(world, entityplayer, itemstack);
             entityflail.shoot(entityplayer, entityplayer.rotationPitch, entityplayer.rotationYaw, 0.0f,
-                    BalkonsWeaponMod.instance.modConfig.getProjectileSpeed("flail"),
-                    BalkonsWeaponMod.instance.modConfig.getProjectileInaccuracy("flail"));
+                    BalkonsWeaponMod.instance.config().getProjectileSpeed("flail"),
+                    BalkonsWeaponMod.instance.config().getProjectileInaccuracy("flail"));
             PlayerWeaponData.setFlailEntityId(entityplayer, entityflail.getEntityId());
             MeleeComponent.applyProjectileEnchantments(entityflail, itemstack);
             world.spawnEntity(entityflail);

@@ -10,7 +10,7 @@ public class WMConfigCondition implements IConditionFactory {
 
     @Override
     public BooleanSupplier parse(JsonContext ctx, JsonObject json) {
-        return () -> BalkonsWeaponMod.instance.modConfig.isEnabled(JsonUtils.getString(json, "weapon"));
+        return () -> BalkonsWeaponMod.instance.config().isEnabled(JsonUtils.getString(json, "weapon"));
     }
 
 }

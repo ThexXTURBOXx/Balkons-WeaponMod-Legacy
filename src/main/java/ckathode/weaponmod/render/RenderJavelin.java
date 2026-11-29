@@ -24,7 +24,7 @@ public class RenderJavelin extends Render<EntityJavelin> {
 
     @Override
     public void doRender(@Nonnull EntityJavelin entityjavelin, double d, double d1, double d2, float f, float f1) {
-        if (!BalkonsWeaponMod.instance.modConfig.itemModelForEntity) {
+        if (!BalkonsWeaponMod.instance.config().itemModelForEntity) {
             bindEntityTexture(entityjavelin);
             GlStateManager.color(1.0f, 1.0f, 1.0f, 1.0f);
             GlStateManager.pushMatrix();

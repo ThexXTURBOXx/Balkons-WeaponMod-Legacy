@@ -67,7 +67,7 @@ public class MeleeComponent extends AbstractWeaponComponent {
     public float getEntityDamage() {
         float damage = meleeSpecs.damageBase + getEntityDamageMaterialPart();
         String meleeName = meleeSpecs.name().toLowerCase(Locale.ROOT);
-        return damage * BalkonsWeaponMod.instance.modConfig.getMeleeDamage(meleeName);
+        return damage * BalkonsWeaponMod.instance.config().getMeleeDamage(meleeName);
     }
 
     @Override
@@ -111,7 +111,7 @@ public class MeleeComponent extends AbstractWeaponComponent {
     public float getAttackDelay(ItemStack itemstack, EntityLivingBase entityliving,
                                 EntityLivingBase attacker) {
         return meleeSpecs.attackDelay
-               / BalkonsWeaponMod.instance.modConfig.getMeleeAttackSpeed(
+               / BalkonsWeaponMod.instance.config().getMeleeAttackSpeed(
                 meleeSpecs.name().toLowerCase(Locale.ROOT));
     }
 
@@ -125,7 +125,7 @@ public class MeleeComponent extends AbstractWeaponComponent {
     public float getKnockBack(ItemStack itemstack, EntityLivingBase entityliving,
                               EntityLivingBase attacker) {
         return meleeSpecs.getKnockBack(weaponMaterial)
-               * BalkonsWeaponMod.instance.modConfig.getMeleeKnockback(
+               * BalkonsWeaponMod.instance.config().getMeleeKnockback(
                 meleeSpecs.name().toLowerCase(Locale.ROOT));
     }
 
