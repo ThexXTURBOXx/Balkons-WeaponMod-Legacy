@@ -160,7 +160,10 @@ public class EntityFlail extends EntityMaterialProjectile<EntityFlail> {
         }
 
         propagateHitEntity(result);
-        if (WMUtil.hurtOrSimulate(entity, getDamageSource(), applyEnchantmentBonus(entity, flailDamage))) {
+        if (WMUtil.hurtOrSimulate(entity, getDamageSource(), applyEnchantmentBonus(entity,
+                flailDamage
+                * WeaponModConfig.get().getMeleeDamage("flail")
+                + WeaponModConfig.get().getProjectileDamage("flail")))) {
             applyEntityHitEffects(entity);
             playHitSound();
             returnToOwner(true);

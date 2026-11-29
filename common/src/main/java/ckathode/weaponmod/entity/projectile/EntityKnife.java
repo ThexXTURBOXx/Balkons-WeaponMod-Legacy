@@ -102,7 +102,8 @@ public class EntityKnife extends EntityMaterialProjectile<EntityKnife> {
             return;
         }
         Entity entity = result.getEntity();
-        float damage = iweapon.getMeleeComponent().getEntityDamage();
+        float damage = iweapon.getMeleeComponent().getEntityDamage()
+                       + WeaponModConfig.get().getProjectileDamage("knife");
         damage = applyEnchantmentBonus(entity, damage);
         if (WMUtil.hurtOrSimulate(entity, getDamageSource(), damage)) {
             applyEntityHitEffects(entity);

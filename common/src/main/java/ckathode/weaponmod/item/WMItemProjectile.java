@@ -2,6 +2,7 @@ package ckathode.weaponmod.item;
 
 import ckathode.weaponmod.BalkonsWeaponMod;
 import ckathode.weaponmod.WMItemBuilder;
+import ckathode.weaponmod.WeaponModConfig;
 import ckathode.weaponmod.entity.projectile.EntityCrossbowBolt;
 import ckathode.weaponmod.entity.projectile.EntityMortarShell;
 import ckathode.weaponmod.entity.projectile.EntityMusketBullet;
@@ -37,7 +38,10 @@ public abstract class WMItemProjectile extends WMItem implements WMDispenserExte
                 @NotNull
                 @Override
                 public ProjectileItem.DispenseConfig createDispenseConfig() {
-                    return ProjectileItem.DispenseConfig.builder().power(350F).uncertainty(3.0F).build();
+                    return ProjectileItem.DispenseConfig.builder()
+                            .power(WeaponModConfig.get().getProjectileSpeed("musket"))
+                            .uncertainty(WeaponModConfig.get().getProjectileInaccuracy("musket"))
+                            .build();
                 }
 
                 @Override
@@ -78,7 +82,10 @@ public abstract class WMItemProjectile extends WMItem implements WMDispenserExte
                 @NotNull
                 @Override
                 public ProjectileItem.DispenseConfig createDispenseConfig() {
-                    return ProjectileItem.DispenseConfig.builder().power(3.0F).uncertainty(2.0F).build();
+                    return ProjectileItem.DispenseConfig.builder()
+                            .power(WeaponModConfig.get().getProjectileSpeed("crossbow"))
+                            .uncertainty(WeaponModConfig.get().getProjectileInaccuracy("crossbow"))
+                            .build();
                 }
 
                 @Override
@@ -95,6 +102,15 @@ public abstract class WMItemProjectile extends WMItem implements WMDispenserExte
                 @Override
                 public Projectile asProjectile(Level level, Position pos, ItemStack stack, Direction direction) {
                     return new EntityMortarShell(level, pos.x(), pos.y(), pos.z(), null);
+                }
+
+                @NotNull
+                @Override
+                public ProjectileItem.DispenseConfig createDispenseConfig() {
+                    return ProjectileItem.DispenseConfig.builder()
+                            .power(WeaponModConfig.get().getProjectileSpeed("mortar"))
+                            .uncertainty(WeaponModConfig.get().getProjectileInaccuracy("mortar"))
+                            .build();
                 }
 
                 @Override
