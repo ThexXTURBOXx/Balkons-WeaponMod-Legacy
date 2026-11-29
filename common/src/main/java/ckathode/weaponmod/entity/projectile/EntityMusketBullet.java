@@ -88,7 +88,7 @@ public class EntityMusketBullet extends EntityProjectile<EntityMusketBullet> {
 
     @Override
     public float getDamage(@Nullable Entity entity) {
-        return 20.0f + extraDamage;
+        return WeaponModConfig.get().getProjectileDamage("musket") + extraDamage;
     }
 
     @Override
