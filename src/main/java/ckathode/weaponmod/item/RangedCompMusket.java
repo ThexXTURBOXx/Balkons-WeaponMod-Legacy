@@ -49,20 +49,19 @@ public class RangedCompMusket extends RangedComponent {
             applyProjectileEnchantments(entitymusketbullet, itemstack);
             world.spawnEntityInWorld(entitymusketbullet);
         }
+
         int deltaDamage = 1;
-        boolean flag = itemstack.getItemDamage() + deltaDamage >= itemstack.getMaxDamage();
-        if (flag && musket != null && musket.hasBayonet()) {
+        WMItem.damageItem(itemstack, deltaDamage, entityliving);
+        if (itemstack.stackSize <= 0 && musket != null && musket.hasBayonet() &&
+            (!(entityliving instanceof EntityPlayer) || !((EntityPlayer) entityliving).capabilities.isCreativeMode)) {
             int bayonetDamage = itemstack.hasTagCompound() ? itemstack.getTagCompound().getShort("bayonetDamage") : 0;
             ItemStack newStack = new ItemStack(musket.bayonetItem, 1, bayonetDamage);
             if (BalkonsWeaponMod.instance.config().keepMusketBayonetEnchantments) {
                 ItemMusket.copyNbtAndApplicableEnchantments(itemstack, newStack);
                 newStack.getTagCompound().removeTag("rld");
             }
-            WMItem.damageItem(itemstack, deltaDamage, entityliving);
-            if (entityliving instanceof EntityPlayer)
-                ((EntityPlayer) entityliving).inventory.addItemStackToInventory(newStack);
+            entityliving.setCurrentItemOrArmor(0, newStack);
         } else {
-            WMItem.damageItem(itemstack, deltaDamage, entityliving);
             RangedComponent.setReloadState(itemstack, ReloadState.STATE_NONE);
         }
         postShootingEffects(itemstack, entityliving, world);
