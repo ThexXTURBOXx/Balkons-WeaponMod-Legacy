@@ -5,8 +5,10 @@ import io.netty.buffer.ByteBuf;
 import io.netty.channel.ChannelHandlerContext;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.player.EntityPlayer;
+import net.minecraftforge.fml.relauncher.Side;
 
 public class MsgCannonFire extends WMMessage {
+
     private int cannonEntityID;
 
     public MsgCannonFire() {
@@ -28,6 +30,11 @@ public class MsgCannonFire extends WMMessage {
     }
 
     @Override
+    public boolean shouldHandle(Side effectiveSide) {
+        return effectiveSide.isServer();
+    }
+
+    @Override
     public void handleClientSide(EntityPlayer player) {
     }
 
@@ -38,4 +45,5 @@ public class MsgCannonFire extends WMMessage {
             ((EntityCannon) entity).fireCannon();
         }
     }
+
 }
