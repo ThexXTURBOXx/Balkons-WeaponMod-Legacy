@@ -15,6 +15,7 @@ import net.minecraft.util.DamageSource;
 import net.minecraft.world.World;
 
 public class MeleeCompWarhammer extends MeleeComponent {
+
     public MeleeCompWarhammer(Item.ToolMaterial toolmaterial) {
         super(MeleeSpecs.WARHAMMER, toolmaterial);
     }
@@ -64,8 +65,13 @@ public class MeleeCompWarhammer extends MeleeComponent {
         return getCooldown(entityplayer) <= 0;
     }
 
+    @Deprecated
     public float getScaledCooldown(EntityPlayer entityplayer) {
-        return (float) getCooldown(entityplayer)
+        return getScaledCooldown(entityplayer, 0);
+    }
+
+    public float getScaledCooldown(EntityPlayer entityplayer, float partialTicks) {
+        return (getCooldown(entityplayer) - partialTicks)
                / BalkonsWeaponMod.instance.config().getWeaponCooldown("warhammer");
     }
 
@@ -101,7 +107,9 @@ public class MeleeCompWarhammer extends MeleeComponent {
     }
 
     @Override
-    public float getCooldown() {
-        return getScaledCooldown(WMUtil.Client.getLocalPlayer());
+    public float getCooldown(float partialTicks) {
+        EntityPlayer p = WMUtil.Client.getLocalPlayer();
+        return p == null ? 0 : getScaledCooldown(p, partialTicks);
     }
+
 }
