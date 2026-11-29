@@ -8,6 +8,7 @@ import ckathode.weaponmod.item.RangedComponent;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Gui;
 import net.minecraft.client.gui.ScaledResolution;
+import net.minecraft.client.renderer.GlStateManager;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.EnumHand;
@@ -15,6 +16,7 @@ import net.minecraft.util.EnumHandSide;
 import net.minecraft.util.math.MathHelper;
 import net.minecraftforge.client.event.RenderGameOverlayEvent;
 import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
+import org.lwjgl.opengl.GL11;
 
 public class GuiOverlayReloaded extends Gui {
 
@@ -28,11 +30,12 @@ public class GuiOverlayReloaded extends Gui {
         EntityPlayer p = mc.thePlayer;
         if (p == null) return;
 
-        renderForHand(EnumHand.MAIN_HAND, p, e.getResolution());
-        renderForHand(EnumHand.OFF_HAND, p, e.getResolution());
+        float partialTicks = e.getPartialTicks();
+        renderForHand(EnumHand.MAIN_HAND, p, e.getResolution(), partialTicks);
+        renderForHand(EnumHand.OFF_HAND, p, e.getResolution(), partialTicks);
     }
 
-    private void renderForHand(EnumHand hand, EntityPlayer p, ScaledResolution res) {
+    private void renderForHand(EnumHand hand, EntityPlayer p, ScaledResolution res, float partialTicks) {
         Minecraft mc = Minecraft.getMinecraft();
         int currentItem = p.inventory.currentItem;
 
@@ -56,18 +59,19 @@ public class GuiOverlayReloaded extends Gui {
                     f = 1.0f;
                     offset = RangedComponent.isReadyToFire(is) ? 48 : 24;
                 } else {
-                    f = MathHelper.clamp_float(p.getItemInUseMaxCount() / (float) rc.getReloadDuration(is), 0, 1);
+                    f = (p.getItemInUseMaxCount() + partialTicks) / (float) rc.getReloadDuration(is);
                 }
                 set = true;
             }
         } else if (mec != null) {
             if (mec.shouldRenderCooldown()) {
-                f = MathHelper.clamp_float(mec.getCooldown(), 0, 1);
+                f = mec.getCooldown(partialTicks);
                 set = true;
             }
         }
 
-        if (!set) return;
+        f = MathHelper.clamp_float(f, 0, 1);
+        if (!set || f == 0.0f) return;
 
         EnumHandSide offHandSide = p.getPrimaryHand().opposite();
         int x0 = res.getScaledWidth() / 2 + (hand == EnumHand.OFF_HAND ?
@@ -76,11 +80,19 @@ public class GuiOverlayReloaded extends Gui {
         int y0 = res.getScaledHeight() + 1;
         int tx = hand == EnumHand.OFF_HAND ? (offHandSide == EnumHandSide.LEFT ? 24 : 53) : 0;
         int width = hand == EnumHand.OFF_HAND ? 29 : 24;
-        int height = (int) (f * 24);
+
+        float exactHeight = f * 24;
+        int height = (int) exactHeight;
+        float partialHeight = exactHeight - height;
 
         zLevel = -90; // at the same level as the hotbar itself
         mc.getRenderManager().renderEngine.bindTexture(WeaponModResources.Gui.OVERLAY);
+        GlStateManager.enableBlend();
+        GlStateManager.tryBlendFuncSeparate(GL11.GL_SRC_ALPHA, GL11.GL_ONE_MINUS_SRC_ALPHA, 1, 0);
+        GlStateManager.color(1.0F, 1.0F, 1.0F, 1.0F);
         drawTexturedModalRect(x0, y0 - height, tx, offset + 24 - height, width, height);
+        GlStateManager.color(1.0F, 1.0F, 1.0F, partialHeight);
+        drawTexturedModalRect(x0, y0 - height - 1, tx, offset + 23 - height, width, 1);
     }
 
 }
