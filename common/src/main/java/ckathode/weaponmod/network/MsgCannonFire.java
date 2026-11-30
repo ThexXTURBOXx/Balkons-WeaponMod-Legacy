@@ -1,5 +1,6 @@
 package ckathode.weaponmod.network;
 
+import ckathode.weaponmod.WMUtil.EffectiveSide;
 import ckathode.weaponmod.entity.EntityCannon;
 import io.netty.buffer.ByteBuf;
 import java.util.function.Supplier;
@@ -27,6 +28,11 @@ public class MsgCannonFire implements WMMessage<MsgCannonFire> {
     @Override
     public void encode(ByteBuf buf) {
         buf.writeInt(cannonEntityID);
+    }
+
+    @Override
+    public boolean shouldHandle(EffectiveSide effectiveSide) {
+        return effectiveSide == EffectiveSide.SERVER;
     }
 
     @Override
