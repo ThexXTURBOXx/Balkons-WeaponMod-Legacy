@@ -26,7 +26,7 @@ public final class WMMessagePipeline {
 
     private static <T extends WMMessage<T>> void encode(T msg, FriendlyByteBuf buf) {
         if (!ID_TO_PACKET.contains(msg.getClass())) {
-            throw new NullPointerException("No Packet Registered for: " + msg.getClass().getCanonicalName());
+            throw new IllegalStateException("No Packet Registered for: " + msg.getClass().getCanonicalName());
         }
         int discriminator = ID_TO_PACKET.indexOf(msg.getClass());
         buf.writeInt(discriminator);
@@ -43,14 +43,14 @@ public final class WMMessagePipeline {
         int discriminator = payload.readInt();
         Class<T> clazz = (Class<T>) ID_TO_PACKET.get(discriminator);
         if (clazz == null) {
-            throw new NullPointerException("No packet registered for discriminator: " + discriminator);
+            throw new IllegalStateException("No packet registered for discriminator: " + discriminator);
         }
         try {
             T pkt = clazz.getDeclaredConstructor().newInstance();
             pkt.decode(payload.slice());
             return pkt;
         } catch (Throwable t) {
-            NullPointerException e = new NullPointerException("Could not instantiate packet: " + discriminator);
+            IllegalStateException e = new IllegalStateException("Could not instantiate packet: " + discriminator);
             e.addSuppressed(t);
             throw e;
         }
@@ -95,6 +95,7 @@ public final class WMMessagePipeline {
     public static void init() {
         registerPacket(MsgCannonFire.class);
         registerPacket(MsgExplosion.class);
+        registerPacket(MsgConfig.class);
     }
 
 }
