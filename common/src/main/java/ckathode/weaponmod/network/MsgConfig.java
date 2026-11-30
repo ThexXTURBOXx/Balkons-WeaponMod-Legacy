@@ -2,6 +2,7 @@ package ckathode.weaponmod.network;
 
 import ckathode.weaponmod.BalkonsWeaponMod;
 import ckathode.weaponmod.WMUtil;
+import ckathode.weaponmod.WMUtil.EffectiveSide;
 import dev.architectury.networking.NetworkManager;
 import io.netty.buffer.ByteBuf;
 import java.lang.annotation.ElementType;
@@ -124,6 +125,11 @@ public class MsgConfig implements WMMessage<MsgConfig> {
         FriendlyByteBuf fbb = new FriendlyByteBuf(buf);
         fbb.writeUtf(modId, 32767);
         WMUtil.writeObject(fbb, config);
+    }
+
+    @Override
+    public boolean shouldHandle(EffectiveSide effectiveSide) {
+        return effectiveSide == EffectiveSide.CLIENT;
     }
 
     @Override

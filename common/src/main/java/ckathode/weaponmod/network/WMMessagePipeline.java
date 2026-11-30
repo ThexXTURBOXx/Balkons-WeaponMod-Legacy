@@ -47,6 +47,8 @@ public final class WMMessagePipeline {
         }
         try {
             T pkt = clazz.getDeclaredConstructor().newInstance();
+            EffectiveSide effectiveSide = EffectiveSide.get();
+            if (!pkt.shouldHandle(effectiveSide)) return null;
             pkt.decode(payload.slice());
             return pkt;
         } catch (Throwable t) {
@@ -57,6 +59,8 @@ public final class WMMessagePipeline {
     }
 
     private static <T extends WMMessage<T>> void handle(T msg, Supplier<NetworkManager.PacketContext> ctx) {
+        if (msg == null) return;
+
         switch (EffectiveSide.get()) {
         case CLIENT:
             msg.handleClientSide(msg, ctx);
