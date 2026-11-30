@@ -24,7 +24,7 @@ public class WMClientEventHandlerForge {
         @SubscribeEvent
         public void registerGameOverlay(RegisterGuiOverlaysEvent e) {
             e.registerBelow(VanillaGuiOverlay.HOTBAR.id(), "overlay",
-                    (forgeGui, ms, f, i, j) -> GuiOverlayReloaded.renderGUIOverlay(ms));
+                    (forgeGui, ms, f, i, j) -> GuiOverlayReloaded.renderGUIOverlay(ms, f));
         }
 
     }
