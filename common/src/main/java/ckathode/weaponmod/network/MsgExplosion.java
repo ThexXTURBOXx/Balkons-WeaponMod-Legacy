@@ -1,6 +1,7 @@
 package ckathode.weaponmod.network;
 
 import ckathode.weaponmod.AdvancedExplosion;
+import ckathode.weaponmod.WMUtil.EffectiveSide;
 import dev.architectury.networking.NetworkManager;
 import io.netty.buffer.ByteBuf;
 import java.util.ArrayList;
@@ -69,6 +70,11 @@ public class MsgExplosion implements WMMessage<MsgExplosion> {
             buf.writeByte(dy);
             buf.writeByte(dz);
         }
+    }
+
+    @Override
+    public boolean shouldHandle(EffectiveSide effectiveSide) {
+        return effectiveSide == EffectiveSide.CLIENT;
     }
 
     @Override
