@@ -128,11 +128,13 @@ public class MsgConfig implements WMMessage<MsgConfig> {
 
     @Override
     public void handleClientSide(MsgConfig msg, Supplier<NetworkManager.PacketContext> ctx) {
-        Consumer<Map<String, Object>> handler = CLIENT_HANDLERS.get(modId);
-        if (handler == null)
-            throw new IllegalStateException("No client-side config handler has been registered for " + modId);
-        handler.accept(config);
-        BalkonsWeaponMod.LOGGER.info("Applied synced configs from {}", modId);
+        ctx.get().queue(() -> {
+            Consumer<Map<String, Object>> handler = CLIENT_HANDLERS.get(modId);
+            if (handler == null)
+                throw new IllegalStateException("No client-side config handler has been registered for " + modId);
+            handler.accept(config);
+            BalkonsWeaponMod.LOGGER.info("Applied synced configs from {}", modId);
+        });
     }
 
     @Override

@@ -35,13 +35,15 @@ public class MsgCannonFire implements WMMessage<MsgCannonFire> {
 
     @Override
     public void handleServerSide(MsgCannonFire msg, Supplier<NetworkManager.PacketContext> ctx) {
-        Player player = ctx.get().getPlayer();
-        if (player == null) return;
+        ctx.get().queue(() -> {
+            Player player = ctx.get().getPlayer();
+            if (player == null) return;
 
-        Entity entity = player.level().getEntity(cannonEntityID);
-        if (entity instanceof EntityCannon cannon) {
-            cannon.fireCannon();
-        }
+            Entity entity = player.level().getEntity(cannonEntityID);
+            if (entity instanceof EntityCannon cannon) {
+                cannon.fireCannon();
+            }
+        });
     }
 
 }
