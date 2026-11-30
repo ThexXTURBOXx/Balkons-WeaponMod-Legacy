@@ -13,7 +13,7 @@ public class GuiMixin {
 
     @Inject(method = "renderHotbar", at = @At("HEAD"))
     public void renderHotbar(float partialTick, GuiGraphics guiGraphics, CallbackInfo ci) {
-        GuiOverlayReloaded.renderGUIOverlay(guiGraphics);
+        GuiOverlayReloaded.renderGUIOverlay(guiGraphics, partialTick);
     }
 
 }
