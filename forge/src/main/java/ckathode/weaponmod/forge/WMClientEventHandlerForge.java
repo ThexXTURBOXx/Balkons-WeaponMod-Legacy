@@ -11,7 +11,7 @@ public class WMClientEventHandlerForge {
     @SubscribeEvent
     public void preRenderGameOverlay(RenderGameOverlayEvent.Pre e) {
         if (e.getType() != RenderGameOverlayEvent.ElementType.HOTBAR) return;
-        GuiOverlayReloaded.renderGUIOverlay(e.getMatrixStack());
+        GuiOverlayReloaded.renderGUIOverlay(e.getMatrixStack(), e.getPartialTicks());
     }
 
     @SubscribeEvent
