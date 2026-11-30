@@ -2,10 +2,15 @@ package ckathode.weaponmod;
 
 import ckathode.weaponmod.item.IItemWeapon;
 import ckathode.weaponmod.item.MeleeCompFirerod;
+import ckathode.weaponmod.network.MsgConfig;
 import dev.architectury.event.EventResult;
 import dev.architectury.event.events.common.EntityEvent;
 import dev.architectury.event.events.common.LootEvent;
+import dev.architectury.event.events.common.PlayerEvent;
+import dev.architectury.event.events.common.TickEvent;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.effect.MobEffects;
@@ -59,6 +64,14 @@ public class WMCommonEventHandler {
         return EventResult.pass();
     }
 
+    public static void onPlayerLoggedIn(ServerPlayer player) {
+        MsgConfig.queueSyncRegisteredConfigs(player);
+    }
+
+    public static void syncPendingConfigs(MinecraftServer server) {
+        MsgConfig.syncPendingConfigs(server);
+    }
+
     public static void registerLootTableAdditions(LootDataManager lootDataManager, ResourceLocation id,
                                                   LootEvent.LootTableModificationContext context, boolean builtIn) {
         WMLootTables.registerLootTableAdditions(id, context, builtIn);
@@ -67,6 +80,8 @@ public class WMCommonEventHandler {
     public static void init() {
         EntityEvent.LIVING_HURT.register(WMCommonEventHandler::cancelBlockingOfRangedWeapons);
         EntityEvent.LIVING_HURT.register(WMCommonEventHandler::onEntityAttack);
+        PlayerEvent.PLAYER_JOIN.register(WMCommonEventHandler::onPlayerLoggedIn);
+        TickEvent.SERVER_PRE.register(WMCommonEventHandler::syncPendingConfigs);
         LootEvent.MODIFY_LOOT_TABLE.register(WMCommonEventHandler::registerLootTableAdditions);
     }
 
