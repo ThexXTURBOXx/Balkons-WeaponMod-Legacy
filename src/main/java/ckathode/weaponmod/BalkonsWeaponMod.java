@@ -43,7 +43,6 @@ import cpw.mods.fml.common.event.FMLPostInitializationEvent;
 import cpw.mods.fml.common.event.FMLPreInitializationEvent;
 import cpw.mods.fml.common.registry.EntityRegistry;
 import cpw.mods.fml.common.registry.GameRegistry;
-import java.util.Map;
 import makamys.mclib.core.MCLib;
 import makamys.mclib.core.MCLibModules;
 import net.minecraft.block.BlockDispenser;
@@ -57,7 +56,7 @@ import net.minecraftforge.oredict.ShapedOreRecipe;
 import org.apache.logging.log4j.Logger;
 
 @Mod(modid = BalkonsWeaponMod.MOD_ID, name = BalkonsWeaponMod.MOD_NAME, version = BalkonsWeaponMod.MOD_VERSION,
-        acceptedMinecraftVersions = "@MC_RANGE@", guiFactory = "ckathode.weaponmod.WeaponModConfig$GuiFactory")
+        acceptedMinecraftVersions = "@MC_RANGE@", guiFactory = "ckathode.weaponmod.WeaponModConfigGui$GuiFactory")
 public class BalkonsWeaponMod {
 
     public static final String MOD_ID = "@MOD_ID@";
@@ -145,7 +144,7 @@ public class BalkonsWeaponMod {
 
     public BalkonsWeaponMod() {
         instance = this;
-        MsgConfig.registerConfig(MOD_ID, () -> modConfig, this::setSyncedConfig);
+        MsgConfig.registerConfig(MOD_ID, () -> modConfig, WeaponModConfig::new, this::setSyncedConfig);
         messagePipeline = new WMMessagePipeline();
     }
 
@@ -157,13 +156,13 @@ public class BalkonsWeaponMod {
         return syncedConfig != null ? syncedConfig : modConfig;
     }
 
-    public void setSyncedConfig(Map<String, Object> syncedConfig) {
+    public void setSyncedConfig(WeaponModConfig syncedConfig) {
         if (syncedConfig == null) {
             this.syncedConfig = null;
         } else {
             if (modConfig == null)
                 throw new IllegalStateException("Local config has not been initialized");
-            this.syncedConfig = new WeaponModConfig(modConfig, syncedConfig);
+            this.syncedConfig = syncedConfig;
         }
     }
 
@@ -328,7 +327,6 @@ public class BalkonsWeaponMod {
 
     @Mod.EventHandler
     public void postInitMod(FMLPostInitializationEvent event) {
-        messagePipeline.postInitialize();
         proxy.registerSounds(modConfig);
     }
 

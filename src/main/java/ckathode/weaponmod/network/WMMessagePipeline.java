@@ -3,20 +3,16 @@ package ckathode.weaponmod.network;
 import ckathode.weaponmod.BalkonsWeaponMod;
 import ckathode.weaponmod.WMUtil;
 import cpw.mods.fml.common.FMLCommonHandler;
-import cpw.mods.fml.common.FMLLog;
 import cpw.mods.fml.common.network.FMLEmbeddedChannel;
+import cpw.mods.fml.common.network.FMLIndexedMessageToMessageCodec;
 import cpw.mods.fml.common.network.FMLOutboundHandler;
 import cpw.mods.fml.common.network.NetworkRegistry;
-import cpw.mods.fml.common.network.internal.FMLProxyPacket;
 import cpw.mods.fml.relauncher.Side;
 import io.netty.buffer.ByteBuf;
-import io.netty.buffer.Unpooled;
+import io.netty.channel.ChannelFutureListener;
 import io.netty.channel.ChannelHandler;
 import io.netty.channel.ChannelHandlerContext;
-import io.netty.handler.codec.MessageToMessageCodec;
 import java.util.EnumMap;
-import java.util.LinkedList;
-import java.util.List;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.entity.player.EntityPlayerMP;
 import net.minecraft.network.INetHandler;
@@ -24,125 +20,77 @@ import net.minecraft.network.NetHandlerPlayServer;
 import net.minecraft.network.PacketBuffer;
 
 @ChannelHandler.Sharable
-public class WMMessagePipeline extends MessageToMessageCodec<FMLProxyPacket, WMMessage> {
+public class WMMessagePipeline extends FMLIndexedMessageToMessageCodec<WMMessage> {
+
     private EnumMap<Side, FMLEmbeddedChannel> channels;
-    private final LinkedList<Class<? extends WMMessage>> packets;
-    private boolean isPostInitialized;
 
-    public WMMessagePipeline() {
-        packets = new LinkedList<>();
-        isPostInitialized = false;
-    }
-
-    public boolean registerPacket(final Class<? extends WMMessage> clazz) {
-        if (packets.size() > 256) {
-            BalkonsWeaponMod.modLog.error("More than 256 packets registered");
-            return false;
+    @Override
+    public void encodeInto(ChannelHandlerContext ctx, WMMessage msg, ByteBuf buf) {
+        try {
+            msg.encodeInto(ctx, new PacketBuffer(buf));
+        } catch (Throwable t) {
+            BalkonsWeaponMod.modLog.warn("Error encoding packet", t);
+            throw t;
         }
-        if (packets.contains(clazz)) {
-            BalkonsWeaponMod.modLog.warn("Packet already registered");
-            return false;
-        }
-        if (isPostInitialized) {
-            BalkonsWeaponMod.modLog.error("Already post-initialized");
-            return false;
-        }
-        packets.add(clazz);
-        return true;
     }
 
     @Override
-    protected void encode(final ChannelHandlerContext ctx, final WMMessage msg, final List<Object> out) {
-        final PacketBuffer buffer = new PacketBuffer(Unpooled.buffer());
-        if (!packets.contains(msg.getClass())) {
-            throw new IllegalStateException("No packet registered for: " + msg.getClass().getCanonicalName());
-        }
-        final byte discriminator = (byte) packets.indexOf(msg.getClass());
-        buffer.writeByte(discriminator);
-        msg.encodeInto(ctx, buffer);
-        final FMLProxyPacket proxyPacket = new FMLProxyPacket(buffer,
-                ctx.channel().attr(NetworkRegistry.FML_CHANNEL).get());
-        out.add(proxyPacket);
-    }
-
-    @Override
-    protected void decode(final ChannelHandlerContext ctx, final FMLProxyPacket msg, final List<Object> out) throws Exception {
-        final ByteBuf payload = msg.payload().duplicate();
-        if (payload.readableBytes() < 1) {
-            FMLLog.getLogger().error("The FMLIndexedCodec has received an empty buffer on channel {}, likely a "
-                                     + "result of a LAN server issue. Pipeline parts : {}",
-                    ctx.channel().attr(NetworkRegistry.FML_CHANNEL), ctx.pipeline().toString());
-        }
-        final byte discriminator = payload.readByte();
-        final Class<? extends WMMessage> clazz = packets.get(discriminator);
-        if (clazz == null) {
-            throw new IllegalStateException("No packet registered for discriminator: " + discriminator);
-        }
-        final WMMessage pkt = clazz.getDeclaredConstructor().newInstance();
+    public void decodeInto(ChannelHandlerContext ctx, ByteBuf buf, WMMessage msg) {
         final Side effectiveSide = FMLCommonHandler.instance().getEffectiveSide();
-        if (!pkt.shouldHandle(effectiveSide)) return;
-        pkt.decodeInto(ctx, payload.slice());
+        if (!msg.shouldHandle(effectiveSide)) return;
+        try {
+            msg.decodeInto(ctx, new PacketBuffer(buf));
+        } catch (Throwable t) {
+            BalkonsWeaponMod.modLog.warn("Error decoding packet", t);
+            throw t;
+        }
         switch (effectiveSide) {
         case CLIENT: {
             final EntityPlayer player = WMUtil.Client.getLocalPlayer();
-            pkt.handleClientSide(player);
+            msg.handleClientSide(player);
             break;
         }
         case SERVER: {
             final INetHandler netHandler = ctx.channel().attr(NetworkRegistry.NET_HANDLER).get();
             if (netHandler instanceof NetHandlerPlayServer) {
                 final EntityPlayer player = ((NetHandlerPlayServer) netHandler).playerEntity;
-                pkt.handleServerSide(player);
+                msg.handleServerSide(player);
             }
             break;
         }
         }
-        out.add(pkt);
     }
 
     public void initialize() {
         channels = NetworkRegistry.INSTANCE.newChannel("WeaponMod", this);
     }
 
-    public void postInitialize() {
-        if (isPostInitialized) {
-            return;
-        }
-        isPostInitialized = true;
-        packets.sort((clazz1, clazz2) -> {
-            int com = String.CASE_INSENSITIVE_ORDER.compare(clazz1.getCanonicalName(), clazz2.getCanonicalName());
-            if (com == 0) {
-                com = clazz1.getCanonicalName().compareTo(clazz2.getCanonicalName());
-            }
-            return com;
-        });
-    }
-
     public void sendToAll(final WMMessage message) {
         channels.get(Side.SERVER).attr(FMLOutboundHandler.FML_MESSAGETARGET).set(FMLOutboundHandler.OutboundTarget.ALL);
-        channels.get(Side.SERVER).writeAndFlush(message);
+        channels.get(Side.SERVER).writeAndFlush(message).addListener(ChannelFutureListener.FIRE_EXCEPTION_ON_FAILURE);
     }
 
     public void sendTo(final WMMessage message, final EntityPlayerMP player) {
         channels.get(Side.SERVER).attr(FMLOutboundHandler.FML_MESSAGETARGET).set(FMLOutboundHandler.OutboundTarget.PLAYER);
         channels.get(Side.SERVER).attr(FMLOutboundHandler.FML_MESSAGETARGETARGS).set(player);
-        channels.get(Side.SERVER).writeAndFlush(message);
+        channels.get(Side.SERVER).writeAndFlush(message).addListener(ChannelFutureListener.FIRE_EXCEPTION_ON_FAILURE);
     }
 
     public void sendToAllAround(final WMMessage message, final NetworkRegistry.TargetPoint point) {
         channels.get(Side.SERVER).attr(FMLOutboundHandler.FML_MESSAGETARGET).set(FMLOutboundHandler.OutboundTarget.ALLAROUNDPOINT);
         channels.get(Side.SERVER).attr(FMLOutboundHandler.FML_MESSAGETARGETARGS).set(point);
-        channels.get(Side.SERVER).writeAndFlush(message);
+        channels.get(Side.SERVER).writeAndFlush(message).addListener(ChannelFutureListener.FIRE_EXCEPTION_ON_FAILURE);
     }
 
     public void sendToDimension(final WMMessage message, final int dimensionId) {
         channels.get(Side.SERVER).attr(FMLOutboundHandler.FML_MESSAGETARGET).set(FMLOutboundHandler.OutboundTarget.DIMENSION);
         channels.get(Side.SERVER).attr(FMLOutboundHandler.FML_MESSAGETARGETARGS).set(dimensionId);
-        channels.get(Side.SERVER).writeAndFlush(message);
+        channels.get(Side.SERVER).writeAndFlush(message).addListener(ChannelFutureListener.FIRE_EXCEPTION_ON_FAILURE);
     }
 
     public void sendToServer(final WMMessage message) {
         channels.get(Side.CLIENT).attr(FMLOutboundHandler.FML_MESSAGETARGET).set(FMLOutboundHandler.OutboundTarget.TOSERVER);
-        channels.get(Side.CLIENT).writeAndFlush(message);
+        channels.get(Side.CLIENT).writeAndFlush(message).addListener(ChannelFutureListener.FIRE_EXCEPTION_ON_FAILURE);
     }
+
 }

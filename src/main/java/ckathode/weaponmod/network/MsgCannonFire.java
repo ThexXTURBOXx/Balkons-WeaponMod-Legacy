@@ -2,10 +2,10 @@ package ckathode.weaponmod.network;
 
 import ckathode.weaponmod.entity.EntityCannon;
 import cpw.mods.fml.relauncher.Side;
-import io.netty.buffer.ByteBuf;
 import io.netty.channel.ChannelHandlerContext;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.player.EntityPlayer;
+import net.minecraft.network.PacketBuffer;
 
 public class MsgCannonFire extends WMMessage {
 
@@ -20,12 +20,12 @@ public class MsgCannonFire extends WMMessage {
     }
 
     @Override
-    public void decodeInto(ChannelHandlerContext ctx, ByteBuf buf) {
+    public void decodeInto(ChannelHandlerContext ctx, PacketBuffer buf) {
         cannonEntityID = buf.readInt();
     }
 
     @Override
-    public void encodeInto(ChannelHandlerContext ctx, ByteBuf buf) {
+    public void encodeInto(ChannelHandlerContext ctx, PacketBuffer buf) {
         buf.writeInt(cannonEntityID);
     }
 
