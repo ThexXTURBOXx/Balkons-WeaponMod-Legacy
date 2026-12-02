@@ -13,9 +13,9 @@ public class WMCommonProxy {
     }
 
     public void registerPackets(WMMessagePipeline pipeline) {
-        pipeline.registerPacket(MsgCannonFire.class);
-        pipeline.registerPacket(MsgExplosion.class);
-        pipeline.registerPacket(MsgConfig.class);
+        pipeline.addDiscriminator(0, MsgConfig.class);
+        pipeline.addDiscriminator(1, MsgCannonFire.class);
+        pipeline.addDiscriminator(2, MsgExplosion.class);
     }
 
     public void registerRenderersItem(WeaponModConfig config) {
