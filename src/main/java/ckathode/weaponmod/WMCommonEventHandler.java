@@ -67,6 +67,7 @@ public class WMCommonEventHandler {
 
     @SubscribeEvent
     public void damageBlockingWeapons(LivingAttackEvent event) {
+        if (!BalkonsWeaponMod.instance.config().damageBlockingWeapons) return;
         if (event.getAmount() < 3.0f) return;
         EntityLivingBase entity = event.getEntityLiving();
         ItemStack stack = entity.getActiveItemStack();
@@ -82,6 +83,8 @@ public class WMCommonEventHandler {
 
     @SubscribeEvent
     public void cancelBlockingOfRangedWeapons(LivingAttackEvent event) {
+        if (!BalkonsWeaponMod.instance.config().cancelReloadOnDamage) return;
+
         EntityLivingBase entity = event.getEntityLiving();
         DamageSource source = event.getSource();
         float amount = event.getAmount();
