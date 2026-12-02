@@ -1,19 +1,15 @@
 package ckathode.weaponmod;
 
+import ckathode.weaponmod.network.MsgConfig;
 import ckathode.weaponmod.network.MsgConfig.Synced;
-import java.lang.reflect.Field;
-import java.lang.reflect.Modifier;
+import com.google.gson.TypeAdapter;
+import com.google.gson.stream.JsonReader;
+import com.google.gson.stream.JsonWriter;
+import java.io.IOException;
 import java.util.LinkedHashMap;
 import java.util.Map;
-import java.util.Set;
-import java.util.stream.Collectors;
-import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiScreen;
 import net.minecraftforge.common.MinecraftForge;
-import net.minecraftforge.common.config.ConfigElement;
 import net.minecraftforge.common.config.Configuration;
-import net.minecraftforge.fml.client.IModGuiFactory;
-import net.minecraftforge.fml.client.config.GuiConfig;
 import net.minecraftforge.fml.client.event.ConfigChangedEvent;
 import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 
@@ -33,7 +29,7 @@ public class WeaponModConfig {
     private static final String CATEGORY_WEAPON_COOLDOWN = "weapon_cooldown";
     private static final String CATEGORY_FIRE_DURATION = "fire_duration";
 
-    private final Configuration config;
+    final Configuration config;
 
     @Synced
     public boolean cannonDoesBlockDamage;
@@ -79,6 +75,11 @@ public class WeaponModConfig {
     @Synced
     private Map<String, Integer> fireDurationSettings;
 
+    // Only required for config syncing
+    WeaponModConfig() {
+        config = null;
+    }
+
     public WeaponModConfig(final Configuration configuration) {
         config = configuration;
         enableSettings = new LinkedHashMap<>();
@@ -93,30 +94,6 @@ public class WeaponModConfig {
         explosionSizeSettings = new LinkedHashMap<>();
         weaponCooldownSettings = new LinkedHashMap<>();
         fireDurationSettings = new LinkedHashMap<>();
-    }
-
-    public WeaponModConfig(final WeaponModConfig client, final Map<String, Object> synced) {
-        if (client == null) throw new IllegalArgumentException("Client config must not be null");
-        if (synced == null) throw new IllegalArgumentException("Synced config must not be null");
-        config = null;
-
-        try {
-            for (Field field : WeaponModConfig.class.getDeclaredFields()) {
-                if (Modifier.isStatic(field.getModifiers()) || Modifier.isFinal(field.getModifiers())) continue;
-                field.setAccessible(true);
-                Object value = field.get(client);
-                if (value instanceof Map) value = new LinkedHashMap<>((Map<?, ?>) value);
-                field.set(this, value);
-            }
-
-            for (Field field : WeaponModConfig.class.getDeclaredFields()) {
-                if (!field.isAnnotationPresent(Synced.class) || !synced.containsKey(field.getName())) continue;
-                field.setAccessible(true);
-                field.set(this, synced.get(field.getName()));
-            }
-        } catch (IllegalAccessException e) {
-            throw new IllegalStateException("Could not apply synced configuration", e);
-        }
     }
 
     public void addEnableSetting(final String weapon) {
@@ -351,9 +328,17 @@ public class WeaponModConfig {
     }
 
     static {
-        WMUtil.registerType(FloatEntry.class,
-                (buffer, entry, depth) -> buffer.writeFloat(entry.value),
-                (buffer, depth) -> new FloatEntry(buffer.readFloat(), null));
+        MsgConfig.registerTypeAdapter(FloatEntry.class, new TypeAdapter<FloatEntry>() {
+            @Override
+            public void write(JsonWriter out, FloatEntry value) throws IOException {
+                out.value(value.value);
+            }
+
+            @Override
+            public FloatEntry read(JsonReader in) throws IOException {
+                return new FloatEntry((float) in.nextDouble(), null);
+            }
+        });
     }
 
     @SubscribeEvent
@@ -361,48 +346,6 @@ public class WeaponModConfig {
         if (BalkonsWeaponMod.MOD_ID.equals(e.getModID())) {
             syncConfig(false);
         }
-    }
-
-    public static class GuiFactory implements IModGuiFactory {
-
-        @Override
-        public void initialize(Minecraft minecraft) {
-        }
-
-        @Override
-        public Class<? extends GuiScreen> mainConfigGuiClass() {
-            return WMGUIConfig.class;
-        }
-
-        @Override
-        public Set<RuntimeOptionCategoryElement> runtimeGuiCategories() {
-            return null;
-        }
-
-        @Override
-        @SuppressWarnings("deprecation")
-        public RuntimeOptionGuiHandler getHandlerFor(RuntimeOptionCategoryElement runtimeOptionCategoryElement) {
-            return null;
-        }
-
-    }
-
-    public static class WMGUIConfig extends GuiConfig {
-
-        @SuppressWarnings("deprecation") // Do not use synced settings!
-        public WMGUIConfig(GuiScreen parentScreen) {
-            this(BalkonsWeaponMod.instance.modConfig.config, parentScreen);
-        }
-
-        public WMGUIConfig(Configuration config, GuiScreen parentScreen) {
-            super(parentScreen,
-                    config.getCategoryNames().stream().sorted()
-                            .map(c -> new ConfigElement(config.getCategory(c)))
-                            .collect(Collectors.toList()),
-                    BalkonsWeaponMod.MOD_ID, false, false,
-                    BalkonsWeaponMod.MOD_NAME + " configuration");
-        }
-
     }
 
 }
