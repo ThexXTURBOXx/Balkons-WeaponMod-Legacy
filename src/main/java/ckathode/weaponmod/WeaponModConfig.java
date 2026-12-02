@@ -51,6 +51,10 @@ public class WeaponModConfig {
     @Synced
     public boolean keepMusketBayonetEnchantments;
     @Synced
+    public boolean damageBlockingWeapons;
+    @Synced
+    public boolean cancelReloadOnDamage;
+    @Synced
     private Map<String, Boolean> enableSettings;
     @Synced
     private Map<String, Integer> reloadTimeSettings;
@@ -279,6 +283,11 @@ public class WeaponModConfig {
                 "Zombies sometimes hold this mod's weapons when they spawn.").getBoolean(true);
         keepMusketBayonetEnchantments = config.get(CATEGORY_SETTINGS, "keep-musket-bayonet-enchantments", false,
                 "Keep applicable enchantments and NBT data when a musket or its bayonet breaks.").getBoolean(false);
+        damageBlockingWeapons = config.get(CATEGORY_SETTINGS, "damage-blocking-weapons", true,
+                "Damages weapons when they block projectiles (also applies to reloading weapons).").getBoolean(true);
+        cancelReloadOnDamage = config.get(CATEGORY_SETTINGS, "cancel-reload-on-damage", true,
+                "Cancel weapon reload when the player takes damage (if this is disabled, weapons such as the " +
+                "battleaxe will be able to block arrows as a side-effect).").getBoolean(true);
 
         syncBooleanSettings(CATEGORY_ENABLE, enableSettings);
         syncIntSettings(CATEGORY_RELOADTIME, reloadTimeSettings);

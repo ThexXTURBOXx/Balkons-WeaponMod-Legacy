@@ -170,8 +170,9 @@ public class ItemShooter extends ItemBow implements IItemWeapon {
 
     @Override
     public boolean isShield(@Nonnull ItemStack stack, @Nullable EntityLivingBase entity) {
-        if (entity != null && entity.getActiveItemStack() == stack && stack.getItem() instanceof ItemShooter &&
-            entity.isActiveItemStackBlocking())
+        if (BalkonsWeaponMod.instance.config().damageBlockingWeapons &&
+            entity != null && entity.getActiveItemStack() == stack &&
+            stack.getItem() instanceof ItemShooter && entity.isActiveItemStackBlocking())
             return true;
         return super.isShield(stack, entity);
     }
