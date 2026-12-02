@@ -35,7 +35,6 @@ import ckathode.weaponmod.item.ItemShooter;
 import ckathode.weaponmod.item.WMItem;
 import ckathode.weaponmod.network.MsgConfig;
 import ckathode.weaponmod.network.WMMessagePipeline;
-import java.util.Map;
 import net.minecraft.block.BlockDispenser;
 import net.minecraft.init.Blocks;
 import net.minecraft.init.Items;
@@ -55,7 +54,7 @@ import org.apache.logging.log4j.Logger;
 
 @Mod(modid = BalkonsWeaponMod.MOD_ID, name = BalkonsWeaponMod.MOD_NAME, version = BalkonsWeaponMod.MOD_VERSION,
         updateJSON = BalkonsWeaponMod.UPDATE_JSON, acceptedMinecraftVersions = "@MC_RANGE@",
-        guiFactory = "ckathode.weaponmod.WeaponModConfig$GuiFactory")
+        guiFactory = "ckathode.weaponmod.WeaponModConfigGui$GuiFactory")
 public class BalkonsWeaponMod {
 
     public static final String MOD_ID = "@MOD_ID@";
@@ -140,7 +139,7 @@ public class BalkonsWeaponMod {
 
     public BalkonsWeaponMod() {
         instance = this;
-        MsgConfig.registerConfig(MOD_ID, () -> modConfig, this::setSyncedConfig);
+        MsgConfig.registerConfig(MOD_ID, () -> modConfig, WeaponModConfig::new, this::setSyncedConfig);
         messagePipeline = new WMMessagePipeline();
     }
 
@@ -152,13 +151,13 @@ public class BalkonsWeaponMod {
         return syncedConfig != null ? syncedConfig : modConfig;
     }
 
-    public void setSyncedConfig(Map<String, Object> syncedConfig) {
+    public void setSyncedConfig(WeaponModConfig syncedConfig) {
         if (syncedConfig == null) {
             this.syncedConfig = null;
         } else {
             if (modConfig == null)
                 throw new IllegalStateException("Local config has not been initialized");
-            this.syncedConfig = new WeaponModConfig(modConfig, syncedConfig);
+            this.syncedConfig = syncedConfig;
         }
     }
 
@@ -299,7 +298,6 @@ public class BalkonsWeaponMod {
 
     @Mod.EventHandler
     public void postInitMod(FMLPostInitializationEvent event) {
-        messagePipeline.postInitialize();
     }
 
     private void registerWeapons() {

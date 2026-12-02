@@ -1,14 +1,19 @@
 package ckathode.weaponmod.network;
 
 import ckathode.weaponmod.BalkonsWeaponMod;
-import ckathode.weaponmod.WMUtil;
-import io.netty.buffer.ByteBuf;
+import com.google.gson.Gson;
+import com.google.gson.GsonBuilder;
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
+import com.google.gson.TypeAdapterFactory;
 import io.netty.channel.ChannelHandlerContext;
 import java.lang.annotation.ElementType;
 import java.lang.annotation.Retention;
 import java.lang.annotation.RetentionPolicy;
 import java.lang.annotation.Target;
 import java.lang.reflect.Field;
+import java.lang.reflect.Modifier;
+import java.lang.reflect.Type;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -18,44 +23,54 @@ import java.util.function.Consumer;
 import java.util.function.Supplier;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.entity.player.EntityPlayerMP;
-import net.minecraftforge.fml.common.network.ByteBufUtils;
+import net.minecraft.network.PacketBuffer;
+import net.minecraftforge.common.config.Configuration;
 import net.minecraftforge.fml.relauncher.Side;
 
 public class MsgConfig extends WMMessage {
 
-    private static final Map<String, Consumer<Map<String, Object>>> CLIENT_HANDLERS = new ConcurrentHashMap<>();
-    private static final Map<String, Supplier<?>> SERVER_CONFIGS = new ConcurrentHashMap<>();
+    private static final Map<String, Supplier<?>> CONFIG_SUPPLIER = new ConcurrentHashMap<>();
+    private static final Map<String, Supplier<?>> CONFIG_CONSTRUCTORS = new ConcurrentHashMap<>();
+    private static final Map<String, Consumer<?>> CLIENT_HANDLERS = new ConcurrentHashMap<>();
 
-    private String modId;
-    private Map<String, Object> config = new LinkedHashMap<>();
+    private static final GsonBuilder GSON_BUILDER = new GsonBuilder()
+            .disableHtmlEscaping()
+            .enableComplexMapKeySerialization()
+            .serializeNulls()
+            .serializeSpecialFloatingPointValues();
 
-    public static synchronized void registerConfig(String modId, Supplier<?> serverConfigSupplier,
-                                                   Consumer<Map<String, Object>> clientSideHandler) {
-        if (modId == null || modId.isEmpty()) throw new IllegalArgumentException("Mod ID must not be empty");
-        if (serverConfigSupplier == null) throw new IllegalArgumentException("Config supplier must not be null");
+    public static synchronized <T> void registerConfig(String modId, Supplier<T> configSupplier,
+                                                       Supplier<T> configConstructor, Consumer<T> clientSideHandler) {
+        if (modId == null || modId.isEmpty())
+            throw new IllegalArgumentException("Mod ID must not be empty");
+        if (configSupplier == null)
+            throw new IllegalArgumentException("Config supplier must not be null");
+        if (configConstructor == null)
+            throw new IllegalArgumentException("Config constructor must not be null");
         if (clientSideHandler == null)
             throw new IllegalArgumentException("Client-side config handler must not be null");
-        if (SERVER_CONFIGS.containsKey(modId) || CLIENT_HANDLERS.containsKey(modId))
+        if (CONFIG_SUPPLIER.containsKey(modId))
             throw new IllegalStateException("A config is already registered for " + modId);
-        Consumer<Map<String, Object>> previousHandler = CLIENT_HANDLERS.putIfAbsent(modId, clientSideHandler);
-        if (previousHandler != null)
-            throw new IllegalStateException("A client-side config handler is already registered for " + modId);
-        SERVER_CONFIGS.put(modId, serverConfigSupplier);
+
+        CONFIG_SUPPLIER.put(modId, configSupplier);
+        CONFIG_CONSTRUCTORS.put(modId, configConstructor);
+        CLIENT_HANDLERS.put(modId, clientSideHandler);
     }
 
-    public static void syncRegisteredConfigs(WMMessagePipeline pipeline, EntityPlayerMP player) {
-        List<Map.Entry<String, Supplier<?>>> configs = new ArrayList<>(SERVER_CONFIGS.entrySet());
+    public static void syncAllRegisteredConfigs(EntityPlayerMP player) {
+        List<Map.Entry<String, Supplier<?>>> configs = new ArrayList<>(CONFIG_SUPPLIER.entrySet());
         for (Map.Entry<String, Supplier<?>> entry : configs) {
             Object config = entry.getValue().get();
             if (config == null)
                 throw new IllegalStateException("Config supplier returned null for " + entry.getKey());
-            pipeline.sendTo(new MsgConfig(entry.getKey(), config), player);
+            BalkonsWeaponMod.instance.messagePipeline.sendTo(new MsgConfig(entry.getKey(), config), player);
         }
+        BalkonsWeaponMod.modLog.info("Synced configs to {}", player.getName());
     }
 
     public static void clearClientSideConfigs() {
         RuntimeException failure = null;
-        for (Consumer<Map<String, Object>> handler : CLIENT_HANDLERS.values()) {
+        for (Consumer<?> handler : CLIENT_HANDLERS.values()) {
             try {
                 handler.accept(null);
             } catch (RuntimeException e) {
@@ -67,6 +82,45 @@ public class MsgConfig extends WMMessage {
         BalkonsWeaponMod.modLog.info("Cleared synced config");
     }
 
+    public static void registerTypeAdapter(Type type, Object typeAdapter) {
+        GSON_BUILDER.registerTypeAdapter(type, typeAdapter);
+    }
+
+    public static void registerTypeAdapterFactory(TypeAdapterFactory factory) {
+        GSON_BUILDER.registerTypeAdapterFactory(factory);
+    }
+
+    public static void registerTypeHierarchyAdapter(Class<?> baseType, Object typeAdapter) {
+        GSON_BUILDER.registerTypeHierarchyAdapter(baseType, typeAdapter);
+    }
+
+    private static <T> void applyConfig(T newConfig, T client, JsonObject synced) {
+        if (client == null) throw new IllegalArgumentException("Client config must not be null");
+        if (synced == null) throw new IllegalArgumentException("Synced config must not be null");
+
+        Gson gson = GSON_BUILDER.create();
+        try {
+            for (Field field : newConfig.getClass().getDeclaredFields()) {
+                if (Modifier.isFinal(field.getModifiers()) || field.getType() == Configuration.class) continue;
+                field.setAccessible(true);
+                field.set(newConfig, field.get(client));
+            }
+
+            for (Field field : newConfig.getClass().getDeclaredFields()) {
+                if (!field.isAnnotationPresent(Synced.class) || !synced.has(field.getName())) continue;
+                field.setAccessible(true);
+                Object value = gson.fromJson(synced.get(field.getName()), field.getGenericType());
+                field.set(newConfig, value);
+            }
+        } catch (IllegalAccessException e) {
+            throw new IllegalStateException("Could not apply synced configuration", e);
+        }
+    }
+
+    private String modId;
+    private final Map<String, Object> config = new LinkedHashMap<>();
+    private JsonObject syncedJson = new JsonObject();
+
     public MsgConfig() {
         // Needed for WMMessagePipeline instantiation
     }
@@ -76,31 +130,29 @@ public class MsgConfig extends WMMessage {
         if (config == null) throw new IllegalArgumentException("Config must not be null");
         this.modId = modId;
 
-        for (Class<?> type = config.getClass(); type != null && type != Object.class; type = type.getSuperclass()) {
-            for (Field field : type.getDeclaredFields()) {
-                if (!field.isAnnotationPresent(Synced.class)) continue;
+        for (Field field : config.getClass().getDeclaredFields()) {
+            if (!field.isAnnotationPresent(Synced.class)) continue;
 
-                try {
-                    field.setAccessible(true);
-                    this.config.put(field.getName(), field.get(config));
-                } catch (IllegalAccessException e) {
-                    throw new IllegalStateException(
-                            "Could not access synced configuration field " + field.getName(), e);
-                }
+            try {
+                field.setAccessible(true);
+                this.config.put(field.getName(), field.get(config));
+            } catch (IllegalAccessException e) {
+                throw new IllegalStateException(
+                        "Could not access synced configuration field " + field.getName(), e);
             }
         }
     }
 
     @Override
-    public void decodeInto(ChannelHandlerContext ctx, ByteBuf buf) {
-        modId = ByteBufUtils.readUTF8String(buf);
-        config = WMUtil.readObject(buf);
+    public void decodeInto(ChannelHandlerContext ctx, PacketBuffer buf) {
+        modId = buf.readStringFromBuffer(32767);
+        syncedJson = new JsonParser().parse(buf.readStringFromBuffer(32767)).getAsJsonObject();
     }
 
     @Override
-    public void encodeInto(ChannelHandlerContext ctx, ByteBuf buf) {
-        ByteBufUtils.writeUTF8String(buf, modId);
-        WMUtil.writeObject(buf, config);
+    public void encodeInto(ChannelHandlerContext ctx, PacketBuffer buf) {
+        buf.writeString(modId);
+        buf.writeString(GSON_BUILDER.create().toJson(config));
     }
 
     @Override
@@ -109,10 +161,22 @@ public class MsgConfig extends WMMessage {
     }
 
     @Override
+    @SuppressWarnings("unchecked")
     public void handleClientSide(EntityPlayer player) {
-        Consumer<Map<String, Object>> handler = CLIENT_HANDLERS.get(modId);
+        Supplier<Object> supplier = (Supplier<Object>) CONFIG_SUPPLIER.get(modId);
+        if (supplier == null)
+            throw new IllegalStateException("No config supplier has been registered for " + modId);
+
+        Supplier<Object> constructor = (Supplier<Object>) CONFIG_CONSTRUCTORS.get(modId);
+        if (constructor == null)
+            throw new IllegalStateException("No client-side config constructor has been registered for " + modId);
+
+        Consumer<Object> handler = (Consumer<Object>) CLIENT_HANDLERS.get(modId);
         if (handler == null)
             throw new IllegalStateException("No client-side config handler has been registered for " + modId);
+
+        Object config = constructor.get();
+        applyConfig(config, supplier.get(), syncedJson);
         handler.accept(config);
         BalkonsWeaponMod.modLog.info("Applied synced configs from {}", modId);
     }

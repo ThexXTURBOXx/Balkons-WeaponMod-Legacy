@@ -28,27 +28,26 @@ public class WMCommonEventHandler {
     @SubscribeEvent
     public void initPlayerWeaponData(EntityEvent.EntityConstructing event) {
         Entity entity = event.getEntity();
-        if (entity instanceof EntityPlayer) {
-            PlayerWeaponData.initPlayerWeaponData((EntityPlayer) entity);
-        }
+        if (!(entity instanceof EntityPlayer)) return;
+
+        PlayerWeaponData.initPlayerWeaponData((EntityPlayer) entity);
     }
 
     @SubscribeEvent
-    public void onPlayerLoggedIn(PlayerEvent.PlayerLoggedInEvent event) {
-        if (event.player instanceof EntityPlayerMP) {
-            MsgConfig.syncRegisteredConfigs(BalkonsWeaponMod.instance.messagePipeline,
-                    (EntityPlayerMP) event.player);
-            BalkonsWeaponMod.modLog.info("Synced configs to {}", event.player.getName());
-        }
+    public void syncConfigsOnLogin(PlayerEvent.PlayerLoggedInEvent event) {
+        EntityPlayer player = event.player;
+        if (!(player instanceof EntityPlayerMP)) return;
+
+        MsgConfig.syncAllRegisteredConfigs((EntityPlayerMP) player);
     }
 
     @SubscribeEvent
-    public void onClientDisconnected(FMLNetworkEvent.ClientDisconnectionFromServerEvent event) {
+    public void clearConfigsOnQuit(FMLNetworkEvent.ClientDisconnectionFromServerEvent event) {
         MsgConfig.clearClientSideConfigs();
     }
 
     @SubscribeEvent
-    public void onEntityAttack(LivingAttackEvent event) {
+    public void applyFireFromFirerod(LivingAttackEvent event) {
         Entity source = event.getSource().getEntity();
         if (!(source instanceof EntityLivingBase)) return;
         if (source instanceof EntityPlayer) return; // Already handled in MeleeCompFirerod
@@ -63,7 +62,7 @@ public class WMCommonEventHandler {
     }
 
     @SubscribeEvent
-    public void onEntitySpawn(LivingSpawnEvent.SpecialSpawn event) {
+    public void equipZombies(LivingSpawnEvent.SpecialSpawn event) {
         WMMobEquipment.equipZombies(event.getEntityLiving(), event.getWorld());
     }
 

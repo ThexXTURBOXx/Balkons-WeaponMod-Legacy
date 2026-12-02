@@ -2,11 +2,11 @@ package ckathode.weaponmod.network;
 
 import ckathode.weaponmod.AdvancedExplosion;
 import ckathode.weaponmod.WMUtil;
-import io.netty.buffer.ByteBuf;
 import io.netty.channel.ChannelHandlerContext;
 import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.entity.player.EntityPlayer;
+import net.minecraft.network.PacketBuffer;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 import net.minecraftforge.fml.relauncher.Side;
@@ -36,7 +36,7 @@ public class MsgExplosion extends WMMessage {
     }
 
     @Override
-    public void decodeInto(ChannelHandlerContext ctx, ByteBuf buf) {
+    public void decodeInto(ChannelHandlerContext ctx, PacketBuffer buf) {
         x = buf.readDouble();
         y = buf.readDouble();
         z = buf.readDouble();
@@ -54,7 +54,7 @@ public class MsgExplosion extends WMMessage {
     }
 
     @Override
-    public void encodeInto(ChannelHandlerContext ctx, ByteBuf buf) {
+    public void encodeInto(ChannelHandlerContext ctx, PacketBuffer buf) {
         buf.writeDouble(x);
         buf.writeDouble(y);
         buf.writeDouble(z);
