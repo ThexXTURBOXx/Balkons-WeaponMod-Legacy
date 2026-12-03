@@ -172,8 +172,9 @@ public class ItemMelee extends SwordItem implements IItemWeapon {
 
     @Override
     public boolean isShield(ItemStack stack, @Nullable LivingEntity entity) {
-        if (entity != null && entity.getActiveItemStack() == stack && stack.getItem() instanceof ItemMelee &&
-            entity.isActiveItemStackBlocking())
+        if (BalkonsWeaponMod.instance.config().damageBlockingWeapons.get() &&
+            entity != null && entity.getActiveItemStack() == stack &&
+            stack.getItem() instanceof ItemMelee && entity.isActiveItemStackBlocking())
             return true;
         return super.isShield(stack, entity);
     }

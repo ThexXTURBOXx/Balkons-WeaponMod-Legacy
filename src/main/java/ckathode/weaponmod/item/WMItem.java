@@ -119,8 +119,9 @@ public class WMItem extends Item {
 
     @Override
     public boolean isShield(ItemStack stack, @Nullable LivingEntity entity) {
-        if (entity != null && entity.getActiveItemStack() == stack && stack.getItem() instanceof WMItem &&
-            entity.isActiveItemStackBlocking())
+        if (BalkonsWeaponMod.instance.config().damageBlockingWeapons.get() &&
+            entity != null && entity.getActiveItemStack() == stack &&
+            stack.getItem() instanceof WMItem && entity.isActiveItemStackBlocking())
             return true;
         return super.isShield(stack, entity);
     }
