@@ -29,7 +29,7 @@ public record MsgCannonFire(int cannonEntityID) implements CustomPacketPayload {
         return CANNON_FIRE_PACKET_TYPE;
     }
 
-    public static void handleServerSide(MsgCannonFire msg, NetworkManager.PacketContext ctx) {
+    public static void handle(MsgCannonFire msg, NetworkManager.PacketContext ctx) {
         if (ctx.getEnvironment() != Env.SERVER) return;
 
         ctx.queue(() -> {

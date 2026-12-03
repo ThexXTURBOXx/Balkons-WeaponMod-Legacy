@@ -188,7 +188,7 @@ public class MsgConfig implements CustomPacketPayload {
     }
 
     @SuppressWarnings("unchecked")
-    public static void handleClientSide(MsgConfig msg, NetworkManager.PacketContext ctx) {
+    public static void handle(MsgConfig msg, NetworkManager.PacketContext ctx) {
         if (ctx.getEnvironment() != Env.CLIENT) return;
 
         ctx.queue(() -> {

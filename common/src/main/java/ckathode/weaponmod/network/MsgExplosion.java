@@ -65,7 +65,7 @@ public record MsgExplosion(double x, double y, double z, float size, List<BlockP
         return EXPLOSION_PACKET_TYPE;
     }
 
-    public static void handleClientSide(MsgExplosion msg, NetworkManager.PacketContext ctx) {
+    public static void handle(MsgExplosion msg, NetworkManager.PacketContext ctx) {
         if (ctx.getEnvironment() != Env.CLIENT) return;
 
         ctx.queue(() -> {
