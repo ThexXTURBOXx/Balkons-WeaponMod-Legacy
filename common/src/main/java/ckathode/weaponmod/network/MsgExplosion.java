@@ -3,6 +3,7 @@ package ckathode.weaponmod.network;
 import ckathode.weaponmod.AdvancedExplosion;
 import ckathode.weaponmod.BalkonsWeaponMod;
 import dev.architectury.networking.NetworkManager;
+import dev.architectury.utils.Env;
 import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.core.BlockPos;
@@ -13,76 +14,44 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.NotNull;
 
-public class MsgExplosion implements CustomPacketPayload {
+public record MsgExplosion(Vec3 center, float size, List<BlockPos> blocks,
+                           boolean smallParticles, boolean bigParticles) implements CustomPacketPayload {
 
     public static final Type<MsgExplosion> EXPLOSION_PACKET_TYPE = new Type<>(BalkonsWeaponMod.id("explosion"));
-    public static final StreamCodec<RegistryFriendlyByteBuf, MsgExplosion> STREAM_CODEC = new StreamCodec<>() {
-        @NotNull
-        @Override
-        public MsgExplosion decode(RegistryFriendlyByteBuf buf) {
-            double x = buf.readDouble();
-            double y = buf.readDouble();
-            double z = buf.readDouble();
-            float size = buf.readFloat();
-            boolean smallParticles = buf.readBoolean();
-            boolean bigParticles = buf.readBoolean();
-            int len = buf.readInt();
-            List<BlockPos> blocks = new ArrayList<>(len);
-            for (int i = 0; i < len; ++i) {
-                int ix = buf.readByte() + (int) x;
-                int iy = buf.readByte() + (int) y;
-                int iz = buf.readByte() + (int) z;
-                blocks.add(new BlockPos(ix, iy, iz));
+    public static final StreamCodec<RegistryFriendlyByteBuf, MsgExplosion> STREAM_CODEC = StreamCodec.of(
+            (buf, msg) -> {
+                buf.writeVec3(msg.center);
+                buf.writeFloat(msg.size);
+                buf.writeBoolean(msg.smallParticles);
+                buf.writeBoolean(msg.bigParticles);
+                buf.writeInt(msg.blocks.size());
+                for (BlockPos pos : msg.blocks) {
+                    int dx = pos.getX() - (int) msg.center.x;
+                    int dy = pos.getY() - (int) msg.center.y;
+                    int dz = pos.getZ() - (int) msg.center.z;
+                    buf.writeByte(dx);
+                    buf.writeByte(dy);
+                    buf.writeByte(dz);
+                }
+            }, buf -> {
+                Vec3 center = buf.readVec3();
+                float size = buf.readFloat();
+                boolean smallParticles = buf.readBoolean();
+                boolean bigParticles = buf.readBoolean();
+                int len = buf.readInt();
+                List<BlockPos> blocks = new ArrayList<>(len);
+                for (int i = 0; i < len; ++i) {
+                    int ix = buf.readByte() + (int) center.x;
+                    int iy = buf.readByte() + (int) center.y;
+                    int iz = buf.readByte() + (int) center.z;
+                    blocks.add(new BlockPos(ix, iy, iz));
+                }
+                return new MsgExplosion(center, size, blocks, smallParticles, bigParticles);
             }
-            return new MsgExplosion(x, y, z, size, blocks, smallParticles, bigParticles);
-        }
-
-        @Override
-        public void encode(RegistryFriendlyByteBuf buf, MsgExplosion msg) {
-            buf.writeDouble(msg.center.x);
-            buf.writeDouble(msg.center.y);
-            buf.writeDouble(msg.center.z);
-            buf.writeFloat(msg.size);
-            buf.writeBoolean(msg.smallParticles);
-            buf.writeBoolean(msg.bigParticles);
-            buf.writeInt(msg.blocks.size());
-            for (BlockPos pos : msg.blocks) {
-                int dx = pos.getX() - (int) msg.center.x;
-                int dy = pos.getY() - (int) msg.center.y;
-                int dz = pos.getZ() - (int) msg.center.z;
-                buf.writeByte(dx);
-                buf.writeByte(dy);
-                buf.writeByte(dz);
-            }
-        }
-    };
-
-    private final Vec3 center;
-    private final float size;
-    private final List<BlockPos> blocks;
-    private final boolean smallParticles;
-    private final boolean bigParticles;
+    );
 
     public MsgExplosion(AdvancedExplosion explosion, boolean smallparts, boolean bigparts) {
-        center = explosion.center;
-        size = explosion.explosionSize;
-        blocks = explosion.toBlow;
-        smallParticles = smallparts;
-        bigParticles = bigparts;
-    }
-
-    public MsgExplosion(double x, double y, double z, float size, List<BlockPos> blocks,
-                        boolean smallparts, boolean bigparts) {
-        this(new Vec3(x, y, z), size, blocks, smallparts, bigparts);
-    }
-
-    public MsgExplosion(Vec3 center, float size, List<BlockPos> blocks,
-                        boolean smallparts, boolean bigparts) {
-        this.center = center;
-        this.size = size;
-        this.blocks = blocks;
-        smallParticles = smallparts;
-        bigParticles = bigparts;
+        this(explosion.center, explosion.explosionSize, explosion.toBlow, smallparts, bigparts);
     }
 
     @NotNull
@@ -91,10 +60,14 @@ public class MsgExplosion implements CustomPacketPayload {
         return EXPLOSION_PACKET_TYPE;
     }
 
-    public static void handleClientSide(MsgExplosion msg, NetworkManager.PacketContext ctx) {
-        Level level = ctx.getPlayer().level();
-        AdvancedExplosion.doParticleExplosion(level, msg.center, msg.blocks, msg.size, msg.smallParticles,
-                msg.bigParticles);
+    public static void handle(MsgExplosion msg, NetworkManager.PacketContext ctx) {
+        if (ctx.getEnvironment() != Env.CLIENT) return;
+
+        ctx.queue(() -> {
+            Level level = ctx.getPlayer().level();
+            AdvancedExplosion.doParticleExplosion(level, msg.center, msg.blocks, msg.size, msg.smallParticles,
+                    msg.bigParticles);
+        });
     }
 
 }
