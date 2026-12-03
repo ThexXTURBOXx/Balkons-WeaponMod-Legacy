@@ -120,9 +120,12 @@ public class ItemMusket extends ItemShooter {
     }
 
     public void bayonetDamage(ItemStack itemstack, LivingEntity entityliving, int damage) {
+        if (!itemstack.isDamageableItem()) return;
+
         if (!itemstack.has(BAYONET_DAMAGE_TYPE)) {
             itemstack.set(BAYONET_DAMAGE_TYPE, (short) 0);
         }
+
         int bayonetdamage = Objects.requireNonNull(itemstack.get(BAYONET_DAMAGE_TYPE)) +
                             getBayonetDamageToAdd(itemstack, entityliving, damage);
         if (bayonetdamage > bayonetDurability) {
