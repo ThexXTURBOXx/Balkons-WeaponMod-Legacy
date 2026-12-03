@@ -63,7 +63,7 @@ public class WMClientEventHandler {
         return EventResult.pass();
     }
 
-    public static void onClientDisconnected(LocalPlayer player) {
+    public static void clearConfigsOnQuit(LocalPlayer player) {
         MsgConfig.clearClientSideConfigs();
     }
 
@@ -92,9 +92,9 @@ public class WMClientEventHandler {
     public static void init() {
         if (Platform.getEnvironment() != Env.CLIENT) return;
 
-        TickEvent.PLAYER_PRE.register(WMClientEventHandler::onPlayerTick);
         ClientRawInputEvent.MOUSE_CLICKED_PRE.register(WMClientEventHandler::onMouseClick);
-        ClientPlayerEvent.CLIENT_PLAYER_QUIT.register(WMClientEventHandler::onClientDisconnected);
+        ClientPlayerEvent.CLIENT_PLAYER_QUIT.register(WMClientEventHandler::clearConfigsOnQuit);
+        TickEvent.PLAYER_PRE.register(WMClientEventHandler::onPlayerTick);
     }
 
 }

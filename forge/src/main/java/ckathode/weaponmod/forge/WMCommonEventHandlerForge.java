@@ -10,7 +10,7 @@ public class WMCommonEventHandlerForge {
 
     @SubscribeEvent
     public void constructEntity(EntityEvent.EntityConstructing event) {
-        WMCommonEventHandler.constructEntity(event.getEntity());
+        WMCommonEventHandler.initPlayerWeaponData(event.getEntity());
     }
 
     @SubscribeEvent

@@ -14,7 +14,7 @@ public abstract class EntityMixin {
 
     @Inject(method = "<init>", at = @At(value = "TAIL"))
     public void constructEntity(EntityType<?> type, Level level, CallbackInfo ci) {
-        WMCommonEventHandler.constructEntity((Entity) (Object) this);
+        WMCommonEventHandler.initPlayerWeaponData((Entity) (Object) this);
     }
 
 }
