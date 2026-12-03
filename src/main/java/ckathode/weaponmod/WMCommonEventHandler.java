@@ -70,6 +70,8 @@ public class WMCommonEventHandler {
 
     @SubscribeEvent
     public void cancelBlockingOfRangedWeapons(LivingAttackEvent event) {
+        if (!BalkonsWeaponMod.instance.config().cancelReloadOnDamage.get()) return;
+
         LivingEntity entity = event.getEntityLiving();
         DamageSource source = event.getSource();
         float amount = event.getAmount();

@@ -36,6 +36,10 @@ public class WeaponModConfig {
     @Synced
     public BoolSetting keepMusketBayonetEnchantments;
     @Synced
+    public BoolSetting damageBlockingWeapons;
+    @Synced
+    public BoolSetting cancelReloadOnDamage;
+    @Synced
     private Map<String, BoolSetting> enableSettings;
     @Synced
     private Map<String, IntSetting> reloadTimeSettings;
@@ -180,6 +184,13 @@ public class WeaponModConfig {
                 .define(builder);
         keepMusketBayonetEnchantments = new BoolSetting("keep-musket-bayonet-enchantments", false,
                 "Keep applicable enchantments and NBT data when a musket or its bayonet breaks.")
+                .define(builder);
+        damageBlockingWeapons = new BoolSetting("damage-blocking-weapons", true,
+                "Damages weapons when they block projectiles (also applies to reloading weapons).")
+                .define(builder);
+        cancelReloadOnDamage = new BoolSetting("cancel-reload-on-damage", true,
+                "Cancel weapon reload when the player takes damage (if this is disabled, weapons such as the " +
+                "battleaxe will be able to block arrows as a side-effect).")
                 .define(builder);
         builder.pop();
 
