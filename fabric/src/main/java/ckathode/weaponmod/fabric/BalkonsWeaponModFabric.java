@@ -3,6 +3,8 @@ package ckathode.weaponmod.fabric;
 import ckathode.weaponmod.BalkonsWeaponMod;
 import ckathode.weaponmod.WMCommonEventHandler;
 import dev.architectury.event.events.common.LootEvent;
+import dev.architectury.utils.Env;
+import dev.architectury.utils.EnvExecutor;
 import java.lang.invoke.MethodHandle;
 import java.lang.invoke.MethodHandles;
 import java.lang.reflect.Constructor;
@@ -38,6 +40,8 @@ public class BalkonsWeaponModFabric implements ModInitializer {
         } catch (Throwable t) {
             BalkonsWeaponMod.LOGGER.error("Loot tables could not be modified!", t);
         }
+
+        EnvExecutor.runInEnv(Env.CLIENT, () -> WMClientEventHandlerFabric::init);
     }
 
 }

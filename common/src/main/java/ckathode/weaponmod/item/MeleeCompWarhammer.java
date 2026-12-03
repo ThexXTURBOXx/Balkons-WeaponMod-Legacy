@@ -104,8 +104,14 @@ public class MeleeCompWarhammer extends MeleeComponent {
         return getCooldown(player) <= 0;
     }
 
+    @Deprecated
     public float getScaledCooldown(Player player) {
-        return (float) getCooldown(player) / WeaponModConfig.get().getWeaponCooldown("warhammer");
+        return getScaledCooldown(player, 0);
+    }
+
+    public float getScaledCooldown(Player player, float partialTicks) {
+        return (getCooldown(player) - partialTicks)
+               / WeaponModConfig.get().getWeaponCooldown("warhammer");
     }
 
     public int getCooldown(Player player) {
@@ -143,9 +149,9 @@ public class MeleeCompWarhammer extends MeleeComponent {
     }
 
     @Override
-    public float getCooldown() {
+    public float getCooldown(float partialTicks) {
         Player p = WMUtil.Client.getLocalPlayer();
-        return p == null ? 0 : getScaledCooldown(p);
+        return p == null ? 0 : getScaledCooldown(p, partialTicks);
     }
 
 }
