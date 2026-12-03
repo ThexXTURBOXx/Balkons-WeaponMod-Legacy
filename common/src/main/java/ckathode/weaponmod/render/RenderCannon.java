@@ -49,15 +49,14 @@ public class RenderCannon extends WMRenderer<EntityCannon> {
             ms.mulPose(Vector3f.ZP.rotationDegrees(Mth.sin(f2) * f2 * f3 / 10.0f * entitycannon.getRockDirection() / 5.0f));
         VertexConsumer builder = bufs.getBuffer(RenderType.entityCutout(getTextureLocation(entitycannon)));
         float f4 = 1f;
-        if (entitycannon.isSuperPowered() && entitycannon.tickCount % 5 < 2) f4 = 1.5f;
+        if (entitycannon.isSuperPowered() && entitycannon.tickCount % 5 < 2)
+            f4 = entitycannon.getBrightness() * 1.5f;
 
         if (WeaponModConfig.get().legacyCannonModel) {
             ms.scale(-1.0f, -1.0f, 1.0f);
             ms.mulPose(Vector3f.XP.rotationDegrees(180.0f));
             modelLegacy.barrel.xRot = Math.max(-entitycannon.getXRot() / 120.0f, -0.25f);
-            modelLegacy.renderToBuffer(ms, builder, lm, OverlayTexture.NO_OVERLAY,
-                    entitycannon.getBrightness() * f4, entitycannon.getBrightness() * f4,
-                    entitycannon.getBrightness() * f4, 1);
+            modelLegacy.renderToBuffer(ms, builder, lm, OverlayTexture.NO_OVERLAY, f4, f4, f4, 1);
         } else {
             float rot = entitycannon.xRotO + (entitycannon.getXRot() - entitycannon.xRotO) * f1;
             rot = Math.min(rot, 20.0f);
@@ -66,17 +65,13 @@ public class RenderCannon extends WMRenderer<EntityCannon> {
             ms.translate(0.0f, 1.0f, 0.0f);
             ms.mulPose(Vector3f.XP.rotationDegrees(rot));
             ms.translate(0.0f, -1.0f, 0.0f);
-            modelBarrel.renderToBuffer(ms, builder, lm, OverlayTexture.NO_OVERLAY,
-                    entitycannon.getBrightness() * f4, entitycannon.getBrightness() * f4,
-                    entitycannon.getBrightness() * f4, 1);
+            modelBarrel.renderToBuffer(ms, builder, lm, OverlayTexture.NO_OVERLAY, f4, f4, f4, 1);
             ms.popPose();
             float yawRadians = -(float) Math.toRadians(f);
             modelStandard.base1.yRot = yawRadians;
             modelStandard.base2.yRot = yawRadians;
             modelStandard.baseStand.yRot = yawRadians;
-            modelStandard.renderToBuffer(ms, builder, lm, OverlayTexture.NO_OVERLAY,
-                    entitycannon.getBrightness() * f4, entitycannon.getBrightness() * f4,
-                    entitycannon.getBrightness() * f4, 1);
+            modelStandard.renderToBuffer(ms, builder, lm, OverlayTexture.NO_OVERLAY, f4, f4, f4, 1);
         }
 
         ms.popPose();
