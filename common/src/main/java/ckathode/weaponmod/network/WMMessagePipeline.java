@@ -38,13 +38,16 @@ public final class WMMessagePipeline {
 
     public static void init() {
         NetworkManager.registerReceiver(NetworkManager.c2s(), MsgCannonFire.CANNON_FIRE_PACKET_TYPE,
-                MsgCannonFire.STREAM_CODEC, MsgCannonFire::handleServerSide);
+                MsgCannonFire.STREAM_CODEC, MsgCannonFire::handle);
 
         if (Platform.getEnvironment() == Env.CLIENT) {
             NetworkManager.registerReceiver(NetworkManager.s2c(), MsgExplosion.EXPLOSION_PACKET_TYPE,
-                    MsgExplosion.STREAM_CODEC, MsgExplosion::handleClientSide);
+                    MsgExplosion.STREAM_CODEC, MsgExplosion::handle);
+            NetworkManager.registerReceiver(NetworkManager.s2c(), MsgConfig.CONFIG_PACKET_TYPE,
+                    MsgConfig.STREAM_CODEC, MsgConfig::handle);
         } else {
             NetworkManager.registerS2CPayloadType(MsgExplosion.EXPLOSION_PACKET_TYPE, MsgExplosion.STREAM_CODEC);
+            NetworkManager.registerS2CPayloadType(MsgConfig.CONFIG_PACKET_TYPE, MsgConfig.STREAM_CODEC);
         }
     }
 

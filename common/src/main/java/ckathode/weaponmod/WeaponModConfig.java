@@ -1,5 +1,11 @@
 package ckathode.weaponmod;
 
+import ckathode.weaponmod.network.MsgConfig;
+import ckathode.weaponmod.network.MsgConfig.Synced;
+import com.google.gson.TypeAdapter;
+import com.google.gson.stream.JsonReader;
+import com.google.gson.stream.JsonWriter;
+import java.io.IOException;
 import java.lang.annotation.ElementType;
 import java.lang.annotation.Retention;
 import java.lang.annotation.RetentionPolicy;
@@ -10,6 +16,7 @@ import me.shedaniel.autoconfig.AutoConfig;
 import me.shedaniel.autoconfig.ConfigData;
 import me.shedaniel.autoconfig.annotation.Config;
 import me.shedaniel.autoconfig.annotation.ConfigEntry.Category;
+import me.shedaniel.autoconfig.annotation.ConfigEntry.Gui.Excluded;
 import me.shedaniel.autoconfig.annotation.ConfigEntry.Gui.RequiresRestart;
 import me.shedaniel.autoconfig.serializer.JanksonConfigSerializer;
 import me.shedaniel.cloth.clothconfig.shadowed.blue.endless.jankson.Comment;
@@ -23,21 +30,31 @@ import static ckathode.weaponmod.BalkonsWeaponMod.MOD_ID;
 @SuppressWarnings("FieldMayBeFinal")
 public class WeaponModConfig implements ConfigData {
 
+    @Excluded
+    @Category("settings")
+    private static WeaponModConfig syncedConfig;
+
+    @Synced
     @Category("settings")
     @Comment("Whether the cannon should do block damage.")
     public volatile boolean cannonDoesBlockDamage = true;
+    @Synced
     @Category("settings")
     @Comment("Whether dynamite should do block damage.")
     public volatile boolean dynamiteDoesBlockDamage = true;
+    @Synced
     @Category("settings")
     @Comment("Whether the mortar should do block damage.")
     public volatile boolean mortarDoesBlockDamage = true;
+    @Synced
     @Category("settings")
     @Comment("Whether the knife can be thrown.")
     public volatile boolean canThrowKnife = true;
+    @Synced
     @Category("settings")
     @Comment("Whether the spear can be thrown.")
     public volatile boolean canThrowSpear = true;
+    @Synced
     @Category("settings")
     @Comment("Change this to 'false' to allow only the thrower/shooter of the projectile to " +
              "pick the item up. If set to 'true' everyone can pick the item up.")
@@ -57,20 +74,24 @@ public class WeaponModConfig implements ConfigData {
     @Category("settings")
     @Comment("Zombies sometimes hold this mod's weapons when they spawn.")
     public volatile boolean zombiesSpawnWithWeapons = true;
+    @Synced
     @Category("settings")
     @Comment("Keep applicable enchantments and NBT data when a musket or its bayonet breaks.")
     public volatile boolean keepMusketBayonetEnchantments = false;
 
+    @Synced
     @Category("enable")
     @StringBooleanMap
     @Comment("Enable/disable recipes for the different weapons.")
     private volatile Map<String, Boolean> enableSettings = new HashMap<>();
 
+    @Synced
     @Category("reloadTimes")
     @StringIntMap
     @Comment("Change the reload times of the different weapons.")
     private volatile Map<String, Integer> reloadTimeSettings = new HashMap<>();
 
+    @Synced
     @Category("meleeDamages")
     @StringFloatMap
     @RequiresRestart
@@ -78,6 +99,7 @@ public class WeaponModConfig implements ConfigData {
              "(weapon base damage + tool-material damage) multiplied by this value.")
     private volatile Map<String, Float> meleeDamageSettings = new HashMap<>();
 
+    @Synced
     @Category("projectileDamages")
     @StringCommentedFloatMap
     // No comment here: takes precedence over the tooltips in the Gui
@@ -85,44 +107,52 @@ public class WeaponModConfig implements ConfigData {
     //          "Check each property's description for the exact formula.")
     private volatile Map<String, CommentedFloat> projectileDamageSettings = new String2CommentedFloatMap();
 
+    @Synced
     @Category("meleeAttackSpeeds")
     @StringFloatMap
     @RequiresRestart
     @Comment("Multipliers for melee attack speed; values above 1 attack faster.")
     private volatile Map<String, Float> meleeAttackSpeedSettings = new HashMap<>();
 
+    @Synced
     @Category("meleeKnockbacks")
     @StringFloatMap
     @RequiresRestart
     @Comment("Multipliers for melee knockback.")
     private volatile Map<String, Float> meleeKnockbackSettings = new HashMap<>();
 
+    @Synced
     @Category("meleeReaches")
     @StringFloatMap
     @RequiresRestart
     @Comment("Extended melee reach in blocks.")
     private volatile Map<String, Float> meleeReachSettings = new HashMap<>();
 
+    @Synced
     @Category("projectileSpeeds")
     @StringFloatMap
     @Comment("Projectile launch speed.")
     private volatile Map<String, Float> projectileSpeedSettings = new HashMap<>();
 
+    @Synced
     @Category("projectileInaccuracies")
     @StringFloatMap
     @Comment("Projectile spread or deviation.")
     private volatile Map<String, Float> projectileInaccuracySettings = new HashMap<>();
 
+    @Synced
     @Category("explosionSizes")
     @StringFloatMap
     @Comment("Explosion radii for explosive weapons.")
     private volatile Map<String, Float> explosionSizeSettings = new HashMap<>();
 
+    @Synced
     @Category("weaponCooldowns")
     @StringIntMap
     @Comment("Cooldown durations in ticks.")
     private volatile Map<String, Integer> weaponCooldownSettings = new HashMap<>();
 
+    @Synced
     @Category("fireDurations")
     @StringIntMap
     @Comment("Base fire durations in ticks.")
@@ -363,8 +393,23 @@ public class WeaponModConfig implements ConfigData {
         return (duration == null) ? 0 : duration;
     }
 
-    public static WeaponModConfig get() {
+    public static WeaponModConfig getLocalConfig() {
         return AutoConfig.getConfigHolder(WeaponModConfig.class).getConfig();
+    }
+
+    public static WeaponModConfig get() {
+        return syncedConfig != null ? syncedConfig : getLocalConfig();
+    }
+
+    public static void setSyncedConfig(WeaponModConfig syncedConfig) {
+        if (syncedConfig == null) {
+            WeaponModConfig.syncedConfig = null;
+        } else {
+            WeaponModConfig localConfig = getLocalConfig();
+            if (localConfig == null)
+                throw new IllegalStateException("Local config has not been initialized");
+            WeaponModConfig.syncedConfig = syncedConfig;
+        }
     }
 
     public static void init() {
@@ -386,6 +431,21 @@ public class WeaponModConfig implements ConfigData {
                             return new CommentedFloat(((Number) value).floatValue(), "");
                         })
                         .build()));
+
+        MsgConfig.registerTypeAdapter(CommentedFloat.class, new TypeAdapter<CommentedFloat>() {
+            @Override
+            public void write(JsonWriter out, CommentedFloat value) throws IOException {
+                out.value(value.value);
+            }
+
+            @Override
+            public CommentedFloat read(JsonReader in) throws IOException {
+                return new CommentedFloat((float) in.nextDouble(), null);
+            }
+        });
+
+        MsgConfig.registerConfig(MOD_ID,
+                WeaponModConfig::getLocalConfig, WeaponModConfig::new, WeaponModConfig::setSyncedConfig);
     }
 
     public record CommentedFloat(float value, String comment) {

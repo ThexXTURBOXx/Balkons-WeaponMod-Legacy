@@ -4,7 +4,9 @@ import ckathode.weaponmod.entity.EntityCannon;
 import ckathode.weaponmod.item.IItemWeapon;
 import ckathode.weaponmod.item.RangedComponent;
 import ckathode.weaponmod.network.MsgCannonFire;
+import ckathode.weaponmod.network.MsgConfig;
 import ckathode.weaponmod.network.WMMessagePipeline;
+import dev.architectury.event.events.client.ClientPlayerEvent;
 import dev.architectury.event.events.client.ClientTooltipEvent;
 import dev.architectury.event.events.common.TickEvent;
 import dev.architectury.platform.Platform;
@@ -20,6 +22,10 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
 
 public class WMClientEventHandler {
+
+    public static void clearConfigsOnQuit(LocalPlayer player) {
+        MsgConfig.clearClientSideConfigs();
+    }
 
     public static void onPlayerTick(Player player) {
         if (!player.level().isClientSide()) {
@@ -62,6 +68,7 @@ public class WMClientEventHandler {
     public static void init() {
         if (Platform.getEnvironment() != Env.CLIENT) return;
 
+        ClientPlayerEvent.CLIENT_PLAYER_QUIT.register(WMClientEventHandler::clearConfigsOnQuit);
         TickEvent.PLAYER_PRE.register(WMClientEventHandler::onPlayerTick);
         ClientTooltipEvent.ITEM.register(WMClientEventHandler::onTooltip);
     }
