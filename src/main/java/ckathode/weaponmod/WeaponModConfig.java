@@ -1,11 +1,13 @@
 package ckathode.weaponmod;
 
+import ckathode.weaponmod.network.MsgConfig;
 import ckathode.weaponmod.network.MsgConfig.Synced;
-import java.lang.reflect.Field;
-import java.lang.reflect.Modifier;
+import com.google.gson.TypeAdapter;
+import com.google.gson.stream.JsonReader;
+import com.google.gson.stream.JsonWriter;
+import java.io.IOException;
 import java.util.LinkedHashMap;
 import java.util.Map;
-import net.minecraft.network.PacketBuffer;
 import net.minecraftforge.common.ForgeConfigSpec;
 import net.minecraftforge.fml.ModLoadingContext;
 import net.minecraftforge.fml.config.ModConfig;
@@ -58,8 +60,13 @@ public class WeaponModConfig {
     @Synced
     private Map<String, IntSetting> fireDurationSettings;
 
-    public WeaponModConfig() {
-        builder = new ForgeConfigSpec.Builder();
+    // Only required for config syncing
+    WeaponModConfig() {
+        builder = null;
+    }
+
+    public WeaponModConfig(ForgeConfigSpec.Builder builder) {
+        this.builder = builder;
         enableSettings = new LinkedHashMap<>();
         reloadTimeSettings = new LinkedHashMap<>();
         meleeDamageSettings = new LinkedHashMap<>();
@@ -74,31 +81,9 @@ public class WeaponModConfig {
         fireDurationSettings = new LinkedHashMap<>();
     }
 
-    public WeaponModConfig(final WeaponModConfig client, final Map<String, Object> synced) {
-        if (client == null) throw new IllegalArgumentException("Client config must not be null");
-        if (synced == null) throw new IllegalArgumentException("Synced config must not be null");
-        builder = null;
-
-        try {
-            for (Field field : WeaponModConfig.class.getDeclaredFields()) {
-                if (Modifier.isStatic(field.getModifiers()) || Modifier.isFinal(field.getModifiers())) continue;
-                field.setAccessible(true);
-                Object value = field.get(client);
-                if (value instanceof Map) value = new LinkedHashMap<>((Map<?, ?>) value);
-                field.set(this, value);
-            }
-
-            for (Field field : WeaponModConfig.class.getDeclaredFields()) {
-                if (!field.isAnnotationPresent(Synced.class) || !synced.containsKey(field.getName())) continue;
-                field.setAccessible(true);
-                field.set(this, synced.get(field.getName()));
-            }
-        } catch (IllegalAccessException e) {
-            throw new IllegalStateException("Could not apply synced configuration", e);
-        }
-    }
-
     public void loadConfig(ModLoadingContext context) {
+        if (builder == null) return; // Probably temporary synced config - do not sync!
+
         builder.comment("Enable or disable certain weapons (only disables their recipes; they are still obtainable "
                         + "through Creative mode!)")
                 .push("enable");
@@ -202,33 +187,39 @@ public class WeaponModConfig {
     }
 
     static {
-        WMUtil.registerType(IntSetting.class,
-                (buffer, entry, depth) -> {
-                    new PacketBuffer(buffer).writeString(entry.settingName, 32767);
-                    buffer.writeInt(entry.value);
-                },
-                (buffer, depth) -> new IntSetting(
-                        new PacketBuffer(buffer).readString(32767),
-                        buffer.readInt(),
-                        null));
-        WMUtil.registerType(BoolSetting.class,
-                (buffer, entry, depth) -> {
-                    new PacketBuffer(buffer).writeString(entry.settingName, 32767);
-                    buffer.writeBoolean(entry.value);
-                },
-                (buffer, depth) -> new BoolSetting(
-                        new PacketBuffer(buffer).readString(32767),
-                        buffer.readBoolean(),
-                        null));
-        WMUtil.registerType(FloatSetting.class,
-                (buffer, entry, depth) -> {
-                    new PacketBuffer(buffer).writeString(entry.settingName, 32767);
-                    buffer.writeFloat(entry.value);
-                },
-                (buffer, depth) -> new FloatSetting(
-                        new PacketBuffer(buffer).readString(32767),
-                        buffer.readFloat(),
-                        null));
+        MsgConfig.registerTypeAdapter(IntSetting.class, new TypeAdapter<IntSetting>() {
+            @Override
+            public void write(JsonWriter out, IntSetting value) throws IOException {
+                out.value(value.value);
+            }
+
+            @Override
+            public IntSetting read(JsonReader in) throws IOException {
+                return new IntSetting(null, in.nextInt(), null);
+            }
+        });
+        MsgConfig.registerTypeAdapter(BoolSetting.class, new TypeAdapter<BoolSetting>() {
+            @Override
+            public void write(JsonWriter out, BoolSetting value) throws IOException {
+                out.value(value.value);
+            }
+
+            @Override
+            public BoolSetting read(JsonReader in) throws IOException {
+                return new BoolSetting(null, in.nextBoolean(), null);
+            }
+        });
+        MsgConfig.registerTypeAdapter(FloatSetting.class, new TypeAdapter<FloatSetting>() {
+            @Override
+            public void write(JsonWriter out, FloatSetting value) throws IOException {
+                out.value(value.value);
+            }
+
+            @Override
+            public FloatSetting read(JsonReader in) throws IOException {
+                return new FloatSetting(null, (float) in.nextDouble(), null);
+            }
+        });
     }
 
     public void postLoadConfig() {

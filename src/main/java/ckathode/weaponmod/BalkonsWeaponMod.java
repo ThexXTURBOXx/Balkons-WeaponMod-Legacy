@@ -48,6 +48,7 @@ import net.minecraft.util.JsonUtils;
 import net.minecraft.util.ResourceLocation;
 import net.minecraft.world.World;
 import net.minecraftforge.api.distmarker.Dist;
+import net.minecraftforge.common.ForgeConfigSpec;
 import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.common.crafting.CraftingHelper;
 import net.minecraftforge.common.crafting.IConditionSerializer;
@@ -169,8 +170,8 @@ public class BalkonsWeaponMod {
         FMLJavaModLoadingContext.get().getModEventBus().register(this);
         MinecraftForge.EVENT_BUS.register(this);
 
-        modConfig = new WeaponModConfig();
-        MsgConfig.registerConfig(MOD_ID, () -> modConfig, this::setSyncedConfig);
+        modConfig = new WeaponModConfig(new ForgeConfigSpec.Builder());
+        MsgConfig.registerConfig(MOD_ID, () -> modConfig, WeaponModConfig::new, this::setSyncedConfig);
         modConfig.addEnableSetting("spear");
         modConfig.addEnableSetting("halberd");
         modConfig.addEnableSetting("battleaxe");
@@ -310,13 +311,13 @@ public class BalkonsWeaponMod {
         return syncedConfig != null ? syncedConfig : modConfig;
     }
 
-    public void setSyncedConfig(Map<String, Object> syncedConfig) {
+    public void setSyncedConfig(WeaponModConfig syncedConfig) {
         if (syncedConfig == null) {
             this.syncedConfig = null;
         } else {
             if (modConfig == null)
                 throw new IllegalStateException("Local config has not been initialized");
-            this.syncedConfig = new WeaponModConfig(modConfig, syncedConfig);
+            this.syncedConfig = syncedConfig;
         }
     }
 
