@@ -48,15 +48,14 @@ public class RenderCannon extends WMRenderer<EntityCannon> {
             ms.rotate(Vector3f.ZP.rotationDegrees(MathHelper.sin(f2) * f2 * f3 / 10.0f * entitycannon.getRockDirection() / 5.0f));
         IVertexBuilder builder = bufs.getBuffer(RenderType.getEntityCutout(getEntityTexture(entitycannon)));
         float f4 = 1f;
-        if (entitycannon.isSuperPowered() && entitycannon.ticksExisted % 5 < 2) f4 = 1.5f;
+        if (entitycannon.isSuperPowered() && entitycannon.ticksExisted % 5 < 2)
+            f4 = entitycannon.getBrightness() * 1.5f;
 
         if (BalkonsWeaponMod.instance.config().legacyCannonModel.get()) {
             ms.scale(-1.0f, -1.0f, 1.0f);
             ms.rotate(Vector3f.XP.rotationDegrees(180.0f));
             modelLegacy.barrel.rotateAngleX = Math.max(-entitycannon.rotationPitch / 120.0f, -0.25f);
-            modelLegacy.render(ms, builder, lm, OverlayTexture.NO_OVERLAY,
-                    entitycannon.getBrightness() * f4, entitycannon.getBrightness() * f4,
-                    entitycannon.getBrightness() * f4, 1);
+            modelLegacy.render(ms, builder, lm, OverlayTexture.NO_OVERLAY, f4, f4, f4, 1);
         } else {
             float rot = entitycannon.prevRotationPitch +
                         (entitycannon.rotationPitch - entitycannon.prevRotationPitch) * f1;
@@ -66,17 +65,13 @@ public class RenderCannon extends WMRenderer<EntityCannon> {
             ms.translate(0.0f, 1.0f, 0.0f);
             ms.rotate(Vector3f.XP.rotationDegrees(rot));
             ms.translate(0.0f, -1.0f, 0.0f);
-            modelBarrel.render(ms, builder, lm, OverlayTexture.NO_OVERLAY,
-                    entitycannon.getBrightness() * f4, entitycannon.getBrightness() * f4,
-                    entitycannon.getBrightness() * f4, 1);
+            modelBarrel.render(ms, builder, lm, OverlayTexture.NO_OVERLAY, f4, f4, f4, 1);
             ms.pop();
             float yawRadians = -(float) Math.toRadians(f);
             modelStandard.base1.rotateAngleY = yawRadians;
             modelStandard.base2.rotateAngleY = yawRadians;
             modelStandard.baseStand.rotateAngleY = yawRadians;
-            modelStandard.render(ms, builder, lm, OverlayTexture.NO_OVERLAY,
-                    entitycannon.getBrightness() * f4, entitycannon.getBrightness() * f4,
-                    entitycannon.getBrightness() * f4, 1);
+            modelStandard.render(ms, builder, lm, OverlayTexture.NO_OVERLAY, f4, f4, f4, 1);
         }
 
         ms.pop();
