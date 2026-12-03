@@ -225,7 +225,7 @@ public class BalkonsWeaponMod {
         modConfig.addProjectileDamageSetting("dynamite", 1,
                 "Direct damage dealt by dynamite on entity hit.");
         modConfig.addProjectileDamageSetting("cannon", 30,
-                "Direct damage dealt by cannonballs.");
+                "Direct damage dealt by cannon balls.");
         modConfig.addProjectileSpeedSetting("musket", 5);
         modConfig.addProjectileSpeedSetting("crossbow", 5);
         modConfig.addProjectileSpeedSetting("blowgun", 1.5f);
