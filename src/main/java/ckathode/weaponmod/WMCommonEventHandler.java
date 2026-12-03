@@ -26,22 +26,21 @@ public class WMCommonEventHandler {
     @SubscribeEvent
     public void initPlayerWeaponData(EntityEvent.EntityConstructing event) {
         Entity entity = event.getEntity();
-        if (entity instanceof PlayerEntity) {
-            PlayerWeaponData.initPlayerWeaponData((PlayerEntity) entity);
-        }
+        if (!(entity instanceof PlayerEntity)) return;
+
+        PlayerWeaponData.initPlayerWeaponData((PlayerEntity) entity);
     }
 
     @SubscribeEvent
-    public void onPlayerLoggedIn(PlayerEvent.PlayerLoggedInEvent event) {
-        PlayerEntity p = event.getPlayer();
-        if (p instanceof ServerPlayerEntity) {
-            MsgConfig.syncRegisteredConfigs(BalkonsWeaponMod.instance.messagePipeline, (ServerPlayerEntity) p);
-            BalkonsWeaponMod.modLog.info("Synced configs to {}", p.getScoreboardName());
-        }
+    public void syncConfigsOnLogin(PlayerEvent.PlayerLoggedInEvent event) {
+        PlayerEntity player = event.getPlayer();
+        if (!(player instanceof ServerPlayerEntity)) return;
+
+        MsgConfig.syncAllRegisteredConfigs((ServerPlayerEntity) player);
     }
 
     @SubscribeEvent
-    public void onClientDisconnected(WorldEvent.Unload event) {
+    public void clearConfigsOnQuit(WorldEvent.Unload event) {
         if (!event.getWorld().isRemote()) return;
 
         ClientPlayNetHandler connection = Minecraft.getInstance().getConnection();
@@ -51,7 +50,7 @@ public class WMCommonEventHandler {
     }
 
     @SubscribeEvent
-    public void onEntityAttack(LivingAttackEvent event) {
+    public void applyFireFromFirerod(LivingAttackEvent event) {
         Entity source = event.getSource().getTrueSource();
         if (!(source instanceof LivingEntity)) return;
         if (source instanceof PlayerEntity) return; // Already handled in MeleeCompFirerod
@@ -65,7 +64,7 @@ public class WMCommonEventHandler {
     }
 
     @SubscribeEvent
-    public void onEntitySpawn(LivingSpawnEvent.SpecialSpawn event) {
+    public void equipZombies(LivingSpawnEvent.SpecialSpawn event) {
         WMMobEquipment.equipZombies(event.getEntityLiving(), event.getWorld());
     }
 

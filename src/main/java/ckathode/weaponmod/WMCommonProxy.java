@@ -13,11 +13,15 @@ public class WMCommonProxy {
     }
 
     public void registerPackets(WMMessagePipeline pipeline) {
-        pipeline.registerPacket(MsgCannonFire.class);
-        pipeline.registerPacket(MsgExplosion.class);
-        pipeline.registerPacket(MsgConfig.class);
+        pipeline.registerPacket(0, MsgCannonFire.class,
+                MsgCannonFire::write, MsgCannonFire::read, MsgCannonFire::handle);
+        pipeline.registerPacket(1, MsgExplosion.class,
+                MsgExplosion::write, MsgExplosion::read, MsgExplosion::handle);
+        pipeline.registerPacket(2, MsgConfig.class,
+                MsgConfig::write, MsgConfig::read, MsgConfig::handle);
     }
 
     public void registerRenderersEntity() {
     }
+
 }
