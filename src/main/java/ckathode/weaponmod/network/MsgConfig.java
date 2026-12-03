@@ -154,8 +154,8 @@ public class MsgConfig implements WMMessage {
     }
 
     public static void write(MsgConfig msg, PacketBuffer buf) {
-        buf.writeString(msg.modId);
-        buf.writeString(GSON_BUILDER.create().toJson(msg.config));
+        buf.writeString(msg.modId, 32767);
+        buf.writeString(GSON_BUILDER.create().toJson(msg.config), 32767);
     }
 
     @SuppressWarnings("unchecked")
