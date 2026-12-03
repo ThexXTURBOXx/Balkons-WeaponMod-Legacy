@@ -24,13 +24,21 @@ import net.minecraft.world.level.storage.loot.LootDataManager;
 
 public class WMCommonEventHandler {
 
-    public static void constructEntity(Entity entity) {
-        if (entity instanceof Player player) {
-            PlayerWeaponData.initPlayerWeaponData(player);
-        }
+    public static void initPlayerWeaponData(Entity entity) {
+        if (!(entity instanceof Player player)) return;
+
+        PlayerWeaponData.initPlayerWeaponData(player);
     }
 
-    public static EventResult onEntityAttack(LivingEntity entity, DamageSource damageSource, float amount) {
+    public static void syncConfigsOnLogin(ServerPlayer player) {
+        MsgConfig.queueSyncAllRegisteredConfigs(player);
+    }
+
+    public static void syncPendingConfigs(MinecraftServer server) {
+        MsgConfig.syncAllPendingConfigs(server);
+    }
+
+    public static EventResult applyFireFromFirerod(LivingEntity entity, DamageSource damageSource, float amount) {
         Entity source = damageSource.getEntity();
         if (!(source instanceof LivingEntity living)) return EventResult.pass();
 
@@ -64,24 +72,16 @@ public class WMCommonEventHandler {
         return EventResult.pass();
     }
 
-    public static void onPlayerLoggedIn(ServerPlayer player) {
-        MsgConfig.queueSyncRegisteredConfigs(player);
-    }
-
-    public static void syncPendingConfigs(MinecraftServer server) {
-        MsgConfig.syncPendingConfigs(server);
-    }
-
     public static void registerLootTableAdditions(LootDataManager lootDataManager, ResourceLocation id,
                                                   LootEvent.LootTableModificationContext context, boolean builtIn) {
         WMLootTables.registerLootTableAdditions(id, context, builtIn);
     }
 
     public static void init() {
-        EntityEvent.LIVING_HURT.register(WMCommonEventHandler::cancelBlockingOfRangedWeapons);
-        EntityEvent.LIVING_HURT.register(WMCommonEventHandler::onEntityAttack);
-        PlayerEvent.PLAYER_JOIN.register(WMCommonEventHandler::onPlayerLoggedIn);
+        PlayerEvent.PLAYER_JOIN.register(WMCommonEventHandler::syncConfigsOnLogin);
         TickEvent.SERVER_PRE.register(WMCommonEventHandler::syncPendingConfigs);
+        EntityEvent.LIVING_HURT.register(WMCommonEventHandler::applyFireFromFirerod);
+        EntityEvent.LIVING_HURT.register(WMCommonEventHandler::cancelBlockingOfRangedWeapons);
         LootEvent.MODIFY_LOOT_TABLE.register(WMCommonEventHandler::registerLootTableAdditions);
     }
 
