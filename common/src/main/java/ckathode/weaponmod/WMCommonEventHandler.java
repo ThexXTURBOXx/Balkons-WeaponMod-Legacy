@@ -54,6 +54,8 @@ public class WMCommonEventHandler {
     }
 
     public static EventResult cancelBlockingOfRangedWeapons(LivingEntity entity, DamageSource source, float amount) {
+        if (!WeaponModConfig.get().cancelReloadOnDamage) return EventResult.pass();
+
         ItemStack stack = entity.getUseItem();
         Item item = stack.isEmpty() ? null : stack.getItem();
         if (Float.isFinite(amount) && amount <= 0) return EventResult.pass();
