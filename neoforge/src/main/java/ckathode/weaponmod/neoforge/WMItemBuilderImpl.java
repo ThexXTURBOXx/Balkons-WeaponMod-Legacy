@@ -1,5 +1,6 @@
 package ckathode.weaponmod.neoforge;
 
+import ckathode.weaponmod.WeaponModConfig;
 import ckathode.weaponmod.entity.projectile.dispense.WMDispenserExtension;
 import ckathode.weaponmod.item.DartType;
 import ckathode.weaponmod.item.ItemBlowgunDart;
@@ -41,7 +42,8 @@ public class WMItemBuilderImpl {
             @Override
             public boolean canPerformAction(@NotNull ItemStack stack, @NotNull ItemAbility itemAbility) {
                 if (itemAbility == ItemAbilities.SHIELD_BLOCK) {
-                    if (stack.getItem() instanceof ItemBlowgunDart) return true;
+                    if (WeaponModConfig.get().damageBlockingWeapons &&
+                        stack.getItem() instanceof ItemBlowgunDart) return true;
                 }
                 return super.canPerformAction(stack, itemAbility);
             }
@@ -53,7 +55,8 @@ public class WMItemBuilderImpl {
             @Override
             public boolean canPerformAction(@NotNull ItemStack stack, @NotNull ItemAbility itemAbility) {
                 if (itemAbility == ItemAbilities.SHIELD_BLOCK) {
-                    if (stack.getItem() instanceof ItemCannon) return true;
+                    if (WeaponModConfig.get().damageBlockingWeapons &&
+                        stack.getItem() instanceof ItemCannon) return true;
                 }
                 return super.canPerformAction(stack, itemAbility);
             }
@@ -65,7 +68,8 @@ public class WMItemBuilderImpl {
             @Override
             public boolean canPerformAction(@NotNull ItemStack stack, @NotNull ItemAbility itemAbility) {
                 if (itemAbility == ItemAbilities.SHIELD_BLOCK) {
-                    if (stack.getItem() instanceof ItemDummy) return true;
+                    if (WeaponModConfig.get().damageBlockingWeapons &&
+                        stack.getItem() instanceof ItemDummy) return true;
                 }
                 return super.canPerformAction(stack, itemAbility);
             }
@@ -77,7 +81,8 @@ public class WMItemBuilderImpl {
             @Override
             public boolean canPerformAction(@NotNull ItemStack stack, @NotNull ItemAbility itemAbility) {
                 if (itemAbility == ItemAbilities.SHIELD_BLOCK) {
-                    if (stack.getItem() instanceof ItemDynamite) return true;
+                    if (WeaponModConfig.get().damageBlockingWeapons &&
+                        stack.getItem() instanceof ItemDynamite) return true;
                 }
                 return super.canPerformAction(stack, itemAbility);
             }
@@ -95,7 +100,8 @@ public class WMItemBuilderImpl {
             @Override
             public boolean canPerformAction(@NotNull ItemStack stack, @NotNull ItemAbility itemAbility) {
                 if (itemAbility == ItemAbilities.SHIELD_BLOCK) {
-                    if (stack.getItem() instanceof ItemFlail) return true;
+                    if (WeaponModConfig.get().damageBlockingWeapons &&
+                        stack.getItem() instanceof ItemFlail) return true;
                 }
                 return super.canPerformAction(stack, itemAbility);
             }
@@ -107,7 +113,8 @@ public class WMItemBuilderImpl {
             @Override
             public boolean canPerformAction(@NotNull ItemStack stack, @NotNull ItemAbility itemAbility) {
                 if (itemAbility == ItemAbilities.SHIELD_BLOCK) {
-                    if (stack.getItem() instanceof ItemJavelin) return true;
+                    if (WeaponModConfig.get().damageBlockingWeapons &&
+                        stack.getItem() instanceof ItemJavelin) return true;
                 }
                 return super.canPerformAction(stack, itemAbility);
             }
@@ -125,7 +132,8 @@ public class WMItemBuilderImpl {
             @Override
             public boolean canPerformAction(@NotNull ItemStack stack, @NotNull ItemAbility itemAbility) {
                 if (itemAbility == ItemAbilities.SHIELD_BLOCK) {
-                    if (stack.getItem() instanceof ItemMelee) return true;
+                    if (WeaponModConfig.get().damageBlockingWeapons &&
+                        stack.getItem() instanceof ItemMelee) return true;
                 }
                 return super.canPerformAction(stack, itemAbility);
             }
@@ -143,7 +151,8 @@ public class WMItemBuilderImpl {
             @Override
             public boolean canPerformAction(@NotNull ItemStack stack, @NotNull ItemAbility itemAbility) {
                 if (itemAbility == ItemAbilities.SHIELD_BLOCK) {
-                    if (stack.getItem() instanceof ItemMelee) return true;
+                    if (WeaponModConfig.get().damageBlockingWeapons &&
+                        stack.getItem() instanceof ItemMelee) return true;
                 }
                 return super.canPerformAction(stack, itemAbility);
             }
@@ -162,7 +171,8 @@ public class WMItemBuilderImpl {
             @Override
             public boolean canPerformAction(@NotNull ItemStack stack, @NotNull ItemAbility itemAbility) {
                 if (itemAbility == ItemAbilities.SHIELD_BLOCK) {
-                    if (stack.getItem() instanceof ItemMusket) return true;
+                    if (WeaponModConfig.get().damageBlockingWeapons &&
+                        stack.getItem() instanceof ItemMusket) return true;
                 }
                 return super.canPerformAction(stack, itemAbility);
             }
@@ -181,7 +191,8 @@ public class WMItemBuilderImpl {
             @Override
             public boolean canPerformAction(@NotNull ItemStack stack, @NotNull ItemAbility itemAbility) {
                 if (itemAbility == ItemAbilities.SHIELD_BLOCK) {
-                    if (stack.getItem() instanceof ItemShooter) return true;
+                    if (WeaponModConfig.get().damageBlockingWeapons &&
+                        stack.getItem() instanceof ItemShooter) return true;
                 }
                 return super.canPerformAction(stack, itemAbility);
             }
@@ -200,7 +211,8 @@ public class WMItemBuilderImpl {
             @Override
             public boolean canPerformAction(@NotNull ItemStack stack, @NotNull ItemAbility itemAbility) {
                 if (itemAbility == ItemAbilities.SHIELD_BLOCK) {
-                    if (stack.getItem() instanceof ItemShooter) return true;
+                    if (WeaponModConfig.get().damageBlockingWeapons &&
+                        stack.getItem() instanceof ItemShooter) return true;
                 }
                 return super.canPerformAction(stack, itemAbility);
             }
@@ -212,7 +224,8 @@ public class WMItemBuilderImpl {
             @Override
             public boolean canPerformAction(@NotNull ItemStack stack, @NotNull ItemAbility itemAbility) {
                 if (itemAbility == ItemAbilities.SHIELD_BLOCK) {
-                    if (stack.getItem() instanceof WMItem) return true;
+                    if (WeaponModConfig.get().damageBlockingWeapons &&
+                        stack.getItem() instanceof WMItem) return true;
                 }
                 return super.canPerformAction(stack, itemAbility);
             }
@@ -224,7 +237,8 @@ public class WMItemBuilderImpl {
             @Override
             public boolean canPerformAction(@NotNull ItemStack stack, @NotNull ItemAbility itemAbility) {
                 if (itemAbility == ItemAbilities.SHIELD_BLOCK) {
-                    if (stack.getItem() instanceof WMItem) return true;
+                    if (WeaponModConfig.get().damageBlockingWeapons &&
+                        stack.getItem() instanceof WMItem) return true;
                 }
                 return super.canPerformAction(stack, itemAbility);
             }

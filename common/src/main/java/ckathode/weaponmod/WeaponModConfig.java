@@ -78,6 +78,15 @@ public class WeaponModConfig implements ConfigData {
     @Category("settings")
     @Comment("Keep applicable enchantments and NBT data when a musket or its bayonet breaks.")
     public volatile boolean keepMusketBayonetEnchantments = false;
+    @Synced
+    @Category("settings")
+    @Comment("Damages weapons when they block projectiles (also applies to reloading weapons).")
+    public volatile boolean damageBlockingWeapons = true;
+    @Synced
+    @Category("settings")
+    @Comment("Cancel weapon reload when the player takes damage (if this is disabled, weapons such as the " +
+             "battleaxe will be able to block arrows as a side-effect).")
+    public volatile boolean cancelReloadOnDamage = true;
 
     @Synced
     @Category("enable")
