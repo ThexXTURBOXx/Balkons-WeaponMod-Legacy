@@ -2,14 +2,15 @@ package ckathode.weaponmod;
 
 import ckathode.weaponmod.network.MsgConfig;
 import ckathode.weaponmod.network.MsgConfig.Synced;
+import com.google.gson.TypeAdapter;
+import com.google.gson.stream.JsonReader;
+import com.google.gson.stream.JsonWriter;
+import java.io.IOException;
 import java.lang.annotation.ElementType;
 import java.lang.annotation.Retention;
 import java.lang.annotation.RetentionPolicy;
 import java.lang.annotation.Target;
-import java.lang.reflect.Field;
-import java.lang.reflect.Modifier;
 import java.util.HashMap;
-import java.util.LinkedHashMap;
 import java.util.Map;
 import me.shedaniel.autoconfig.AutoConfig;
 import me.shedaniel.autoconfig.ConfigData;
@@ -284,29 +285,6 @@ public class WeaponModConfig implements ConfigData {
         addFireDurationSetting("firerod", 12);
     }
 
-    private WeaponModConfig(final WeaponModConfig client, final Map<String, Object> synced) {
-        if (client == null) throw new IllegalArgumentException("Client config must not be null");
-        if (synced == null) throw new IllegalArgumentException("Synced config must not be null");
-
-        try {
-            for (Field field : WeaponModConfig.class.getDeclaredFields()) {
-                if (Modifier.isStatic(field.getModifiers()) || Modifier.isFinal(field.getModifiers())) continue;
-                field.setAccessible(true);
-                Object value = field.get(client);
-                if (value instanceof Map<?, ?> map) value = new LinkedHashMap<>(map);
-                field.set(this, value);
-            }
-
-            for (Field field : WeaponModConfig.class.getDeclaredFields()) {
-                if (!field.isAnnotationPresent(Synced.class) || !synced.containsKey(field.getName())) continue;
-                field.setAccessible(true);
-                field.set(this, synced.get(field.getName()));
-            }
-        } catch (IllegalAccessException e) {
-            throw new IllegalStateException("Could not apply synced configuration", e);
-        }
-    }
-
     private void addEnableSetting(String weapon) {
         enableSettings.put(weapon, true);
     }
@@ -423,14 +401,14 @@ public class WeaponModConfig implements ConfigData {
         return syncedConfig != null ? syncedConfig : getLocalConfig();
     }
 
-    public static void setSyncedConfig(Map<String, Object> syncedConfig) {
+    public static void setSyncedConfig(WeaponModConfig syncedConfig) {
         if (syncedConfig == null) {
             WeaponModConfig.syncedConfig = null;
         } else {
             WeaponModConfig localConfig = getLocalConfig();
             if (localConfig == null)
                 throw new IllegalStateException("Local config has not been initialized");
-            WeaponModConfig.syncedConfig = new WeaponModConfig(localConfig, syncedConfig);
+            WeaponModConfig.syncedConfig = syncedConfig;
         }
     }
 
@@ -454,11 +432,20 @@ public class WeaponModConfig implements ConfigData {
                         })
                         .build()));
 
-        WMUtil.registerType(CommentedFloat.class,
-                (buffer, entry, depth) -> buffer.writeFloat(entry.value),
-                (buffer, depth) -> new CommentedFloat(buffer.readFloat(), null));
+        MsgConfig.registerTypeAdapter(CommentedFloat.class, new TypeAdapter<CommentedFloat>() {
+            @Override
+            public void write(JsonWriter out, CommentedFloat value) throws IOException {
+                out.value(value.value);
+            }
 
-        MsgConfig.registerConfig(MOD_ID, WeaponModConfig::getLocalConfig, WeaponModConfig::setSyncedConfig);
+            @Override
+            public CommentedFloat read(JsonReader in) throws IOException {
+                return new CommentedFloat((float) in.nextDouble(), null);
+            }
+        });
+
+        MsgConfig.registerConfig(MOD_ID,
+                WeaponModConfig::getLocalConfig, WeaponModConfig::new, WeaponModConfig::setSyncedConfig);
     }
 
     public record CommentedFloat(float value, String comment) {

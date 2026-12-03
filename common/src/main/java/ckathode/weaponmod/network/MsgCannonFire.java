@@ -1,51 +1,42 @@
 package ckathode.weaponmod.network;
 
-import ckathode.weaponmod.WMUtil.EffectiveSide;
 import ckathode.weaponmod.entity.EntityCannon;
 import dev.architectury.networking.NetworkManager;
-import io.netty.buffer.ByteBuf;
+import dev.architectury.utils.Env;
 import java.util.function.Supplier;
+import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
 
-public class MsgCannonFire implements WMMessage<MsgCannonFire> {
+public class MsgCannonFire implements WMMessage {
 
-    private int cannonEntityID;
-
-    public MsgCannonFire() {
-        // Needed for WMMessagePipeline instantiation
-    }
+    private final int cannonEntityID;
 
     public MsgCannonFire(EntityCannon entity) {
-        cannonEntityID = entity.getId();
+        this(entity.getId());
     }
 
-    @Override
-    public void decode(ByteBuf buf) {
-        cannonEntityID = buf.readInt();
+    public MsgCannonFire(int cannonEntityID) {
+        this.cannonEntityID = cannonEntityID;
     }
 
-    @Override
-    public void encode(ByteBuf buf) {
-        buf.writeInt(cannonEntityID);
+    public static MsgCannonFire read(FriendlyByteBuf buf) {
+        int cannonEntityID = buf.readInt();
+        return new MsgCannonFire(cannonEntityID);
     }
 
-    @Override
-    public boolean shouldHandle(EffectiveSide effectiveSide) {
-        return effectiveSide == EffectiveSide.SERVER;
+    public static void write(MsgCannonFire msg, FriendlyByteBuf buf) {
+        buf.writeInt(msg.cannonEntityID);
     }
 
-    @Override
-    public void handleClientSide(MsgCannonFire msg, Supplier<NetworkManager.PacketContext> ctx) {
-    }
+    public static void handle(MsgCannonFire msg, Supplier<NetworkManager.PacketContext> ctx) {
+        if (ctx.get().getEnvironment() != Env.SERVER) return;
 
-    @Override
-    public void handleServerSide(MsgCannonFire msg, Supplier<NetworkManager.PacketContext> ctx) {
         ctx.get().queue(() -> {
             Player player = ctx.get().getPlayer();
             if (player == null) return;
 
-            Entity entity = player.level.getEntity(cannonEntityID);
+            Entity entity = player.level.getEntity(msg.cannonEntityID);
             if (entity instanceof EntityCannon cannon) {
                 cannon.fireCannon();
             }
