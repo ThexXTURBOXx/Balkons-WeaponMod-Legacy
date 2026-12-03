@@ -20,7 +20,7 @@ public abstract class EntityMixin {
     )
     public void constructEntity(EntityType<?> entityType, Level level, CallbackInfo ci,
                                 @Local SynchedEntityData.Builder synchedentitydata$builder) {
-        WMCommonEventHandler.constructEntity((Entity) (Object) this, synchedentitydata$builder);
+        WMCommonEventHandler.initPlayerWeaponData((Entity) (Object) this, synchedentitydata$builder);
     }
 
 }

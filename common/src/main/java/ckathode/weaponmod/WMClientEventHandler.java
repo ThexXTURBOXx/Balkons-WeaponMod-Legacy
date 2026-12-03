@@ -6,9 +6,11 @@ import ckathode.weaponmod.item.IExtendedReachItem;
 import ckathode.weaponmod.item.IItemWeapon;
 import ckathode.weaponmod.item.RangedComponent;
 import ckathode.weaponmod.network.MsgCannonFire;
+import ckathode.weaponmod.network.MsgConfig;
 import ckathode.weaponmod.network.WMMessagePipeline;
 import com.mojang.blaze3d.platform.InputConstants;
 import dev.architectury.event.EventResult;
+import dev.architectury.event.events.client.ClientPlayerEvent;
 import dev.architectury.event.events.client.ClientRawInputEvent;
 import dev.architectury.event.events.common.TickEvent;
 import dev.architectury.platform.Platform;
@@ -62,6 +64,10 @@ public class WMClientEventHandler {
         return EventResult.pass();
     }
 
+    public static void clearConfigsOnQuit(LocalPlayer player) {
+        MsgConfig.clearClientSideConfigs();
+    }
+
     public static void onPlayerTick(Player player) {
         if (!player.level().isClientSide()) {
             return;
@@ -96,8 +102,9 @@ public class WMClientEventHandler {
     public static void init() {
         if (Platform.getEnvironment() != Env.CLIENT) return;
 
-        TickEvent.PLAYER_PRE.register(WMClientEventHandler::onPlayerTick);
         ClientRawInputEvent.MOUSE_CLICKED_PRE.register(WMClientEventHandler::onMouseClick);
+        ClientPlayerEvent.CLIENT_PLAYER_QUIT.register(WMClientEventHandler::clearConfigsOnQuit);
+        TickEvent.PLAYER_PRE.register(WMClientEventHandler::onPlayerTick);
     }
 
 }
