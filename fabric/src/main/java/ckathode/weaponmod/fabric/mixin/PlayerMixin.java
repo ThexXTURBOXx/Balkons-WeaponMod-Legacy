@@ -1,5 +1,6 @@
 package ckathode.weaponmod.fabric.mixin;
 
+import ckathode.weaponmod.WeaponModConfig;
 import ckathode.weaponmod.item.IItemWeapon;
 import ckathode.weaponmod.item.ItemMelee;
 import ckathode.weaponmod.item.ItemShooter;
@@ -23,6 +24,8 @@ public class PlayerMixin {
 
     @Inject(method = "hurtCurrentlyUsedShield", at = @At(value = "HEAD"))
     public void isShield(float damageAmount, CallbackInfo ci) {
+        if (!WeaponModConfig.get().damageBlockingWeapons) return;
+
         Player player = (Player) (Object) this;
         ItemStack useItemStack = player.getUseItem();
         Item useItem = useItemStack.getItem();

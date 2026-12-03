@@ -1,5 +1,6 @@
 package ckathode.weaponmod.forge;
 
+import ckathode.weaponmod.WeaponModConfig;
 import ckathode.weaponmod.item.DartType;
 import ckathode.weaponmod.item.ItemBlowgunDart;
 import ckathode.weaponmod.item.ItemCannon;
@@ -28,8 +29,9 @@ public class WMItemBuilderImpl {
         return new ItemBlowgunDart(dartType) {
             @Override
             public boolean isShield(ItemStack stack, @Nullable LivingEntity entity) {
-                if (entity != null && entity.getUseItem() == stack && stack.getItem() instanceof ItemBlowgunDart &&
-                    entity.isBlocking())
+                if (WeaponModConfig.get().damageBlockingWeapons &&
+                    entity != null && entity.getUseItem() == stack &&
+                    stack.getItem() instanceof ItemBlowgunDart && entity.isBlocking())
                     return true;
                 return super.isShield(stack, entity);
             }
@@ -40,8 +42,9 @@ public class WMItemBuilderImpl {
         return new ItemCannon() {
             @Override
             public boolean isShield(ItemStack stack, @Nullable LivingEntity entity) {
-                if (entity != null && entity.getUseItem() == stack && stack.getItem() instanceof ItemCannon &&
-                    entity.isBlocking())
+                if (WeaponModConfig.get().damageBlockingWeapons &&
+                    entity != null && entity.getUseItem() == stack &&
+                    stack.getItem() instanceof ItemCannon && entity.isBlocking())
                     return true;
                 return super.isShield(stack, entity);
             }
@@ -52,8 +55,9 @@ public class WMItemBuilderImpl {
         return new ItemDummy() {
             @Override
             public boolean isShield(ItemStack stack, @Nullable LivingEntity entity) {
-                if (entity != null && entity.getUseItem() == stack && stack.getItem() instanceof ItemDummy &&
-                    entity.isBlocking())
+                if (WeaponModConfig.get().damageBlockingWeapons &&
+                    entity != null && entity.getUseItem() == stack &&
+                    stack.getItem() instanceof ItemDummy && entity.isBlocking())
                     return true;
                 return super.isShield(stack, entity);
             }
@@ -64,8 +68,9 @@ public class WMItemBuilderImpl {
         return new ItemDynamite() {
             @Override
             public boolean isShield(ItemStack stack, @Nullable LivingEntity entity) {
-                if (entity != null && entity.getUseItem() == stack && stack.getItem() instanceof ItemDynamite &&
-                    entity.isBlocking())
+                if (WeaponModConfig.get().damageBlockingWeapons &&
+                    entity != null && entity.getUseItem() == stack &&
+                    stack.getItem() instanceof ItemDynamite && entity.isBlocking())
                     return true;
                 return super.isShield(stack, entity);
             }
@@ -87,8 +92,9 @@ public class WMItemBuilderImpl {
 
             @Override
             public boolean isShield(ItemStack stack, @Nullable LivingEntity entity) {
-                if (entity != null && entity.getUseItem() == stack && stack.getItem() instanceof ItemFlail &&
-                    entity.isBlocking())
+                if (WeaponModConfig.get().damageBlockingWeapons &&
+                    entity != null && entity.getUseItem() == stack &&
+                    stack.getItem() instanceof ItemFlail && entity.isBlocking())
                     return true;
                 return super.isShield(stack, entity);
             }
@@ -99,8 +105,9 @@ public class WMItemBuilderImpl {
         return new ItemJavelin() {
             @Override
             public boolean isShield(ItemStack stack, @Nullable LivingEntity entity) {
-                if (entity != null && entity.getUseItem() == stack && stack.getItem() instanceof ItemJavelin &&
-                    entity.isBlocking())
+                if (WeaponModConfig.get().damageBlockingWeapons &&
+                    entity != null && entity.getUseItem() == stack &&
+                    stack.getItem() instanceof ItemJavelin && entity.isBlocking())
                     return true;
                 return super.isShield(stack, entity);
             }
@@ -122,8 +129,9 @@ public class WMItemBuilderImpl {
 
             @Override
             public boolean isShield(ItemStack stack, @Nullable LivingEntity entity) {
-                if (entity != null && entity.getUseItem() == stack && stack.getItem() instanceof ItemMelee &&
-                    entity.isBlocking())
+                if (WeaponModConfig.get().damageBlockingWeapons &&
+                    entity != null && entity.getUseItem() == stack &&
+                    stack.getItem() instanceof ItemMelee && entity.isBlocking())
                     return true;
                 return super.isShield(stack, entity);
             }
@@ -145,8 +153,9 @@ public class WMItemBuilderImpl {
 
             @Override
             public boolean isShield(ItemStack stack, @Nullable LivingEntity entity) {
-                if (entity != null && entity.getUseItem() == stack && stack.getItem() instanceof ItemMelee &&
-                    entity.isBlocking())
+                if (WeaponModConfig.get().damageBlockingWeapons &&
+                    entity != null && entity.getUseItem() == stack &&
+                    stack.getItem() instanceof ItemMelee && entity.isBlocking())
                     return true;
                 return super.isShield(stack, entity);
             }
@@ -168,8 +177,9 @@ public class WMItemBuilderImpl {
 
             @Override
             public boolean isShield(ItemStack stack, @Nullable LivingEntity entity) {
-                if (entity != null && entity.getUseItem() == stack && stack.getItem() instanceof ItemMusket &&
-                    entity.isBlocking())
+                if (WeaponModConfig.get().damageBlockingWeapons &&
+                    entity != null && entity.getUseItem() == stack &&
+                    stack.getItem() instanceof ItemMusket && entity.isBlocking())
                     return true;
                 return super.isShield(stack, entity);
             }
@@ -191,8 +201,9 @@ public class WMItemBuilderImpl {
 
             @Override
             public boolean isShield(ItemStack stack, @Nullable LivingEntity entity) {
-                if (entity != null && entity.getUseItem() == stack && stack.getItem() instanceof ItemShooter &&
-                    entity.isBlocking())
+                if (WeaponModConfig.get().damageBlockingWeapons &&
+                    entity != null && entity.getUseItem() == stack &&
+                    stack.getItem() instanceof ItemShooter && entity.isBlocking())
                     return true;
                 return super.isShield(stack, entity);
             }
@@ -215,8 +226,9 @@ public class WMItemBuilderImpl {
 
             @Override
             public boolean isShield(ItemStack stack, @Nullable LivingEntity entity) {
-                if (entity != null && entity.getUseItem() == stack && stack.getItem() instanceof ItemShooter &&
-                    entity.isBlocking())
+                if (WeaponModConfig.get().damageBlockingWeapons &&
+                    entity != null && entity.getUseItem() == stack &&
+                    stack.getItem() instanceof ItemShooter && entity.isBlocking())
                     return true;
                 return super.isShield(stack, entity);
             }
@@ -227,8 +239,9 @@ public class WMItemBuilderImpl {
         return new WMItem() {
             @Override
             public boolean isShield(ItemStack stack, @Nullable LivingEntity entity) {
-                if (entity != null && entity.getUseItem() == stack && stack.getItem() instanceof WMItem &&
-                    entity.isBlocking())
+                if (WeaponModConfig.get().damageBlockingWeapons &&
+                    entity != null && entity.getUseItem() == stack &&
+                    stack.getItem() instanceof WMItem && entity.isBlocking())
                     return true;
                 return super.isShield(stack, entity);
             }
@@ -239,8 +252,9 @@ public class WMItemBuilderImpl {
         return new WMItem(properties) {
             @Override
             public boolean isShield(ItemStack stack, @Nullable LivingEntity entity) {
-                if (entity != null && entity.getUseItem() == stack && stack.getItem() instanceof WMItem &&
-                    entity.isBlocking())
+                if (WeaponModConfig.get().damageBlockingWeapons &&
+                    entity != null && entity.getUseItem() == stack &&
+                    stack.getItem() instanceof WMItem && entity.isBlocking())
                     return true;
                 return super.isShield(stack, entity);
             }
