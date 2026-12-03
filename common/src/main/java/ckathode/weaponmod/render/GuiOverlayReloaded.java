@@ -88,6 +88,7 @@ public class GuiOverlayReloaded {
         RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, partialHeight);
         guiGraphics.blit(WeaponModResources.Gui.OVERLAY, x0, y0 - height - 1, 0,
                 tx, offset + 23 - height, width, 1, 256, 256);
+        RenderSystem.setShaderColor(1.0f, 1.0f, 1.0f, 1.0f);
         guiGraphics.pose().popPose();
     }
 
