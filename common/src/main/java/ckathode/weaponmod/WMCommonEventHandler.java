@@ -1,12 +1,17 @@
 package ckathode.weaponmod;
 
 import ckathode.weaponmod.item.IItemWeapon;
+import ckathode.weaponmod.network.MsgConfig;
 import dev.architectury.event.EventResult;
 import dev.architectury.event.events.common.EntityEvent;
 import dev.architectury.event.events.common.LootEvent;
+import dev.architectury.event.events.common.PlayerEvent;
+import dev.architectury.event.events.common.TickEvent;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.effect.MobEffects;
@@ -18,6 +23,14 @@ import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.storage.loot.LootTable;
 
 public class WMCommonEventHandler {
+
+    public static void syncConfigsOnLogin(ServerPlayer player) {
+        MsgConfig.queueSyncAllRegisteredConfigs(player);
+    }
+
+    public static void syncPendingConfigs(MinecraftServer server) {
+        MsgConfig.syncAllPendingConfigs(server);
+    }
 
     public static void equipZombies(LivingEntity living, LevelAccessor level) {
         WMMobEquipment.equipZombies(living, level);
@@ -48,6 +61,8 @@ public class WMCommonEventHandler {
     }
 
     public static void init() {
+        PlayerEvent.PLAYER_JOIN.register(WMCommonEventHandler::syncConfigsOnLogin);
+        TickEvent.SERVER_PRE.register(WMCommonEventHandler::syncPendingConfigs);
         EntityEvent.LIVING_HURT.register(WMCommonEventHandler::cancelBlockingOfRangedWeapons);
         LootEvent.MODIFY_LOOT_TABLE.register(new LootEvent.ModifyLootTable() {
             @Override
