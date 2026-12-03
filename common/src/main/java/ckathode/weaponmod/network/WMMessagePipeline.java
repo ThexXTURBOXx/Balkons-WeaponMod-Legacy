@@ -43,8 +43,11 @@ public final class WMMessagePipeline {
         if (Platform.getEnvironment() == Env.CLIENT) {
             NetworkManager.registerReceiver(NetworkManager.s2c(), MsgExplosion.EXPLOSION_PACKET_TYPE,
                     MsgExplosion.STREAM_CODEC, MsgExplosion::handleClientSide);
+            NetworkManager.registerReceiver(NetworkManager.s2c(), MsgConfig.CONFIG_PACKET_TYPE,
+                    MsgConfig.STREAM_CODEC, MsgConfig::handleClientSide);
         } else {
             NetworkManager.registerS2CPayloadType(MsgExplosion.EXPLOSION_PACKET_TYPE, MsgExplosion.STREAM_CODEC);
+            NetworkManager.registerS2CPayloadType(MsgConfig.CONFIG_PACKET_TYPE, MsgConfig.STREAM_CODEC);
         }
     }
 

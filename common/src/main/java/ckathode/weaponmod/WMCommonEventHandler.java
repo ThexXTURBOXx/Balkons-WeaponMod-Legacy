@@ -2,11 +2,16 @@ package ckathode.weaponmod;
 
 import ckathode.weaponmod.item.IItemWeapon;
 import ckathode.weaponmod.item.MeleeCompFirerod;
+import ckathode.weaponmod.network.MsgConfig;
 import dev.architectury.event.EventResult;
 import dev.architectury.event.events.common.EntityEvent;
 import dev.architectury.event.events.common.LootEvent;
+import dev.architectury.event.events.common.PlayerEvent;
+import dev.architectury.event.events.common.TickEvent;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.effect.MobEffects;
@@ -20,13 +25,21 @@ import net.minecraft.world.level.storage.loot.LootTable;
 
 public class WMCommonEventHandler {
 
-    public static void constructEntity(Entity entity, SynchedEntityData.Builder builder) {
-        if (entity instanceof Player player) {
-            PlayerWeaponData.initPlayerWeaponData(player, builder);
-        }
+    public static void initPlayerWeaponData(Entity entity, SynchedEntityData.Builder builder) {
+        if (!(entity instanceof Player player)) return;
+
+        PlayerWeaponData.initPlayerWeaponData(player, builder);
     }
 
-    public static EventResult onEntityAttack(LivingEntity entity, DamageSource damageSource, float amount) {
+    public static void syncConfigsOnLogin(ServerPlayer player) {
+        MsgConfig.queueSyncAllRegisteredConfigs(player);
+    }
+
+    public static void syncPendingConfigs(MinecraftServer server) {
+        MsgConfig.syncAllPendingConfigs(server);
+    }
+
+    public static EventResult applyFireFromFirerod(LivingEntity entity, DamageSource damageSource, float amount) {
         Entity source = damageSource.getEntity();
         if (!(source instanceof LivingEntity living)) return EventResult.pass();
 
@@ -66,8 +79,10 @@ public class WMCommonEventHandler {
     }
 
     public static void init() {
+        PlayerEvent.PLAYER_JOIN.register(WMCommonEventHandler::syncConfigsOnLogin);
+        TickEvent.SERVER_PRE.register(WMCommonEventHandler::syncPendingConfigs);
+        EntityEvent.LIVING_HURT.register(WMCommonEventHandler::applyFireFromFirerod);
         EntityEvent.LIVING_HURT.register(WMCommonEventHandler::cancelBlockingOfRangedWeapons);
-        EntityEvent.LIVING_HURT.register(WMCommonEventHandler::onEntityAttack);
         LootEvent.MODIFY_LOOT_TABLE.register(WMCommonEventHandler::registerLootTableAdditions);
     }
 
