@@ -217,7 +217,7 @@ public class WeaponModConfig implements ConfigData {
         addProjectileDamageSetting("dynamite", 1,
                 "Direct damage dealt by dynamite on entity hit.");
         addProjectileDamageSetting("cannon", 30,
-                "Direct damage dealt by cannonballs.");
+                "Direct damage dealt by cannon balls.");
 
         addProjectileSpeedSetting("musket", 5);
         addProjectileSpeedSetting("crossbow", 5);
