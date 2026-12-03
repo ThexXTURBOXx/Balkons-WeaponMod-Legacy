@@ -14,7 +14,7 @@ public class GuiMixin {
 
     @Inject(method = "renderHotbarAndDecorations", at = @At("HEAD"))
     public void renderHotbarAndDecorations(GuiGraphics guiGraphics, DeltaTracker deltaTracker, CallbackInfo ci) {
-        GuiOverlayReloaded.renderGUIOverlay(guiGraphics);
+        GuiOverlayReloaded.renderGUIOverlay(guiGraphics, deltaTracker);
     }
 
 }

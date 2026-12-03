@@ -209,7 +209,12 @@ public class MeleeComponent extends AbstractWeaponComponent {
         return false;
     }
 
+    @Deprecated
     public float getCooldown() {
+        return getCooldown(0);
+    }
+
+    public float getCooldown(float partialTicks) {
         return 0;
     }
 
