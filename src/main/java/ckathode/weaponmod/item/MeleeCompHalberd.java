@@ -29,7 +29,7 @@ public class MeleeCompHalberd extends MeleeComponent implements IExtendedReachIt
     public float getAttackDelay(ItemStack itemstack, EntityLivingBase entityliving,
                                 EntityLivingBase attacker) {
         float ad = super.getAttackDelay(itemstack, entityliving, attacker);
-        return getHalberdState(itemstack) ? 0.0f : ad;
+        return itemstack != null && getHalberdState(itemstack) ? 0.0f : ad;
     }
 
     @Override
