@@ -97,21 +97,32 @@ public class MeleeComponent extends AbstractWeaponComponent {
     public ItemAttributeModifiers.Builder setAttributes(ItemAttributeModifiers.Builder attributeBuilder) {
         float dmg = getEntityDamage();
         if (dmg > 0.0f || meleeSpecs.damageMult > 0.0f) {
-            attributeBuilder = attributeBuilder
-                    .add(Attributes.ATTACK_DAMAGE, new AttributeModifier(Item.BASE_ATTACK_DAMAGE_ID,
-                                    dmg, AttributeModifier.Operation.ADD_VALUE),
-                            EquipmentSlotGroup.MAINHAND)
-                    .add(Attributes.ATTACK_SPEED, new AttributeModifier(Item.BASE_ATTACK_SPEED_ID,
-                                    -meleeSpecs.attackDelay, AttributeModifier.Operation.ADD_VALUE),
-                            EquipmentSlotGroup.MAINHAND);
+            try {
+                attributeBuilder = attributeBuilder
+                        .add(Attributes.ATTACK_DAMAGE, new AttributeModifier(Item.BASE_ATTACK_DAMAGE_ID,
+                                        dmg, AttributeModifier.Operation.ADD_VALUE),
+                                EquipmentSlotGroup.MAINHAND);
+            } catch (Throwable ignored) {
+            }
+            try {
+                float delay = getAttackDelay(null, null, null);
+                attributeBuilder = attributeBuilder
+                        .add(Attributes.ATTACK_SPEED, new AttributeModifier(Item.BASE_ATTACK_SPEED_ID,
+                                        -delay, AttributeModifier.Operation.ADD_VALUE),
+                                EquipmentSlotGroup.MAINHAND);
+            } catch (Throwable ignored) {
+            }
         }
-        if (meleeSpecs.getKnockBack(weaponMaterial) != 0.4f) {
-            attributeBuilder = attributeBuilder
-                    .add(WMRegistries.WEAPON_KNOCKBACK.asHolder(),
-                            new AttributeModifier(WeaponModAttributes.WEAPON_KNOCKBACK_ID,
-                                    meleeSpecs.getKnockBack(weaponMaterial) - 0.4f,
-                                    AttributeModifier.Operation.ADD_VALUE),
-                            EquipmentSlotGroup.MAINHAND);
+        float kb = meleeSpecs.getKnockBack(weaponMaterial);
+        if (kb != 0.4f) {
+            try {
+                attributeBuilder = attributeBuilder
+                        .add(WMRegistries.WEAPON_KNOCKBACK.asHolder(), new AttributeModifier(
+                                        WeaponModAttributes.WEAPON_KNOCKBACK_ID,
+                                        kb - 0.4f, AttributeModifier.Operation.ADD_VALUE),
+                                EquipmentSlotGroup.MAINHAND);
+            } catch (Throwable ignored) {
+            }
         }
         AttackRange ar = getAttackRangeComponent();
         if (ar != null && ar.maxReach() != 3.0f) {
