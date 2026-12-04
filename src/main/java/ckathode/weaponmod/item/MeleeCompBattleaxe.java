@@ -52,7 +52,7 @@ public class MeleeCompBattleaxe extends MeleeComponent {
         if (getIgnoreArmorAmount(weaponMaterial) != 0.0f) {
             multimap.put(WeaponModAttributes.IGNORE_ARMOUR_DAMAGE.getAttributeUnlocalizedName(),
                     new AttributeModifier(IItemWeapon.IGNORE_ARMOUR_MODIFIER,
-                            "Weapon ignore armour modifier", getIgnoreArmorAmount(weaponMaterial), 0));
+                            "Weapon modifier", getIgnoreArmorAmount(weaponMaterial), 0));
         }
     }
 
