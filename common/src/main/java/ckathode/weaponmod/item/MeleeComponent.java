@@ -140,29 +140,40 @@ public class MeleeComponent extends AbstractWeaponComponent {
     public void addItemAttributeModifiers(Multimap<Attribute, AttributeModifier> multimap) {
         float dmg = getEntityDamage();
         if (dmg > 0.0f || meleeSpecs.damageMult > 0.0f) {
-            multimap.put(Attributes.ATTACK_DAMAGE,
-                    new AttributeModifier(IItemWeapon.ATTACK_DAMAGE_MODIFIER,
-                            "Weapon attack damage modifier", dmg,
-                            AttributeModifier.Operation.ADDITION));
-            multimap.put(Attributes.ATTACK_SPEED,
-                    new AttributeModifier(IItemWeapon.ATTACK_SPEED_MODIFIER,
-                            "Weapon attack speed modifier", -meleeSpecs.attackDelay,
-                            AttributeModifier.Operation.ADDITION));
+            try {
+                multimap.put(Attributes.ATTACK_DAMAGE,
+                        new AttributeModifier(IItemWeapon.ATTACK_DAMAGE_MODIFIER,
+                                "Weapon attack damage modifier", dmg,
+                                AttributeModifier.Operation.ADDITION));
+            } catch (Throwable ignored) {
+            }
+            try {
+                float delay = getAttackDelay(null, null, null);
+                multimap.put(Attributes.ATTACK_SPEED,
+                        new AttributeModifier(IItemWeapon.ATTACK_SPEED_MODIFIER,
+                                "Weapon attack speed modifier", -delay,
+                                AttributeModifier.Operation.ADDITION));
+            } catch (Throwable ignored) {
+            }
         }
-        if (meleeSpecs.getKnockBack(weaponMaterial) != 0.4f) {
-            multimap.put(WeaponModAttributes.WEAPON_KNOCKBACK,
-                    new AttributeModifier(IItemWeapon.KNOCKBACK_MODIFIER,
-                            "Weapon knockback modifier", meleeSpecs.getKnockBack(weaponMaterial) - 0.4f,
-                            AttributeModifier.Operation.ADDITION));
+        float kb = meleeSpecs.getKnockBack(weaponMaterial);
+        if (kb != 0.4f) {
+            try {
+                multimap.put(WeaponModAttributes.WEAPON_KNOCKBACK,
+                        new AttributeModifier(IItemWeapon.KNOCKBACK_MODIFIER,
+                                "Weapon knockback modifier", kb - 0.4f,
+                                AttributeModifier.Operation.ADDITION));
+            } catch (Throwable ignored) {
+            }
         }
         if (this instanceof IExtendedReachItem ieri) {
             try {
+                float reach = ieri.getExtendedReach(null, null, null);
                 multimap.put(WeaponModAttributes.WEAPON_REACH,
                         new AttributeModifier(IItemWeapon.REACH_MODIFIER,
-                                "Weapon reach modifier",
-                                ieri.getExtendedReach(null, null, null) - 3.0f,
+                                "Weapon reach modifier", reach - 3.0f,
                                 AttributeModifier.Operation.ADDITION));
-            } catch (NullPointerException ignored) {
+            } catch (Throwable ignored) {
             }
         }
     }
