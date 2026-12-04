@@ -113,7 +113,7 @@ public abstract class RangedComponent extends AbstractWeaponComponent {
     @Override
     public void addItemAttributeModifiers(Multimap<String, AttributeModifier> multimap) {
         multimap.put(WeaponModAttributes.RELOAD_TIME.getAttributeUnlocalizedName(),
-                new AttributeModifier(IItemWeapon.RELOAD_TIME_MODIFIER, "Weapon reloadtime modifier",
+                new AttributeModifier(IItemWeapon.RELOAD_TIME_MODIFIER, "Weapon modifier",
                         rangedSpecs.getReloadTime(), 0));
     }
 

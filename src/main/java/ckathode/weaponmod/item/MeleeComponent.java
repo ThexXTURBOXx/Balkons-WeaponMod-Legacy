@@ -141,14 +141,14 @@ public class MeleeComponent extends AbstractWeaponComponent {
             try {
                 multimap.put(SharedMonsterAttributes.ATTACK_DAMAGE.getAttributeUnlocalizedName(),
                         new AttributeModifier(IItemWeapon.ATTACK_DAMAGE_MODIFIER,
-                                "Weapon attack damage modifier", dmg, 0));
+                                "Weapon modifier", dmg, 0));
             } catch (Throwable ignored) {
             }
             try {
                 float delay = getAttackDelay(null, null, null);
                 multimap.put(SharedMonsterAttributes.ATTACK_SPEED.getAttributeUnlocalizedName(),
                         new AttributeModifier(IItemWeapon.ATTACK_SPEED_MODIFIER,
-                                "Weapon attack speed modifier", -delay, 0));
+                                "Weapon modifier", -delay, 0));
             } catch (Throwable ignored) {
             }
         }
@@ -157,7 +157,7 @@ public class MeleeComponent extends AbstractWeaponComponent {
             try {
                 multimap.put(WeaponModAttributes.WEAPON_KNOCKBACK.getAttributeUnlocalizedName(),
                         new AttributeModifier(IItemWeapon.KNOCKBACK_MODIFIER,
-                                "Weapon knockback modifier", kb - 0.4f, 0));
+                                "Weapon modifier", kb - 0.4f, 0));
             } catch (Throwable ignored) {
             }
         }
@@ -166,7 +166,7 @@ public class MeleeComponent extends AbstractWeaponComponent {
                 float reach = ((IExtendedReachItem) this).getExtendedReach(null, null, null);
                 multimap.put(WeaponModAttributes.WEAPON_REACH.getAttributeUnlocalizedName(),
                         new AttributeModifier(IItemWeapon.REACH_MODIFIER,
-                                "Weapon reach modifier", reach - 3.0f, 0));
+                                "Weapon modifier", reach - 3.0f, 0));
             } catch (Throwable ignored) {
             }
         }
