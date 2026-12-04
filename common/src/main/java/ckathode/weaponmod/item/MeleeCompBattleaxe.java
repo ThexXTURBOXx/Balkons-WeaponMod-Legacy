@@ -70,7 +70,7 @@ public class MeleeCompBattleaxe extends MeleeComponent {
         if (getIgnoreArmorAmount(weaponMaterial) != 0.0f) {
             attributeBuilder = attributeBuilder
                     .add(WMRegistries.IGNORE_ARMOUR_DAMAGE, new AttributeModifier(ItemMelee.IGNORE_ARMOUR_MODIFIER,
-                                    "Weapon ignore armour modifier", getIgnoreArmorAmount(weaponMaterial),
+                                    "Weapon modifier", getIgnoreArmorAmount(weaponMaterial),
                                     AttributeModifier.Operation.ADD_VALUE),
                             EquipmentSlotGroup.MAINHAND);
         }

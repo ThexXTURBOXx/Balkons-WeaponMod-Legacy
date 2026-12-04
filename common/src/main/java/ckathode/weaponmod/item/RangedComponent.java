@@ -58,7 +58,7 @@ public abstract class RangedComponent extends AbstractWeaponComponent {
     public ItemAttributeModifiers.Builder setAttributes(ItemAttributeModifiers.Builder attributeBuilder) {
         attributeBuilder = attributeBuilder
                 .add(WMRegistries.RELOAD_TIME, new AttributeModifier(ItemShooter.RELOAD_TIME_MODIFIER,
-                                "Weapon reloadtime modifier", rangedSpecs.getReloadTime(),
+                                "Weapon modifier", rangedSpecs.getReloadTime(),
                                 AttributeModifier.Operation.ADD_VALUE),
                         EquipmentSlotGroup.MAINHAND);
         return attributeBuilder;

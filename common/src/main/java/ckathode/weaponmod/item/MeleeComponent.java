@@ -87,7 +87,7 @@ public class MeleeComponent extends AbstractWeaponComponent {
             try {
                 attributeBuilder = attributeBuilder
                         .add(WMRegistries.WEAPON_KNOCKBACK, new AttributeModifier(ItemMelee.KNOCKBACK_MODIFIER,
-                                        "Weapon knockback modifier", kb - 0.4f,
+                                        "Weapon modifier", kb - 0.4f,
                                         AttributeModifier.Operation.ADD_VALUE),
                                 EquipmentSlotGroup.MAINHAND);
             } catch (Throwable ignored) {
@@ -98,7 +98,7 @@ public class MeleeComponent extends AbstractWeaponComponent {
                 float reach = ieri.getExtendedReach(null, null, null);
                 attributeBuilder = attributeBuilder
                         .add(WMRegistries.WEAPON_REACH, new AttributeModifier(ItemMelee.REACH_MODIFIER,
-                                        "Weapon reach modifier", reach - 3.0f,
+                                        "Weapon modifier", reach - 3.0f,
                                         AttributeModifier.Operation.ADD_VALUE),
                                 EquipmentSlotGroup.MAINHAND);
             } catch (Throwable ignored) {
