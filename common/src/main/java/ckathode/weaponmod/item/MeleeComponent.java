@@ -143,7 +143,7 @@ public class MeleeComponent extends AbstractWeaponComponent {
             try {
                 multimap.put(Attributes.ATTACK_DAMAGE,
                         new AttributeModifier(IItemWeapon.ATTACK_DAMAGE_MODIFIER,
-                                "Weapon attack damage modifier", dmg,
+                                "Weapon modifier", dmg,
                                 AttributeModifier.Operation.ADDITION));
             } catch (Throwable ignored) {
             }
@@ -151,7 +151,7 @@ public class MeleeComponent extends AbstractWeaponComponent {
                 float delay = getAttackDelay(null, null, null);
                 multimap.put(Attributes.ATTACK_SPEED,
                         new AttributeModifier(IItemWeapon.ATTACK_SPEED_MODIFIER,
-                                "Weapon attack speed modifier", -delay,
+                                "Weapon modifier", -delay,
                                 AttributeModifier.Operation.ADDITION));
             } catch (Throwable ignored) {
             }
@@ -161,7 +161,7 @@ public class MeleeComponent extends AbstractWeaponComponent {
             try {
                 multimap.put(WeaponModAttributes.WEAPON_KNOCKBACK,
                         new AttributeModifier(IItemWeapon.KNOCKBACK_MODIFIER,
-                                "Weapon knockback modifier", kb - 0.4f,
+                                "Weapon modifier", kb - 0.4f,
                                 AttributeModifier.Operation.ADDITION));
             } catch (Throwable ignored) {
             }
@@ -171,7 +171,7 @@ public class MeleeComponent extends AbstractWeaponComponent {
                 float reach = ieri.getExtendedReach(null, null, null);
                 multimap.put(WeaponModAttributes.WEAPON_REACH,
                         new AttributeModifier(IItemWeapon.REACH_MODIFIER,
-                                "Weapon reach modifier", reach - 3.0f,
+                                "Weapon modifier", reach - 3.0f,
                                 AttributeModifier.Operation.ADDITION));
             } catch (Throwable ignored) {
             }
