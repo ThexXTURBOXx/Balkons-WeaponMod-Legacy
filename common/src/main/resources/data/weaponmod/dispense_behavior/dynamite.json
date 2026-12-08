@@ -1,0 +1,13 @@
+[
+  {
+    "type": "weaponmod:weapon-projectile",
+    "no_default_sound": true,
+    "sounds": [
+      {
+        "pitch": 1.2,
+        "sound": "minecraft:entity.tnt.primed",
+        "volume": 1.0
+      }
+    ]
+  }
+]

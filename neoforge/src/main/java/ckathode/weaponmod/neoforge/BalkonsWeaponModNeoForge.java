@@ -30,8 +30,9 @@ public class BalkonsWeaponModNeoForge {
         EnvExecutor.runInEnv(Env.CLIENT,
                 () -> () -> modEventBus.register(new WMClientEventHandlerNeoForge.ModEvents()));
 
+        modEventBus.register(new WMCommonEventHandlerNeoForge.ModEvents());
+
         DATA_COMPONENT_TYPES.register(modEventBus);
-        PlayerWeaponDataImpl.init(modEventBus);
 
         BalkonsWeaponMod.init();
         BalkonsWeaponModConfigIntegration.registerConfigScreen();

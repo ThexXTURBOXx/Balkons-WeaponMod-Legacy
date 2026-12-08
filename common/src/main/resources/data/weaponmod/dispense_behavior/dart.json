@@ -1,0 +1,15 @@
+[
+  {
+    "type": "weaponmod:weapon-projectile",
+    "no_default_sound": true,
+    "power": 3.0,
+    "sounds": [
+      {
+        "pitch": 1.2,
+        "sound": "minecraft:entity.arrow.shoot",
+        "volume": 1.0
+      }
+    ],
+    "uncertainty": 2.0
+  }
+]

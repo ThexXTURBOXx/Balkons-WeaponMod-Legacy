@@ -4,11 +4,9 @@ import ckathode.weaponmod.BalkonsWeaponMod;
 import ckathode.weaponmod.WMItemBuilder;
 import ckathode.weaponmod.WeaponModConfig;
 import ckathode.weaponmod.entity.projectile.EntityDynamite;
-import ckathode.weaponmod.entity.projectile.dispense.WMDispenserExtension;
-import java.util.function.Consumer;
+import ckathode.weaponmod.entity.projectile.dispense.WMDispenseBehaviors;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Position;
-import net.minecraft.core.dispenser.BlockSource;
 import net.minecraft.resources.Identifier;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -21,13 +19,13 @@ import net.minecraft.world.item.ProjectileItem;
 import net.minecraft.world.level.Level;
 import org.jetbrains.annotations.NotNull;
 
-public class ItemDynamite extends WMItem implements WMDispenserExtension {
+public class ItemDynamite extends WMItem implements ProjectileItem {
 
     public static final String ID = "dynamite";
     public static final ItemDynamite ITEM = WMItemBuilder.createStandardDynamite(BalkonsWeaponMod.id(ID));
 
     public ItemDynamite(@NotNull Identifier id) {
-        super(WMItem.getBaseProperties(id).stacksTo(64));
+        super(WMItem.getBaseProperties(id).stacksTo(64).dispensed(WMDispenseBehaviors.DYNAMITE));
     }
 
     @NotNull
@@ -55,21 +53,6 @@ public class ItemDynamite extends WMItem implements WMDispenserExtension {
     @Override
     public Projectile asProjectile(Level level, Position pos, ItemStack stack, Direction direction) {
         return new EntityDynamite(level, pos.x(), pos.y(), pos.z(), null);
-    }
-
-    @NotNull
-    @Override
-    public DispenseConfig createDispenseConfig() {
-        return ProjectileItem.DispenseConfig.builder()
-                .power(WeaponModConfig.get().getProjectileSpeed("dynamite"))
-                .uncertainty(WeaponModConfig.get().getProjectileInaccuracy("dynamite"))
-                .build();
-    }
-
-    @Override
-    public void playSound(@NotNull Consumer<BlockSource> origFn, @NotNull BlockSource blockSource) {
-        blockSource.level().playSound(null, blockSource.pos(), SoundEvents.TNT_PRIMED,
-                SoundSource.NEUTRAL, 1.0f, 1.2f);
     }
 
 }

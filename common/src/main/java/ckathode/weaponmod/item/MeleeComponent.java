@@ -13,6 +13,7 @@ import net.minecraft.core.HolderSet;
 import net.minecraft.core.Registry;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.references.BlockItemIds;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.TagKey;
@@ -38,7 +39,6 @@ import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.Blocks;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -65,7 +65,7 @@ public class MeleeComponent extends AbstractWeaponComponent {
     @Nullable
     public Tool getToolComponent(HolderLookup.Provider provider) {
         return new Tool(List.of(
-                Tool.Rule.minesAndDrops(HolderSet.direct(Blocks.COBWEB.arch$holder()),
+                Tool.Rule.minesAndDrops(HolderSet.direct(provider.getOrThrow(BlockItemIds.COBWEB.block())),
                         meleeSpecs.blockDamage * 10),
                 Tool.Rule.overrideSpeed(provider.getOrThrow(BlockTags.SWORD_INSTANTLY_MINES), Float.MAX_VALUE),
                 Tool.Rule.overrideSpeed(provider.getOrThrow(BlockTags.SWORD_EFFICIENT), meleeSpecs.blockDamage)),

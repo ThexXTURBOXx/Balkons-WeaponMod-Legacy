@@ -42,6 +42,11 @@ import ckathode.weaponmod.item.RangedCompFlintlock;
 import ckathode.weaponmod.item.RangedCompMortar;
 import ckathode.weaponmod.item.WMItem;
 import ckathode.weaponmod.item.WMItemProjectile;
+import ckathode.weaponmod.item.WMItemProperties;
+import ckathode.weaponmod.item.WMItemProperties.FlailThrown;
+import ckathode.weaponmod.item.WMItemProperties.HalberdState;
+import ckathode.weaponmod.item.WMItemProperties.Reload;
+import ckathode.weaponmod.item.WMItemProperties.Reloaded;
 import com.mojang.datafixers.util.Pair;
 import com.mojang.serialization.MapCodec;
 import dev.architectury.registry.registries.DeferredRegister;
@@ -49,7 +54,10 @@ import dev.architectury.registry.registries.RegistrySupplier;
 import java.util.Map;
 import java.util.function.Supplier;
 import java.util.stream.Collectors;
+import net.minecraft.client.core.registries.ClientRegistries;
+import net.minecraft.client.renderer.item.properties.conditional.ConditionalItemModelProperty;
 import net.minecraft.core.component.DataComponentType;
+import net.minecraft.core.dispenser.DispenseBehavior;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.entity.Entity;
@@ -58,8 +66,6 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.entity.ai.attributes.Attribute;
 import net.minecraft.world.item.Item;
-import net.minecraft.world.item.Items;
-import net.minecraft.world.level.block.DispenserBlock;
 import net.minecraft.world.level.storage.loot.predicates.LootItemCondition;
 
 import static ckathode.weaponmod.BalkonsWeaponMod.MOD_ID;
@@ -77,6 +83,8 @@ public class WMRegistries {
             DeferredRegister.create(MOD_ID, Registries.ENTITY_TYPE);
     public static final DeferredRegister<MapCodec<? extends LootItemCondition>> LOOT_CONDITION_TYPES =
             DeferredRegister.create(MOD_ID, Registries.LOOT_CONDITION_TYPE);
+    public static final DeferredRegister<MapCodec<? extends DispenseBehavior>> DISPENSE_BEHAVIOR_TYPES =
+            DeferredRegister.create(MOD_ID, Registries.DISPENSE_BEHAVIOR_TYPE);
 
     // Attributes
     public static final RegistrySupplier<Attribute> IGNORE_ARMOUR_DAMAGE =
@@ -308,24 +316,13 @@ public class WMRegistries {
     public static final RegistrySupplier<MapCodec<? extends LootItemCondition>> LOOT_CONFIG_CONDITION =
             LOOT_CONDITION_TYPES.register(WMLootConfigCondition.ID, () -> WMLootConfigCondition.CODEC);
 
-    private static void registerDispenserBehaviors() {
-        ITEM_JAVELIN.listen(item -> DispenserBlock.registerBehavior(item,
-                new DispenseWeaponProjectile(item, item)));
-        ITEM_CROSSBOW_BOLT.listen(item -> DispenserBlock.registerBehavior(item,
-                new DispenseWeaponProjectile(item, item)));
-        ITEM_DARTS.values().forEach(supplier -> supplier.listen(item -> DispenserBlock.registerBehavior(item,
-                new DispenseWeaponProjectile(item, item))));
-        ITEM_BLUNDER_SHOT.listen(item -> DispenserBlock.registerBehavior(item, new DispenseBlunderShot()));
-        ITEM_DYNAMITE.listen(item -> DispenserBlock.registerBehavior(item,
-                new DispenseWeaponProjectile(item, item)));
-        DispenseCannonBall behavior = new DispenseCannonBall();
-        ITEM_CANNON_BALL.listen(item -> DispenserBlock.registerBehavior(item, behavior));
-        DispenserBlock.registerBehavior(Items.GUNPOWDER, behavior);
-        ITEM_MUSKET_BULLET.listen(item -> DispenserBlock.registerBehavior(item,
-                new DispenseWeaponProjectile(item, item)));
-        ITEM_MORTAR_SHELL.listen(item -> DispenserBlock.registerBehavior(item,
-                new DispenseWeaponProjectile(item, item)));
-    }
+    // Dispense Behavior Types
+    public static final RegistrySupplier<MapCodec<? extends DispenseBehavior>> WEAPON_PROJECTILE_DISPENSE_BEHAVIOR =
+            DISPENSE_BEHAVIOR_TYPES.register(DispenseWeaponProjectile.ID, () -> DispenseWeaponProjectile.MAP_CODEC);
+    public static final RegistrySupplier<MapCodec<? extends DispenseBehavior>> BLUNDER_SHOT_DISPENSE_BEHAVIOR =
+            DISPENSE_BEHAVIOR_TYPES.register(DispenseBlunderShot.ID, () -> DispenseBlunderShot.MAP_CODEC);
+    public static final RegistrySupplier<MapCodec<? extends DispenseBehavior>> CANNON_BALL_DISPENSE_BEHAVIOR =
+            DISPENSE_BEHAVIOR_TYPES.register(DispenseCannonBall.ID, () -> DispenseCannonBall.MAP_CODEC);
 
     private static void registerZombieWeapons() {
         ITEM_BATTLEAXE_IRON.listen(item -> WMMobEquipment.registerZombieWeapon(item, "battleaxe"));
@@ -343,7 +340,7 @@ public class WMRegistries {
         ITEMS.register();
         ENTITY_TYPES.register();
         LOOT_CONDITION_TYPES.register();
-        registerDispenserBehaviors();
+        DISPENSE_BEHAVIOR_TYPES.register();
         registerZombieWeapons();
     }
 
@@ -362,6 +359,28 @@ public class WMRegistries {
             builder.updateInterval(updateFrequency);
         return builder.sized(size.width(), size.height())
                 .build(ResourceKey.create(Registries.ENTITY_TYPE, BalkonsWeaponMod.id(name)));
+    }
+
+    public static class Client {
+
+        // Registries
+        public static final DeferredRegister<MapCodec<? extends ConditionalItemModelProperty>> CIMP_TYPES =
+                DeferredRegister.create(MOD_ID, ClientRegistries.CONDITIONAL_ITEM_MODEL_PROPERTY_TYPE);
+
+        // Conditional Item Model Property Types
+        public static final RegistrySupplier<MapCodec<? extends ConditionalItemModelProperty>> RELOAD_CIMP =
+                CIMP_TYPES.register(WMItemProperties.RELOAD_GETTER_ID, () -> Reload.MAP_CODEC);
+        public static final RegistrySupplier<MapCodec<? extends ConditionalItemModelProperty>> RELOADED_CIMP =
+                CIMP_TYPES.register(WMItemProperties.RELOADED_GETTER_ID, () -> Reloaded.MAP_CODEC);
+        public static final RegistrySupplier<MapCodec<? extends ConditionalItemModelProperty>> FLAIL_THROWN_CIMP =
+                CIMP_TYPES.register(WMItemProperties.FLAIL_THROWN_GETTER_ID, () -> FlailThrown.MAP_CODEC);
+        public static final RegistrySupplier<MapCodec<? extends ConditionalItemModelProperty>> HALBERD_STATE_CIMP =
+                CIMP_TYPES.register(WMItemProperties.HALBERD_STATE_GETTER_ID, () -> HalberdState.MAP_CODEC);
+
+        public static void init() {
+            CIMP_TYPES.register();
+        }
+
     }
 
 }

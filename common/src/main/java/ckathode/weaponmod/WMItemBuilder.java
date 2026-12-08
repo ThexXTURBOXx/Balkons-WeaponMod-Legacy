@@ -1,6 +1,5 @@
 package ckathode.weaponmod;
 
-import ckathode.weaponmod.entity.projectile.dispense.WMDispenserExtension;
 import ckathode.weaponmod.item.DartType;
 import ckathode.weaponmod.item.ItemBlowgunDart;
 import ckathode.weaponmod.item.ItemCannon;
@@ -29,10 +28,13 @@ import ckathode.weaponmod.item.RangedComponent;
 import ckathode.weaponmod.item.WMItem;
 import ckathode.weaponmod.item.WMItemProjectile;
 import dev.architectury.injectables.annotations.ExpectPlatform;
+import java.util.List;
+import net.minecraft.core.dispenser.DispenseBehavior;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ProjectileItem;
 import net.minecraft.world.item.ToolMaterial;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -209,13 +211,14 @@ public class WMItemBuilder {
     }
 
     @ExpectPlatform
-    public static WMItemProjectile createWMItemProjectile(WMDispenserExtension extension,
+    public static WMItemProjectile createWMItemProjectile(ProjectileItem projectile,
+                                                          @NotNull ResourceKey<List<DispenseBehavior>> dispenseBehavior,
                                                           @NotNull Identifier id) {
         throw new AssertionError();
     }
 
     @ExpectPlatform
-    public static WMItemProjectile createWMItemProjectile(WMDispenserExtension extension,
+    public static WMItemProjectile createWMItemProjectile(ProjectileItem projectile,
                                                           @NotNull Item.Properties properties) {
         throw new AssertionError();
     }

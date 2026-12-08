@@ -2,21 +2,16 @@ package ckathode.weaponmod.item;
 
 import ckathode.weaponmod.BalkonsWeaponMod;
 import ckathode.weaponmod.WMItemBuilder;
-import ckathode.weaponmod.WeaponModConfig;
 import ckathode.weaponmod.entity.projectile.EntityBlowgunDart;
-import ckathode.weaponmod.entity.projectile.dispense.WMDispenserExtension;
+import ckathode.weaponmod.entity.projectile.dispense.WMDispenseBehaviors;
 import com.mojang.datafixers.util.Pair;
 import java.util.Collections;
 import java.util.Map;
-import java.util.function.Consumer;
 import java.util.stream.Collectors;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Position;
 import net.minecraft.core.component.DataComponents;
-import net.minecraft.core.dispenser.BlockSource;
 import net.minecraft.resources.Identifier;
-import net.minecraft.sounds.SoundEvents;
-import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.item.ItemStack;
@@ -25,7 +20,7 @@ import net.minecraft.world.item.alchemy.PotionContents;
 import net.minecraft.world.level.Level;
 import org.jetbrains.annotations.NotNull;
 
-public class ItemBlowgunDart extends WMItem implements WMDispenserExtension {
+public class ItemBlowgunDart extends WMItem implements ProjectileItem {
 
     public static final String ID_PREFIX = "dart";
     public static final Map<DartType, ItemBlowgunDart> ITEMS = DartType.DART_TYPES.stream()
@@ -39,6 +34,7 @@ public class ItemBlowgunDart extends WMItem implements WMDispenserExtension {
     public ItemBlowgunDart(@NotNull DartType dartType, @NotNull Identifier id) {
         super(getBaseProperties(id)
                 .component(DataComponents.POTION_CONTENTS, dartType.potionContents())
+                .dispensed(WMDispenseBehaviors.DART)
         );
         this.dartType = dartType;
     }
@@ -71,21 +67,6 @@ public class ItemBlowgunDart extends WMItem implements WMDispenserExtension {
         EntityBlowgunDart dart = new EntityBlowgunDart(level, pos.x(), pos.y(), pos.z(), null);
         dart.setThrownItemStack(stack.copyWithCount(1));
         return dart;
-    }
-
-    @NotNull
-    @Override
-    public DispenseConfig createDispenseConfig() {
-        return ProjectileItem.DispenseConfig.builder()
-                .power(WeaponModConfig.get().getProjectileSpeed("blowgun"))
-                .uncertainty(WeaponModConfig.get().getProjectileInaccuracy("blowgun"))
-                .build();
-    }
-
-    @Override
-    public void playSound(@NotNull Consumer<BlockSource> origFn, @NotNull BlockSource blockSource) {
-        blockSource.level().playSound(null, blockSource.pos(), SoundEvents.ARROW_SHOOT,
-                SoundSource.NEUTRAL, 1.0f, 1.2f);
     }
 
 }

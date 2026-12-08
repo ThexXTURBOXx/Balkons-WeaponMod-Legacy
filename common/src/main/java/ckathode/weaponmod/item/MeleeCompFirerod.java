@@ -57,10 +57,11 @@ public class MeleeCompFirerod extends MeleeComponent {
     }
 
     @Override
+    @SuppressWarnings("deprecation")
     public void inventoryTickClient(@NotNull ItemStack itemStack, @NotNull Level level,
                                     @NotNull Player player, @Nullable EquipmentSlot equipmentSlot) {
         super.inventoryTickClient(itemStack, level, player, equipmentSlot);
-        if (player.isEyeInFluid(FluidTags.WATER)) return;
+        if (player.isEyeInFluid(FluidTags.WATER)) return; // Use deprecated field to match Hud#extractAirBubbles
         if (equipmentSlot == null || equipmentSlot.getType() != EquipmentSlot.Type.HAND) return;
         if (!level.isClientSide() || !Minecraft.getInstance().options.getCameraType().isFirstPerson()) return;
 

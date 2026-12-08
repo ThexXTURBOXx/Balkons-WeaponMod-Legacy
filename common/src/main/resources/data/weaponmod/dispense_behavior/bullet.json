@@ -1,0 +1,37 @@
+[
+  {
+    "type": "weaponmod:weapon-projectile",
+    "no_default_sound": true,
+    "particles": [
+      {
+        "particle": "minecraft:flame",
+        "xd": 0.0,
+        "yd": 0.2,
+        "zd": 0.0
+      }
+    ],
+    "power": 350.0,
+    "sounds": [
+      {
+        "pitch": {
+          "type": "minecraft:uniform",
+          "max_exclusive": 1.43,
+          "min_inclusive": 0.91
+        },
+        "sound": "minecraft:entity.generic.explode",
+        "volume": 3.0
+      },
+      {
+        "pitch": {
+          "type": "minecraft:uniform",
+          "max_exclusive": 2.5,
+          "min_inclusive": 1.25
+        },
+        "sound": "minecraft:entity.lightning_bolt.thunder",
+        "volume": 3.0
+      }
+    ],
+    "uncertainty": 3.0,
+    "yvel": 0.0
+  }
+]

@@ -1,16 +1,20 @@
 package ckathode.weaponmod.entity.projectile.dispense;
 
+import ckathode.weaponmod.BalkonsWeaponMod;
 import ckathode.weaponmod.WMRegistries;
-import ckathode.weaponmod.WeaponModConfig;
 import ckathode.weaponmod.entity.projectile.EntityCannonBall;
-import java.util.Random;
+import com.mojang.serialization.MapCodec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Position;
 import net.minecraft.core.dispenser.BlockSource;
-import net.minecraft.core.dispenser.DefaultDispenseItemBehavior;
+import net.minecraft.core.dispenser.DispenseBehavior;
 import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.resources.Identifier;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.util.ExtraCodecs;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -19,22 +23,28 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.DispenserBlockEntity;
 import org.jetbrains.annotations.NotNull;
 
-public class DispenseCannonBall extends DefaultDispenseItemBehavior {
+public record DispenseCannonBall(float uncertainty, float power) implements DispenseBehavior {
 
-    private final Random rand = new Random();
-    private boolean normalDispense = false;
+    public static final Identifier ID = BalkonsWeaponMod.id("cannonball");
+
+    public static final MapCodec<DispenseCannonBall> MAP_CODEC = RecordCodecBuilder.mapCodec(
+            i -> i.group(
+                            ExtraCodecs.NON_NEGATIVE_FLOAT.fieldOf("uncertainty").orElse(2.0f).forGetter(DispenseCannonBall::uncertainty),
+                            ExtraCodecs.NON_NEGATIVE_FLOAT.fieldOf("power").orElse(2.0f).forGetter(DispenseCannonBall::power)
+                    )
+                    .apply(i, DispenseCannonBall::new)
+    );
 
     @NotNull
     @Override
-    public ItemStack execute(BlockSource blocksource, @NotNull ItemStack itemstack) {
+    public DispenseBehavior.DispenseResult execute(@NotNull BlockSource source, @NotNull ItemStack dispensed) {
         boolean canFire = false;
-        normalDispense = false;
-        BlockEntity blockEntity = blocksource.level().getBlockEntity(blocksource.pos());
+        BlockEntity blockEntity = source.level().getBlockEntity(source.pos());
         if (blockEntity instanceof DispenserBlockEntity dispenser) {
             Item itemToCheck = null;
-            if (itemstack.getItem() == Items.GUNPOWDER) {
+            if (dispensed.getItem() == Items.GUNPOWDER) {
                 itemToCheck = WMRegistries.ITEM_CANNON_BALL.get();
-            } else if (itemstack.getItem() == WMRegistries.ITEM_CANNON_BALL.get()) {
+            } else if (dispensed.getItem() == WMRegistries.ITEM_CANNON_BALL.get()) {
                 itemToCheck = Items.GUNPOWDER;
             }
             for (int i = 0; i < dispenser.getContainerSize(); ++i) {
@@ -46,47 +56,45 @@ public class DispenseCannonBall extends DefaultDispenseItemBehavior {
                 }
             }
         }
-        if (!canFire) {
-            normalDispense = true;
-            return super.execute(blocksource, itemstack);
-        }
-        Direction face = blocksource.state().getValue(DispenserBlock.FACING);
+
+        if (!canFire) return DispenseBehavior.DispenseResult.failure();
+
+        Direction face = source.state().getValue(DispenserBlock.FACING);
         double xVel = face.getStepX() * 1.5;
         double yVel = face.getStepY() * 1.5;
         double zVel = face.getStepZ() * 1.5;
-        Position pos = DispenserBlock.getDispensePosition(blocksource);
-        EntityCannonBall entitycannonball = new EntityCannonBall(blocksource.level(), pos.x() + xVel,
+        Position pos = DispenserBlock.getDispensePosition(source);
+        EntityCannonBall entitycannonball = new EntityCannonBall(source.level(), pos.x() + xVel,
                 pos.y() + yVel, pos.z() + zVel, null);
-        entitycannonball.shoot(xVel, yVel + 0.15, zVel,
-                WeaponModConfig.get().getProjectileSpeed("cannon"),
-                WeaponModConfig.get().getProjectileInaccuracy("cannon"));
-        blocksource.level().addFreshEntity(entitycannonball);
-        itemstack.shrink(1);
-        return itemstack;
+        entitycannonball.shoot(xVel, yVel + 0.15, zVel, power, uncertainty);
+        source.level().addFreshEntity(entitycannonball);
+        dispensed.shrink(1);
+        return DispenseBehavior.DispenseResult.success(dispensed);
     }
 
     @Override
-    protected void playSound(@NotNull BlockSource blocksource) {
-        if (normalDispense) {
-            super.playSound(blocksource);
-            return;
-        }
-        blocksource.level().playSound(null, blocksource.pos(), SoundEvents.GENERIC_EXPLODE.value(),
-                SoundSource.NEUTRAL, 8.0f, 1.0f / (rand.nextFloat() * 0.8f + 0.9f));
-        blocksource.level().playSound(null, blocksource.pos(), SoundEvents.LIGHTNING_BOLT_THUNDER,
-                SoundSource.NEUTRAL, 8.0f, 1.0f / (rand.nextFloat() * 0.4f + 0.6f));
+    public void playSuccessSound(@NotNull BlockSource source) {
+        RandomSource random = source.level().getRandom();
+        source.level().playSound(null, source.pos(), SoundEvents.GENERIC_EXPLODE.value(),
+                SoundSource.NEUTRAL, 8.0f, 1.0f / (random.nextFloat() * 0.8f + 0.9f));
+        source.level().playSound(null, source.pos(), SoundEvents.LIGHTNING_BOLT_THUNDER,
+                SoundSource.NEUTRAL, 8.0f, 1.0f / (random.nextFloat() * 0.4f + 0.6f));
     }
 
     @Override
-    protected void playAnimation(@NotNull BlockSource blocksource, @NotNull Direction face) {
-        super.playAnimation(blocksource, face);
-        if (!normalDispense) {
-            Position pos = DispenserBlock.getDispensePosition(blocksource);
-            if (blocksource.level().isClientSide()) {
-                blocksource.level().addParticle(ParticleTypes.FLAME, pos.x() + face.getStepX(),
-                        pos.y() + face.getStepY(), pos.z() + face.getStepZ(), 0.0, 0.0, 0.0);
-            }
+    public void playAnimation(@NotNull BlockSource source, @NotNull Direction direction) {
+        DispenseBehavior.super.playAnimation(source, direction);
+        Position pos = DispenserBlock.getDispensePosition(source);
+        if (source.level().isClientSide()) {
+            source.level().addParticle(ParticleTypes.FLAME, pos.x() + direction.getStepX(),
+                    pos.y() + direction.getStepY(), pos.z() + direction.getStepZ(), 0.0, 0.0, 0.0);
         }
+    }
+
+    @NotNull
+    @Override
+    public MapCodec<DispenseCannonBall> codec() {
+        return MAP_CODEC;
     }
 
 }

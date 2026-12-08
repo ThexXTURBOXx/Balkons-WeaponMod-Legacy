@@ -17,7 +17,6 @@ import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerEntity;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
-import net.minecraft.tags.FluidTags;
 import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -234,7 +233,7 @@ public class EntityCannon extends Boat {
     }
 
     @Override
-    protected void checkFallDamage(double y, boolean onGround, BlockState state, BlockPos pos) {
+    protected void checkFallDamage(boolean onGround, BlockState state, BlockPos pos) {
         if (isPassenger()) {
             return;
         }
@@ -258,8 +257,6 @@ public class EntityCannon extends Boat {
                 }
             }
             resetFallDistance();
-        } else if (!level().getFluidState(blockPosition().below()).is(FluidTags.WATER) && y < 0.0) {
-            fallDistance -= (float) y;
         }
     }
 

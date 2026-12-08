@@ -1,6 +1,5 @@
 package ckathode.weaponmod.neoforge;
 
-import ckathode.weaponmod.entity.projectile.dispense.WMDispenserExtension;
 import ckathode.weaponmod.item.DartType;
 import ckathode.weaponmod.item.ItemBlowgunDart;
 import ckathode.weaponmod.item.ItemCannon;
@@ -15,13 +14,12 @@ import ckathode.weaponmod.item.MeleeComponent;
 import ckathode.weaponmod.item.RangedComponent;
 import ckathode.weaponmod.item.WMItem;
 import ckathode.weaponmod.item.WMItemProjectile;
-import java.util.function.BiConsumer;
-import java.util.function.BiFunction;
-import java.util.function.Consumer;
+import java.util.List;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Position;
-import net.minecraft.core.dispenser.BlockSource;
+import net.minecraft.core.dispenser.DispenseBehavior;
 import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.Projectile;
@@ -125,79 +123,40 @@ public class WMItemBuilderImpl {
         return new WMItem(properties);
     }
 
-    public static WMItemProjectile createWMItemProjectile(WMDispenserExtension extension,
+    public static WMItemProjectile createWMItemProjectile(ProjectileItem projectile,
+                                                          @NotNull ResourceKey<List<DispenseBehavior>> dispenseBehavior,
                                                           @NotNull Identifier id) {
-        return new WMItemProjectile(id) {
+        return new WMItemProjectile(id, dispenseBehavior) {
 
             @NotNull
             @Override
-            public Projectile asProjectile(@NotNull Level level, @NotNull Position pos, @NotNull ItemStack stack,
-                                           @NotNull Direction direction) {
-                return extension.asProjectile(level, pos, stack, direction);
-            }
-
-            @NotNull
-            @Override
-            public ProjectileItem.DispenseConfig createDispenseConfig() {
-                return extension.createDispenseConfig();
+            public Projectile asProjectile(@NotNull Level level, @NotNull Position pos,
+                                           @NotNull ItemStack stack, @NotNull Direction direction) {
+                return projectile.asProjectile(level, pos, stack, direction);
             }
 
             @Override
-            public double getYVel(@NotNull BiFunction<BlockSource, ItemStack, Double> origFn,
-                                  @NotNull BlockSource blockSource,
-                                  @NotNull ItemStack itemStack) {
-                return extension.getYVel(origFn, blockSource, itemStack);
-            }
-
-            @Override
-            public void playSound(@NotNull Consumer<BlockSource> origFn, @NotNull BlockSource blockSource) {
-                extension.playSound(origFn, blockSource);
-            }
-
-            @Override
-            public void playAnimation(@NotNull BiConsumer<BlockSource, Direction> origFn,
-                                      @NotNull BlockSource blockSource,
-                                      @NotNull Direction direction) {
-                extension.playAnimation(origFn, blockSource, direction);
+            public void shoot(@NotNull Projectile proj, double xd, double yd, double zd, float pow, float uncertainty) {
+                projectile.shoot(proj, xd, yd, zd, pow, uncertainty);
             }
 
         };
     }
 
-    public static WMItemProjectile createWMItemProjectile(WMDispenserExtension extension,
+    public static WMItemProjectile createWMItemProjectile(ProjectileItem projectile,
                                                           @NotNull Item.Properties properties) {
         return new WMItemProjectile(properties) {
 
             @NotNull
             @Override
-            public Projectile asProjectile(@NotNull Level level, @NotNull Position pos, @NotNull ItemStack stack,
-                                           @NotNull Direction direction) {
-                return extension.asProjectile(level, pos, stack, direction);
-            }
-
-            @NotNull
-            @Override
-            public ProjectileItem.DispenseConfig createDispenseConfig() {
-                return extension.createDispenseConfig();
+            public Projectile asProjectile(@NotNull Level level, @NotNull Position pos,
+                                           @NotNull ItemStack stack, @NotNull Direction direction) {
+                return projectile.asProjectile(level, pos, stack, direction);
             }
 
             @Override
-            public double getYVel(@NotNull BiFunction<BlockSource, ItemStack, Double> origFn,
-                                  @NotNull BlockSource blockSource,
-                                  @NotNull ItemStack itemStack) {
-                return extension.getYVel(origFn, blockSource, itemStack);
-            }
-
-            @Override
-            public void playSound(@NotNull Consumer<BlockSource> origFn, @NotNull BlockSource blockSource) {
-                extension.playSound(origFn, blockSource);
-            }
-
-            @Override
-            public void playAnimation(@NotNull BiConsumer<BlockSource, Direction> origFn,
-                                      @NotNull BlockSource blockSource,
-                                      @NotNull Direction direction) {
-                extension.playAnimation(origFn, blockSource, direction);
+            public void shoot(@NotNull Projectile proj, double xd, double yd, double zd, float pow, float uncertainty) {
+                projectile.shoot(proj, xd, yd, zd, pow, uncertainty);
             }
 
         };

@@ -7,8 +7,11 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import net.minecraft.world.level.storage.loot.LootContext;
+import net.minecraft.world.level.storage.loot.ValidationContext;
 import net.minecraft.world.level.storage.loot.predicates.LootItemCondition;
 import org.jetbrains.annotations.NotNull;
+import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.Nullable;
 
 public record WMLootConfigCondition(List<String> weapons) implements LootItemCondition {
 
@@ -27,6 +30,15 @@ public record WMLootConfigCondition(List<String> weapons) implements LootItemCon
     @Override
     public MapCodec<? extends LootItemCondition> codec() {
         return CODEC;
+    }
+
+    @Override
+    public @Nullable Boolean constantValue(@NonNull ConstantConditionEvaluationContext context) {
+        return null;
+    }
+
+    @Override
+    public void validate(@NonNull ValidationContext context) {
     }
 
     public static LootItemCondition.Builder of(String... weapons) {

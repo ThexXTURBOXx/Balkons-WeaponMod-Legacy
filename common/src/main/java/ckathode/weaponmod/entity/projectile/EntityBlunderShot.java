@@ -127,12 +127,10 @@ public class EntityBlunderShot extends EntityProjectile<EntityBlunderShot> {
     }
 
     public static void fireFromDispenser(Level world, double d, double d1, double d2,
-                                         int i, int j, int k) {
+                                         int i, int j, int k, float speed, float inaccuracy) {
         for (int i2 = 0; i2 < 10; ++i2) {
             EntityBlunderShot entityblundershot = new EntityBlunderShot(world, d, d1, d2, null);
-            entityblundershot.shoot(i, j, k,
-                    WeaponModConfig.get().getProjectileSpeed("blunderbuss"),
-                    WeaponModConfig.get().getProjectileInaccuracy("blunderbuss"));
+            entityblundershot.shoot(i, j, k, speed, inaccuracy);
             world.addFreshEntity(entityblundershot);
         }
     }

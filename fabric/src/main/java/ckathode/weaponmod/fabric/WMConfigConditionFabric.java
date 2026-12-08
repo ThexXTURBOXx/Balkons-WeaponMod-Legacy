@@ -8,8 +8,8 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.fabricmc.fabric.api.resource.conditions.v1.ResourceCondition;
 import net.fabricmc.fabric.api.resource.conditions.v1.ResourceConditionType;
 import net.fabricmc.fabric.api.resource.conditions.v1.ResourceConditions;
+import net.minecraft.core.HolderGetter;
 import net.minecraft.resources.Identifier;
-import net.minecraft.resources.RegistryOps;
 import org.jetbrains.annotations.Nullable;
 
 public record WMConfigConditionFabric(String weapon) implements ResourceCondition {
@@ -28,7 +28,7 @@ public record WMConfigConditionFabric(String weapon) implements ResourceConditio
     }
 
     @Override
-    public boolean test(@Nullable RegistryOps.RegistryInfoLookup registryInfo) {
+    public boolean test(@Nullable HolderGetter.Provider registryInfo) {
         return WeaponModConfig.get().isEnabled(weapon);
     }
 

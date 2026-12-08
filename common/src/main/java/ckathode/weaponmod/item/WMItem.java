@@ -2,6 +2,7 @@ package ckathode.weaponmod.item;
 
 import ckathode.weaponmod.BalkonsWeaponMod;
 import ckathode.weaponmod.WMItemBuilder;
+import ckathode.weaponmod.entity.projectile.dispense.WMDispenseBehaviors;
 import com.mojang.datafixers.util.Pair;
 import dev.architectury.injectables.annotations.ExpectPlatform;
 import java.util.Collection;
@@ -24,11 +25,13 @@ public class WMItem extends Item {
 
     public static final String CANNON_BALL_ID = "cannonball";
     public static final WMItem CANNON_BALL_ITEM =
-            WMItemBuilder.createWMItem(BalkonsWeaponMod.id(CANNON_BALL_ID));
+            WMItemBuilder.createWMItem(getBaseProperties(BalkonsWeaponMod.id(CANNON_BALL_ID))
+                    .dispensed(WMDispenseBehaviors.CANNON_BALL));
 
     public static final String BLUNDER_SHOT_ID = "shot";
     public static final WMItem BLUNDER_SHOT_ITEM =
-            WMItemBuilder.createWMItem(BalkonsWeaponMod.id(BLUNDER_SHOT_ID));
+            WMItemBuilder.createWMItem(getBaseProperties(BalkonsWeaponMod.id(BLUNDER_SHOT_ID))
+                    .dispensed(WMDispenseBehaviors.SHOT));
 
     public static final String MUSKET_IRON_PART_ID = "musket-ironpart";
     public static final WMItem MUSKET_IRON_PART_ITEM =

@@ -4,7 +4,6 @@ import ckathode.weaponmod.BalkonsWeaponMod;
 import ckathode.weaponmod.PlayerWeaponData;
 import com.mojang.serialization.MapCodec;
 import net.minecraft.client.multiplayer.ClientLevel;
-import net.minecraft.client.renderer.item.properties.conditional.ConditionalItemModelProperties;
 import net.minecraft.client.renderer.item.properties.conditional.ConditionalItemModelProperty;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.LivingEntity;
@@ -84,13 +83,6 @@ public final class WMItemProperties {
 
     private WMItemProperties() {
         throw new UnsupportedOperationException();
-    }
-
-    public static void init() {
-        ConditionalItemModelProperties.ID_MAPPER.put(RELOAD_GETTER_ID, Reload.MAP_CODEC);
-        ConditionalItemModelProperties.ID_MAPPER.put(RELOADED_GETTER_ID, Reloaded.MAP_CODEC);
-        ConditionalItemModelProperties.ID_MAPPER.put(FLAIL_THROWN_GETTER_ID, FlailThrown.MAP_CODEC);
-        ConditionalItemModelProperties.ID_MAPPER.put(HALBERD_STATE_GETTER_ID, HalberdState.MAP_CODEC);
     }
 
 }

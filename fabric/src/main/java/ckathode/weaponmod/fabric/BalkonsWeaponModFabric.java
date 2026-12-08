@@ -9,11 +9,11 @@ public class BalkonsWeaponModFabric implements ModInitializer {
 
     @Override
     public void onInitialize() {
+        WMCommonEventHandlerFabric.init();
+        EnvExecutor.runInEnv(Env.CLIENT, () -> WMClientEventHandlerFabric::init);
+
         BalkonsWeaponMod.init();
         WMConfigConditionFabric.init();
-        PlayerWeaponDataImpl.init();
-
-        EnvExecutor.runInEnv(Env.CLIENT, () -> WMClientEventHandlerFabric::init);
     }
 
 }

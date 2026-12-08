@@ -135,9 +135,11 @@ public class EntityDummy extends Entity {
     public void playRandomHitSound() {
         int i = random.nextInt(2);
         if (i == 0) {
-            playSound(SoundEvents.WOOL_STEP, 0.7f, 1.0f / (random.nextFloat() * 0.2f + 0.4f));
+            SoundEvents.WOOL.stepSound().ifPresent(s ->
+                    playSound(s, 0.7f, 1.0f / (random.nextFloat() * 0.2f + 0.4f)));
         } else {
-            playSound(SoundEvents.WOOD_STEP, 0.7f, 1.0f / (random.nextFloat() * 0.2f + 0.2f));
+            SoundEvents.WOOD.stepSound().ifPresent(s ->
+                    playSound(s, 0.7f, 1.0f / (random.nextFloat() * 0.2f + 0.2f)));
         }
     }
 

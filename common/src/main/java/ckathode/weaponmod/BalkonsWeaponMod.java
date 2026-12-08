@@ -14,7 +14,6 @@ import ckathode.weaponmod.entity.projectile.EntityKnife;
 import ckathode.weaponmod.entity.projectile.EntityMortarShell;
 import ckathode.weaponmod.entity.projectile.EntityMusketBullet;
 import ckathode.weaponmod.entity.projectile.EntitySpear;
-import ckathode.weaponmod.item.WMItemProperties;
 import ckathode.weaponmod.network.WMMessagePipeline;
 import ckathode.weaponmod.render.ModelCannonBarrel;
 import ckathode.weaponmod.render.ModelCannonLegacy;
@@ -53,6 +52,7 @@ public class BalkonsWeaponMod {
         WMCommonEventHandler.init();
         WMRegistries.init();
         WMMessagePipeline.init();
+        PlayerWeaponData.init();
         EnvExecutor.runInEnv(Env.CLIENT, () -> Client::initializeClient);
     }
 
@@ -91,7 +91,7 @@ public class BalkonsWeaponMod {
         public static void initializeClient() {
             registerRenderers();
             WMClientEventHandler.init();
-            WMItemProperties.init();
+            WMRegistries.Client.init();
             WeaponModConfigGui.init();
         }
 

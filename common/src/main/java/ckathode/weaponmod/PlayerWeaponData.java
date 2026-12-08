@@ -1,41 +1,56 @@
 package ckathode.weaponmod;
 
-import dev.architectury.injectables.annotations.ExpectPlatform;
+import com.mojang.serialization.Codec;
+import dev.architectury.attachment.AttachmentRegistry;
+import dev.architectury.attachment.AttachmentSyncPredicate;
+import dev.architectury.attachment.AttachmentType;
+import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.world.entity.player.Player;
 
 public final class PlayerWeaponData {
 
-    @ExpectPlatform
+    private static AttachmentType<Integer> WARHAMMER_SMASH_TICKS;
+    private static AttachmentType<Boolean> FLAIL_THROWN;
+    private static AttachmentType<Integer> FLAIL_ENTITY_ID;
+
     public static int getLastWarhammerSmashTicks(Player player) {
-        // Will get replaced at run time
-        return 0;
+        return WARHAMMER_SMASH_TICKS.getOrCreate(player);
     }
 
-    @ExpectPlatform
     public static void setLastWarhammerSmashTicks(Player player, int age) {
-        // Will get replaced at run time
+        WARHAMMER_SMASH_TICKS.set(player, age);
     }
 
-    @ExpectPlatform
     public static boolean isFlailThrown(Player player) {
-        // Will get replaced at run time
-        return false;
+        return FLAIL_THROWN.getOrCreate(player);
     }
 
-    @ExpectPlatform
     public static void setFlailThrown(Player player, boolean flag) {
-        // Will get replaced at run time
+        FLAIL_THROWN.set(player, flag);
     }
 
-    @ExpectPlatform
     public static int getFlailEntityId(Player player) {
-        // Will get replaced at run time
-        return 0;
+        return FLAIL_ENTITY_ID.getOrCreate(player);
     }
 
-    @ExpectPlatform
     public static void setFlailEntityId(Player player, int id) {
-        // Will get replaced at run time
+        FLAIL_ENTITY_ID.set(player, id);
+    }
+
+    public static void init() {
+        WARHAMMER_SMASH_TICKS = AttachmentRegistry.register(BalkonsWeaponMod.id("warhammer_last_smash_ticks"), b ->
+                b.initializer(() -> 0)
+                        .syncWith(ByteBufCodecs.INT, AttachmentSyncPredicate.targetOnly()));
+
+        FLAIL_THROWN = AttachmentRegistry.register(BalkonsWeaponMod.id("flail_thrown"), b ->
+                b.initializer(() -> false)
+                        .persistent(Codec.BOOL)
+                        .syncWith(ByteBufCodecs.BOOL, AttachmentSyncPredicate.all()));
+
+        FLAIL_ENTITY_ID = AttachmentRegistry.register(BalkonsWeaponMod.id("flail_entity_id"), b ->
+                b.initializer(() -> 0)
+                        .persistent(Codec.INT)
+                        .syncWith(ByteBufCodecs.INT, AttachmentSyncPredicate.all()));
     }
 
 }
