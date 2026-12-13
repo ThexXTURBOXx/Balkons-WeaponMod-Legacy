@@ -18,7 +18,7 @@ import static ckathode.weaponmod.BalkonsWeaponMod.MOD_ID;
 public class BalkonsWeaponModNeoForge {
 
     public static final DeferredRegister<MapCodec<? extends ICondition>> DATA_COMPONENT_TYPES =
-            DeferredRegister.create(NeoForgeRegistries.CONDITION_SERIALIZERS, MOD_ID);
+            DeferredRegister.create(NeoForgeRegistries.Keys.CONDITION_CODECS, MOD_ID);
 
     public static final DeferredHolder<MapCodec<? extends ICondition>, MapCodec<WMConfigConditionNeoForge>> CONFIG_CONDITION =
             DATA_COMPONENT_TYPES.register(WMConfigConditionNeoForge.CONDITION_ID.getPath(),

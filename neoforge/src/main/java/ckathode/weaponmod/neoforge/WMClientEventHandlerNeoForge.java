@@ -5,8 +5,8 @@ import ckathode.weaponmod.WMClientEventHandler;
 import ckathode.weaponmod.render.GuiOverlayReloaded;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.neoforge.client.event.ComputeFovModifierEvent;
-import net.neoforged.neoforge.client.event.RegisterGuiLayersEvent;
-import net.neoforged.neoforge.client.gui.VanillaGuiLayers;
+import net.neoforged.neoforge.client.event.RegisterHudLayersEvent;
+import net.neoforged.neoforge.client.gui.VanillaHudLayers;
 
 public class WMClientEventHandlerNeoForge {
 
@@ -23,8 +23,8 @@ public class WMClientEventHandlerNeoForge {
     public static class ModEvents {
 
         @SubscribeEvent
-        public void registerGameOverlay(RegisterGuiLayersEvent e) {
-            e.registerBelow(VanillaGuiLayers.HOTBAR, BalkonsWeaponMod.id("overlay"),
+        public void registerGameOverlay(RegisterHudLayersEvent e) {
+            e.registerBelow(VanillaHudLayers.HOTBAR, BalkonsWeaponMod.id("overlay"),
                     GuiOverlayReloaded::renderGUIOverlay);
         }
 
